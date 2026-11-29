@@ -67,17 +67,6 @@ def patch_special_gift_requirements(script_narc: NARC, flag_to_text_id: dict[int
         except Exception:
             pass
 
-    if len(script_narc.files) > 752:
-        try:
-            s752 = disassemble(script_narc.files[752])
-            for i, line in enumerate(s752.lines):
-                if line.type == "command" and line.parts == ["VMJumpIf", 255, "lbl2_4"]:
-                    s752.lines[i] = Line(type="command", parts=["VMJump", "lbl2_4"])
-                    script_narc.files[752] = assemble(s752)
-                    break
-        except Exception:
-            pass
-
     if len(script_narc.files) > 878:
         try:
             s878 = disassemble(script_narc.files[878])
@@ -1318,7 +1307,7 @@ def patch_npc_gift_scripts(script_narc: NARC, flag_to_text_id: dict[int, int]) -
             for tm_flag in tm_collector_flags:
                 for i, l in enumerate(lines224):
                     if l.type == "command" and l.parts == ["FlagSet", tm_flag]:
-                        if i > 0 and lines224[i - 1].type == "command" and lines224[i - 1].parts == ["VMCall", "sub21"]:
+                        if i > 0 and lines224[i - 1].type == "command" and lines224[i - 1].parts and lines224[i - 1].parts[0] == "VMCall":
                             lines224[i - 1 : i] = [
                                 Line("command", ["StackPush", 32768]),
                                 Line("command", ["StackPush", 32769]),

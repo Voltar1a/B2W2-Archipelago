@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4
+- Fixed Victory Road Fly unlocking before passing the Badge Check gates
+- Added missing Strength logic to Seaside Cave B1F (Black Belt Rich north)
+- Fixed Plasma Frigate password grunts bypassing blind trainers
+- Fixed Abundant Shrine elder gift
+- Fixed APtransceiver Flash crashing the game
+- Fixed Mistralton City TM collector garbage text and broken AP check replacement when tmhm_hunt is active
+- Fixed swapped White 2 Reversal Mountain hidden item flags
+
 ## 0.1.3
 - Fixed Castelia City Studio Castelia and Mistralton Cargo Service Worker location labels
 - Fixed Mistralton Cargo Service Worker not giving his item under some circumstances

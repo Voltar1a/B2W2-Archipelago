@@ -74,7 +74,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Dreamyard - Northern area: Soul Dew after battling Latios/Latias on 2F southeastern ruins after chase': (300365, 497, 'Dreamyard - Cut Area', None),
 
     # Driftveil City
-    'Driftveil City - Clyde': (300108, 111, 'Driftveil City', None),
+    'Driftveil Gym - Clyde': (300108, 111, 'Driftveil City', None),
     'Driftveil City - Girl on upper floor of Pokémon Center': (300109, 122, 'Driftveil City', None),
     'Driftveil City - Old man on 1F of Grand Hotel Driftveil': (300112, 319, 'Driftveil City', None),
     'Driftveil City - Lady on 1F of Driftveil Luxury Suites (TM move)': (300113, 2759, 'Driftveil City', None),
@@ -151,7 +151,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
 
     # Nimbasa City
     'Nimbasa City - Rosa/Nate at Battle Subway entrance': (300077, 764, 'Nimbasa City', None),
-    'Nimbasa City - Clyde': (300078, 110, 'Nimbasa City', None),
+    'Nimbasa Gym - Clyde': (300078, 110, 'Nimbasa City', None),
     'Nimbasa City - Gentleman in the Pokémon Center': (300081, 305, 'Nimbasa City', None),
     'Nimbasa City - Madame in 2F of northwest building': (300105, 262, 'Nimbasa City', None),
     'Nimbasa City - Ace Trainer in 2F of northwestern building': (300107, 213, 'Nimbasa City', None),
@@ -162,7 +162,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Nuvema Town - Cedric Juniper in northwest Juniper Pokémon Lab': (300363, 2437, 'Nuvema Town', None),
 
     # Opelucid City
-    'Opelucid City - Clyde': (300129, 114, 'Opelucid City', None),
+    'Opelucid Gym - Clyde': (300129, 114, 'Opelucid City', None),
     'Opelucid City - Linebacker on 2F of Drayden\'s house': (300132, 240, 'Opelucid City', None),
     'Opelucid City - Woman on 2F of Drayden\'s house': (300133, 241, 'Opelucid City', None),
     'Opelucid City - Woman in house east of Gym': (300138, 236, 'Opelucid City', None),

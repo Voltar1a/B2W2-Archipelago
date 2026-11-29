@@ -382,7 +382,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             Line("label", ["lbl_flash_exec"]),
             Line("command", ["ActorPauseAll"]),
             Line("command", ["PlaySound", 1350]),
-            Line("command", ["FieldSetWeather", 0, 0]),
+            Line("command", ["MapChangeFlyWarp", 2]),
             Line("command", ["RTFinishSubEvents"]),
             Line("command", ["ActorUnlockAll"]),
             Line("command", ["VMHalt"]),
@@ -928,9 +928,9 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
         ov12_data[dow_off : dow_off + len(dow_patch)] = dow_patch
 
         # Enable DiscoverOnVisit (|= 0x02 at +2) in respawn_zone_info (ov12 + 0x1bf7c, 20 bytes/entry
-        # for Castelia (4), Driftveil (6), Opelucid (9), Lacunosa (10), Virbank (21), Victory Road (55):
+        # for Castelia (4), Driftveil (6), Opelucid (9), Lacunosa (10), Virbank (21)):
         respawn_table_off = 0x1BF7C
-        for entry_idx in (4, 6, 9, 10, 21, 55):
+        for entry_idx in (4, 6, 9, 10, 21):
             flag_byte_off = respawn_table_off + entry_idx * 20 + 2
             if flag_byte_off < len(ov12_data):
                 ov12_data[flag_byte_off] |= 0x02
@@ -938,35 +938,102 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
         ov12.data = bytes(ov12_data)
         rom.files[ov12.fileID] = ov12.save(compress=ov12.compressed)
 
+    try:
+        from ..nds_compat import codeCompression
+    except (ImportError, ValueError):
+        try:
+            from worlds.pokemon_b2w2.nds_compat import codeCompression
+        except (ImportError, ValueError):
+            from nds_compat import codeCompression
+
+    arm9 = getattr(rom, "_decompressed_arm9", None)
+    if arm9 is None:
+        arm9 = bytearray(codeCompression.decompress(rom.arm9))
+        rom._decompressed_arm9 = arm9
+    arm9_base = rom.arm9RamAddress  # 0x02004000
+    dwc_base = 0x02059178 if is_white2 else 0x0205914C
+
     if 36 in ov_table:
         ov36 = ov_table[36]
         ov36_data = bytearray(ov36.data)
 
-        cmd28a_off = 0x28C64
-        cmd28a_ram = ov36.ramAddress + cmd28a_off
-        cmd28a_patch = (
+        def _decode_thumb_bl(data_buf: bytes, off: int, ram_base: int) -> int:
+            hw1 = int.from_bytes(data_buf[off : off + 2], "little")
+            hw2 = int.from_bytes(data_buf[off + 2 : off + 4], "little")
+            rel = ((hw1 & 0x7FF) << 12) | ((hw2 & 0x7FF) << 1)
+            if rel & (1 << 22):
+                rel -= 1 << 23
+            return ram_base + off + 4 + rel
+
+        # Move MapChangeFlyWarp dispatcher to unused ARM9 DWC space (dwc_base + 0x300)
+        # with an 8-byte trampoline at ov36 + 0x28C64, supporting mode 0 (TP), 1 (Dig), 2 (Flash)
+        disp_addr = dwc_base + 0x300
+        flash_helper_addr = dwc_base + 0x340
+
+        if 12 in ov_table:
+            ov12_ram = ov_table[12].ramAddress
+            ov12_buf = ov_table[12].data
+            fn_get_gamedata = _decode_thumb_bl(ov12_buf, 0x9330, ov12_ram)
+            fn_get_flash_save = _decode_thumb_bl(ov12_buf, 0x9336, ov12_ram)
+            fn_set_flash_active = _decode_thumb_bl(ov12_buf, 0x933C, ov12_ram)
+            fn_get_fieldmap = _decode_thumb_bl(ov12_buf, 0x9344, ov12_ram)
+            fn_get_lightsys = _decode_thumb_bl(ov12_buf, 0x9348, ov12_ram)
+            fn_get_flashsys = _decode_thumb_bl(ov12_buf, 0x934C, ov12_ram)
+            fn_start_flash_light = _decode_thumb_bl(ov12_buf, 0x93B6, ov12_ram)
+
+            flash_helper = (
+                b"\x10\xb5"
+                b"\x04\x1c"
+                + _encode_thumb_bl(flash_helper_addr + 0x04, fn_get_gamedata)
+                + _encode_thumb_bl(flash_helper_addr + 0x08, fn_get_flash_save)
+                + b"\x01\x21"
+                + _encode_thumb_bl(flash_helper_addr + 0x0E, fn_set_flash_active)
+                + b"\x20\x1c"
+                + _encode_thumb_bl(flash_helper_addr + 0x14, fn_get_fieldmap)
+                + _encode_thumb_bl(flash_helper_addr + 0x18, fn_get_lightsys)
+                + _encode_thumb_bl(flash_helper_addr + 0x1C, fn_get_flashsys)
+                + b"\x01\x21"
+                + _encode_thumb_bl(flash_helper_addr + 0x22, fn_start_flash_light)
+                + b"\x10\xbd"
+            )
+            assert len(flash_helper) == 40
+            fh_off = flash_helper_addr - arm9_base
+            arm9[fh_off : fh_off + len(flash_helper)] = flash_helper
+
+        disp_patch = (
             b"\x38\xb5"
             b"\x0d\x1c"
-            + _encode_thumb_bl(cmd28a_ram + 0x04, 0x020159E8)
+            + _encode_thumb_bl(disp_addr + 0x04, 0x020159E8)
             + b"\x04\x1c"
             + b"\x28\x1c"
-            + _encode_thumb_bl(cmd28a_off + 0x0C, -0x2A494)
+            + _encode_thumb_bl(disp_addr + 0x0C, ov36.ramAddress - 0x2A494)
             + b"\x05\x1c"
+            + b"\x02\x2c"
+            + b"\x03\xd1"
+            + _encode_thumb_bl(disp_addr + 0x16, flash_helper_addr)
+            + b"\x00\x20"
+            + b"\x38\xbd"
             + b"\x00\x2c"
             + b"\x02\xd1"
-            + _encode_thumb_bl(cmd28a_off + 0x16, -0x18AC)
+            + _encode_thumb_bl(disp_addr + 0x22, ov36.ramAddress - 0x18AC)
             + b"\x01\xe0"
-            + _encode_thumb_bl(cmd28a_off + 0x1C, -0x1900)
+            + _encode_thumb_bl(disp_addr + 0x28, ov36.ramAddress - 0x1900)
             + b"\x04\x1c"
             + b"\x28\x1c"
-            + _encode_thumb_bl(cmd28a_ram + 0x24, 0x02016AE8)
+            + _encode_thumb_bl(disp_addr + 0x30, 0x02016AE8)
             + b"\x21\x1c"
-            + _encode_thumb_bl(cmd28a_ram + 0x2A, 0x02016D68)
+            + _encode_thumb_bl(disp_addr + 0x36, 0x02016D68)
             + b"\x01\x20"
             + b"\x38\xbd"
-            + b"\x00\x00"
         )
-        ov36_data[cmd28a_off : cmd28a_off + len(cmd28a_patch)] = cmd28a_patch
+        assert len(disp_patch) == 62
+        disp_off = disp_addr - arm9_base
+        arm9[disp_off : disp_off + len(disp_patch)] = disp_patch
+
+        cmd28a_off = 0x28C64
+        cmd28a_tramp = b"\x00\x4b\x18\x47" + (disp_addr | 1).to_bytes(4, "little")
+        assert len(cmd28a_tramp) == 8
+        ov36_data[cmd28a_off : cmd28a_off + len(cmd28a_tramp)] = cmd28a_tramp
 
         # Patch button-to-action mapper in ov36 + 0x278a
         ov36_data[0x278A:0x2798] = (
@@ -1010,21 +1077,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
     rom.arm9OverlayTable = saveOverlayTable(ov_table)
 
     # ARM9 season engine hook
-    try:
-        from ..nds_compat import codeCompression
-    except (ImportError, ValueError):
-        try:
-            from worlds.pokemon_b2w2.nds_compat import codeCompression
-        except (ImportError, ValueError):
-            from nds_compat import codeCompression
-
     season_rt_addr = 0x02034F98 if is_white2 else 0x02034F6C
-
-    arm9 = getattr(rom, "_decompressed_arm9", None)
-    if arm9 is None:
-        arm9 = bytearray(codeCompression.decompress(rom.arm9))
-        rom._decompressed_arm9 = arm9
-    arm9_base = rom.arm9RamAddress  # 0x02004000
 
     season_rt_patch = (
         b"\x08\xb5"

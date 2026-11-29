@@ -691,10 +691,10 @@ HIDDEN_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, i
     'Reversal Mountain 1F - Hidden dead end south of Ace Trainers in north of main cavern': (200091, 2911, 'Reversal Mountain', None),
     'Reversal Mountain 1F - Hidden dead-end tunnel east of Backpacker and Hiker in south': (200092, 2912, 'Reversal Mountain', None),
     'Reversal Mountain B1F - Hidden in a rock near the big rock': (200093, 2913, 'Reversal Mountain', None),
-    'Reversal Mountain - Hidden rock centre-east by B1F stairs': (200094, 2914, 'Reversal Mountain', None),
+    'Reversal Mountain - Hidden rock centre-east by B1F stairs': (200097, 2917, 'Reversal Mountain', None),
     'Reversal Mountain 1F - Hidden north in southern dead end west of Ace Trainers, in a rock': (200095, 2915, 'Reversal Mountain', None),
     'Reversal Mountain - Hidden north in rock west of Ace Trainers': (200096, 2916, 'Reversal Mountain', None),
-    'Reversal Mountain - Hidden in central west, northeast of Battle Girl': (200097, 2917, 'Reversal Mountain', None),
+    'Reversal Mountain - Hidden in central west, northeast of Battle Girl': (200094, 2914, 'Reversal Mountain', None),
     'Reversal Mountain 1F - Hidden far southeast in a rock': (200098, 2918, 'Reversal Mountain', None),
 
     # Route 1

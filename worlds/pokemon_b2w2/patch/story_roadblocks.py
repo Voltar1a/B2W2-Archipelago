@@ -942,6 +942,7 @@ def apply_story_roadblocks(rom: "NintendoDSRom", is_white2: bool, options: dict[
     gym_sight_scripts = {
         194: ["scr17", "scr18", "scr19", "scr20", "scr21", "scr22", "scr23"],
         678: ["scr3"],
+        1288: ["scr7", "scr8", "scr9", "scr10", "scr11", "scr12", "scr13", "scr14", "scr15", "scr16"],
     }
     for gym_sid, scr_names in gym_sight_scripts.items():
         if len(scripts_narc.files) <= gym_sid:
@@ -2568,7 +2569,7 @@ def _patch_tmhm_hunt_collector(rom: "NintendoDSRom", options: dict | None) -> No
             from nds_compat import NARC
 
     from .script_editing import disassemble, assemble, Line
-    from .text import decode, encode, Entry
+    from .text import decode, encode, insert_line
 
     target = max(0, min(101, int(options.get("tmhm_hunt", 60))))
 
@@ -2584,9 +2585,8 @@ def _patch_tmhm_hunt_collector(rom: "NintendoDSRom", options: dict | None) -> No
         "Congratulations! You have [c_201_#1_0]/[c_201_#1_1][NextLine]"
         "TMs & HMs! Your TM/HM Hunt goal is complete!"
     )
-    for blk in t131:
-        blk.append(Entry(msg_progress))
-        blk.append(Entry(msg_goal))
+    insert_line(t131, 0, idx_progress, msg_progress)
+    insert_line(t131, 0, idx_goal, msg_goal)
     story_narc.files[131] = encode(t131)
     rom.setFileByName("a/0/0/3", story_narc.save())
 

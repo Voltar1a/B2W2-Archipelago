@@ -119,6 +119,7 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Clay Tunnel - Hidden Twist Mountain side rock right of pond": lambda s, p, w: can_use_surf(s, p, w) and can_use_strength(s, p, w),
 
     "Seaside Cave 1F - on the small island east of Black Belt in southeast": lambda s, p, w: can_use_surf(s, p, w),
+    "Seaside Cave B1F - Black Belt Rich north": lambda s, p, w: can_use_strength(s, p, w),
     "Seaside Cave B1F - Battle Girl Maki southeast": lambda s, p, w: can_use_strength(s, p, w),
     "Seaside Cave B1F - between all the Strength boulders": lambda s, p, w: can_use_strength(s, p, w),
     "Seaside Cave 1F - north accessible from B1F": lambda s, p, w: can_use_strength(s, p, w),
