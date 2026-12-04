@@ -38,11 +38,11 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Castelia City - Mode Street - Casteliacone stand lady': (300050, 2752, 'Castelia City', None),
     'Castelia City - Unity Pier - Girl': (300051, 443, 'Castelia City', None),
     'Castelia City - Mode Street - Man in Studio Castelia 1F': (300063, 2732, 'Castelia City', None),
-    'Castelia City - Castelia Street - Woman in Battle Company 1F': (300065, 361, 'Castelia City', None),
-    'Castelia City - Castelia Street - Battle Company president on 1F': (300068, 852, 'Castelia City', None),
-    'Castelia City - Castelia Street - Scientist in Battle Company 47F': (300069, 143, 'Castelia City', None),
-    'Castelia City - Castelia Street - Clerk in middle of Battle Company 47F': (300070, 362, 'Castelia City', None),
-    'Castelia City - Castelia Street - Clerk in Battle Company 47F': (300071, 210, 'Castelia City', None),
+    'Castelia City - Oceanfront Road - Woman in Battle Company 1F': (300065, 361, 'Castelia City', None),
+    'Castelia City - Oceanfront Road - Battle Company president on 1F': (300068, 852, 'Castelia City', None),
+    'Castelia City - Oceanfront Road - Scientist in Battle Company 47F': (300069, 143, 'Castelia City', None),
+    'Castelia City - Oceanfront Road - Clerk in middle of Battle Company 47F': (300070, 362, 'Castelia City', None),
+    'Castelia City - Oceanfront Road - Clerk in Battle Company 47F': (300071, 210, 'Castelia City', None),
     'Castelia City - North Street - Man in left building 1F': (300072, 382, 'Castelia City', None),
     'Castelia City - Narrow Street - Waiter in café': (300075, 133, 'Castelia City', None),
     'Castelia City - North Street - Pokédex Scientist on 1F of right building': (300076, 244, 'Castelia City', None),
@@ -71,7 +71,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Dragonspiral Tower - Cedric at tower entrance': (300162, 2341, 'Dragonspiral Tower', None),
 
     # Dreamyard
-    'Dreamyard - Northern area: Soul Dew after battling Latios/Latias on 2F southeastern ruins after chase': (300365, 497, 'Dreamyard - Cut Area', None),
+    'Dreamyard North - Soul Dew after battling Latios/Latias on 2F southeastern ruins after chase': (300365, 497, 'Dreamyard - Cut Area', None),
 
     # Driftveil City
     'Driftveil Gym - Clyde': (300108, 111, 'Driftveil City', None),
@@ -97,8 +97,8 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Floccesy Town - Bianca after defeating Cheren': (300011, 2345, 'Floccesy Town', None),
 
     # Giant Chasm
-    'Giant Chasm - Crater, Rood after defeating Plasma Grunt': (300163, 2346, 'Giant Chasm', None),
-    'Giant Chasm - Crater, DNA Splicers after defeating Ghetsis': (300310, 481, 'Giant Chasm - Post-Frigate', None),
+    'Giant Chasm Crater - Rood after defeating Plasma Grunt': (300163, 2346, 'Giant Chasm', None),
+    'Giant Chasm Crater - DNA Splicers after defeating Ghetsis': (300310, 481, 'Giant Chasm - Post-Frigate', None),
 
     # Humilau City
     'Humilau City - Couple outside Pokémon Center after ringing Celestial Tower bell': (300271, 2347, 'Humilau City', None),
@@ -172,14 +172,14 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'P2 Laboratory - Scientist Dudley 2': (300320, 2461, 'P2 Laboratory', None),
 
     # Pinwheel Forest
-    'Pinwheel Forest - Outside: Challenge Rock (Fighting-type)': (300142, 2760, 'Pinwheel Forest', None),
-    'Pinwheel Forest - Inside: Cheren in northeast inner forest after meeting Gorm': (300144, 908, 'Pinwheel Forest', None),
-    'Pinwheel Forest - Inside: Scientist after Habitat List south': (300148, 470, 'Pinwheel Forest', None),
+    'Pinwheel Forest Outside - Challenge Rock (Fighting-type)': (300142, 2760, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Cheren in northeast inner forest after meeting Gorm': (300144, 908, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Scientist after Habitat List south': (300148, 470, 'Pinwheel Forest', None),
 
     # Plasma Frigate
-    'Plasma Frigate - Colress in bridge chamber (P2 Lab)': (300306, 429, 'Plasma Frigate (P2 Laboratory)', None),
-    'Plasma Frigate - Gift from Team Plasma Password Grunt north of beam puzzle pit (from Giant Chasm)': (300375, 356, 'Plasma Frigate', None),
-    'Plasma Frigate - Gift from Team Plasma Password Grunt in left big room middle (from Route 21)': (300376, 356, 'Plasma Frigate (Route 21)', None),
+    'Plasma Frigate P2 Lab - Colress in bridge chamber': (300306, 429, 'Plasma Frigate (P2 Laboratory)', None),
+    'Plasma Frigate Giant Chasm - Gift from Team Plasma Password Grunt north of beam puzzle pit': (300375, 356, 'Plasma Frigate', None),
+    'Plasma Frigate Route 21 - Gift from Team Plasma Password Grunt in left big room middle': (300376, 356, 'Plasma Frigate (Route 21)', None),
 
     # PWT
     'PWT - Worker southeast of fountain': (300312, 448, 'PWT', None),
@@ -191,7 +191,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Route 2 - Lady in the northeast': (300179, 2362, 'Route 2', None),
 
     # Route 3
-    'Route 3 - School Kid after Habitat List in the north': (300180, 471, 'Route 3 - Water', None),
+    'Route 3 - School Kid after completing Habitat List in the north': (300180, 471, 'Route 3 - Water', None),
 
     # Route 4
     'Route 4 - Colress after battle': (300181, 1705, 'Route 4 - North', None),
@@ -253,7 +253,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Striaton City - School Kid quiz in Trainers\' School': (300035, 355, 'Striaton City', None),
 
     # Twist Mountain
-    'Twist Mountain - Fossil worker': (300159, 2747, 'Twist Mountain', None),
+    'Twist Mountain B1F - Fossil worker': (300159, 2747, 'Twist Mountain', None),
 
     # Undella Town
     'Undella Town - Man in west of Pokémon Center': (300235, 295, 'Undella Town', None),
@@ -292,13 +292,13 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Lostlorn Forest - Gift from beating Ranger Serenity inside leaf pile': (300330, 1507, 'Lostlorn Forest', None),
     'Moor of Icirrus - Gift from beating Ranger Elaine in west behind Strength boulder': (300331, 1508, 'Moor of Icirrus - Strength', None),
     'Moor of Icirrus - Gift from beating Ranger Parker in southeast': (300332, 1509, 'Moor of Icirrus', None),
-    'Pinwheel Forest - Inside: Gift from beating Ranger Dwayne south inner forest in leaf pile': (300333, 1510, 'Pinwheel Forest', None),
-    'Pinwheel Forest - Inside: Gift from beating Ranger Hillary south inner forest': (300334, 1511, 'Pinwheel Forest', None),
-    'Pinwheel Forest - Inside: Gift from beating Ranger Melita northeast inner forest': (300335, 1512, 'Pinwheel Forest', None),
-    'Pinwheel Forest - Inside: Gift from beating Ranger Ralph northwest inner forest': (300336, 1513, 'Pinwheel Forest', None),
-    'Reversal Mountain - Gift from beating Ranger Eliza 1F in south of the main cavern': (300337, 1514, 'Reversal Mountain', None),
+    'Pinwheel Forest Inside - Gift from beating Ranger Dwayne south inner forest in leaf pile': (300333, 1510, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Gift from beating Ranger Hillary south inner forest': (300334, 1511, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Gift from beating Ranger Melita northeast inner forest': (300335, 1512, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Gift from beating Ranger Ralph northwest inner forest': (300336, 1513, 'Pinwheel Forest', None),
+    'Reversal Mountain 1F - Gift from beating Ranger Eliza in south of the main cavern': (300337, 1514, 'Reversal Mountain', None),
     'Reversal Mountain B1F - Gift from beating Ranger Eliza in the northwest': (300377, 1514, 'Reversal Mountain', None),
-    'Reversal Mountain - Gift from beating Ranger Lewis B1F to the left': (300338, 1515, 'Reversal Mountain', None),
+    'Reversal Mountain B1F - Gift from beating Ranger Lewis to the left': (300338, 1515, 'Reversal Mountain', None),
     'Reversal Mountain 1F - Gift from beating Ranger Lewis in the southwest': (300378, 1515, 'Reversal Mountain', None),
     'Route 1 - Gift from beating Ranger Audra next to the gate in the western section': (300339, 1516, 'Route 1 - Water', None),
     'Route 1 - Gift from beating Ranger Rick east of the gate in the western section': (300340, 1517, 'Route 1 - Water', None),
@@ -316,10 +316,10 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Route 6 - Gift from beating Ranger Richard north of Season Research Lab across the water': (300352, 2394, 'Route 6', None),
     'Seaside Cave 1F - Gift from beating Ranger Johan southwest': (300353, 2395, 'Seaside Cave', None),
     'Seaside Cave 1F - Gift from beating Ranger Mikiko west': (300354, 2396, 'Seaside Cave', None),
-    'Victory Road - Section 4: Cave, Gift from beating Ranger Eddie accessed from southeast of League gate': (300355, 2397, 'Victory Road - Strength', None),
-    'Victory Road - Section 3: Cave, Gift from beating Ranger Eddie accessed from southeast of League gate': (300373, 2397, 'Victory Road - Strength', None),
-    'Victory Road - Section 4: Cave, Gift from beating Ranger Elle northwest lower': (300356, 2398, 'Victory Road - Strength', None),
-    'Victory Road - Section 3: Cave, Gift from beating Ranger Elle northwest lower': (300374, 2398, 'Victory Road - Strength', None),
+    'Victory Road Section 4 (Cave) - Gift from beating Ranger Eddie accessed from southeast of League gate': (300355, 2397, 'Victory Road - Strength', None),
+    'Victory Road Section 3 (Cave) - Gift from beating Ranger Eddie accessed from southeast of League gate': (300373, 2397, 'Victory Road - Strength', None),
+    'Victory Road Section 4 (Cave) - Gift from beating Ranger Elle northwest lower': (300356, 2398, 'Victory Road - Strength', None),
+    'Victory Road Section 3 (Cave) - Gift from beating Ranger Elle northwest lower': (300374, 2398, 'Victory Road - Strength', None),
 }
 
 # Gym badges (domain: 400001..400008, flag = 2414 + badge_idx)
@@ -387,6 +387,7 @@ TM_REWARD_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int
     'Marine Tube - Parasol Lady at Humilau City entrance': (500042, 343, 'Marine Tube', None),
 
     # Mistralton City
+    'Mistralton City - Item in southwest of runway after speaking to Youngster in house north of Pokemon Center after defeating Skyla': (500040, 139, 'Mistralton City', None),
     'Mistralton City - Skyla after defeating Gym': (500062, 2382, 'Mistralton City', None),
 
     # Musical Theater
@@ -399,7 +400,7 @@ TM_REWARD_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int
     'Opelucid City - Drayden after defeating Gym': (500082, 2383, 'Opelucid City', None),
 
     # Reversal Mountain
-    'Reversal Mountain - Scientist after Habitat List in northeast of main cavern': (500054, 469, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Scientist after completing Habitat List in northeast of main cavern': (500054, 469, 'Reversal Mountain', None),
 
     # Route 5
     'Route 5 - Bianca near Nimbasa Gate': (500002, 2373, 'Route 5', None),
@@ -418,7 +419,7 @@ TM_REWARD_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int
 
     # Victory road
     'Victory Road - N at badge check gates': (500005, 2374, 'Victory Road', None),
-    'Victory Road - Gift from PkMn Trainer Hugh at the very end': (500024, 2375, 'Victory Road - Strength', None),
+    'Victory Road - Gift from Hugh at the very end': (500024, 2375, 'Victory Road - Strength', None),
 
     # Virbank City
     'Virbank City - Roxie after defeating Team Plasma Grunt at harbour after Gym': (500001, 1704, 'Virbank City', None),
