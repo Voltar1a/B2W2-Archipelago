@@ -36,7 +36,17 @@ TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
     ("event_defeat_ghetsis", lambda c: bool(c.get_flag(1865) or c.get_flag(885))),
     ("event_defeat_kyurem_black_white", lambda c: is_legendary_defeated("kyurem", c)),
     ("event_defeat_hugh_victory_road", lambda c: bool(c.get_flag(2204) or c.get_flag(2205) or c.get_flag(2206))),
+
+    # Multi-step quest events
     ("event_meet_route_8_fisherman", lambda c: bool(c.get_flag(791))),
+    ("event_mistralton_youngster_runway", lambda c: bool(not c.get_flag(615) or c.get_flag(139))),
+    ("event_village_bridge_room_noise", lambda c: bool(c.get_flag(466))),
+    ("event_anville_girl_talk", lambda c: bool(not c.get_flag(864) or not c.get_flag(866) or c.get_flag(365))),
+    ("event_find_musical_theatre_pansage", lambda c: bool(not c.get_flag(866) or c.get_flag(365))),
+    ("event_castelia_clowns_found", lambda c: bool(c.get_var(16610) >= 5 or c.get_flag(2339))),
+    ("event_humilau_celestial_quest_started", lambda c: bool(c.get_var(16622) >= 1 or c.get_flag(2347))),
+    ("event_celestial_tower_bell_rung", lambda c: bool(c.get_var(16622) >= 6 or c.get_flag(2347))),
+    ("event_skyarrow_bridge_quest_cleared", lambda c: bool(c.get_var(16648) >= 6 or c.get_flag(2586))),
 
     # Goals
     ("event_defeat_cynthia", lambda c: bool(c.get_flag(1976))),
