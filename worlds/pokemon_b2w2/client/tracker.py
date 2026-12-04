@@ -36,6 +36,7 @@ TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
     ("event_defeat_ghetsis", lambda c: bool(c.get_flag(1865) or c.get_flag(885))),
     ("event_defeat_kyurem_black_white", lambda c: is_legendary_defeated("kyurem", c)),
     ("event_defeat_hugh_victory_road", lambda c: bool(c.get_flag(2204) or c.get_flag(2205) or c.get_flag(2206))),
+    ("event_meet_route_8_fisherman", lambda c: bool(c.get_flag(791))),
 
     # Goals
     ("event_defeat_cynthia", lambda c: bool(c.get_flag(1976))),

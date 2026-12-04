@@ -557,307 +557,307 @@ OVERWORLD_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int
 HIDDEN_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int] | None]] = {
 
     # Abundant Shrine
-    'Abundant Shrine - Hidden west of Youngster near shrine in northwest': (200177, 2997, 'Abundant Shrine', None),
-    'Abundant Shrine - Hidden east of ledge near pond in the south': (200178, 2998, 'Abundant Shrine', None),
-    'Abundant Shrine - Hidden southeast of Youngster in east': (200179, 2999, 'Abundant Shrine', None),
-    'Abundant Shrine - Hidden eastern part of fence near Breeder in northeast': (200180, 3000, 'Abundant Shrine - Water', None),
+    'Abundant Shrine - Hidden item west of Youngster near shrine in northwest': (200177, 2997, 'Abundant Shrine', None),
+    'Abundant Shrine - Hidden item east of ledge near pond in the south': (200178, 2998, 'Abundant Shrine', None),
+    'Abundant Shrine - Hidden item southeast of Youngster in east': (200179, 2999, 'Abundant Shrine', None),
+    'Abundant Shrine - Hidden item eastern part of fence near Breeder in northeast': (200180, 3000, 'Abundant Shrine - Water', None),
 
     # Accumula Town
-    'Accumula Town - Hidden in the trash can near the benches': (200200, 3020, 'Accumula Town', None),
+    'Accumula Town - Hidden item in the trash can near the benches': (200200, 3020, 'Accumula Town', None),
 
     # Castelia Sewers
-    'Castelia Sewers - Hidden northwest of Worker in west (Spring/Summer + Surf)': (200078, 2898, 'Castelia Sewers - Water', None),
-    'Castelia Sewers - Hidden northeast of easternmost room (Spring/Summer + Surf)': (200079, 2899, 'Castelia Sewers - Water', None),
-    'Castelia Sewers - Hidden east of Worker in centre (Spring/Summer + Surf)': (200080, 2900, 'Castelia Sewers - Water', None),
-    'Castelia Sewers - Hidden in southern canal southwest of eastern Janitor (Spring/Summer + Surf)': (200081, 2901, 'Castelia Sewers - Water', None),
-    'Castelia Sewers - Hidden in southernmost area (Spring/Summer + Surf)': (200082, 2902, 'Castelia Sewers - Water', None),
+    'Castelia Sewers - Hidden item northwest of Worker in west (Spring/Summer + Surf)': (200078, 2898, 'Castelia Sewers - Water', None),
+    'Castelia Sewers - Hidden item northeast of easternmost room (Spring/Summer + Surf)': (200079, 2899, 'Castelia Sewers - Water', None),
+    'Castelia Sewers - Hidden item east of Worker in centre (Spring/Summer + Surf)': (200080, 2900, 'Castelia Sewers - Water', None),
+    'Castelia Sewers - Hidden item in southern canal southwest of eastern Janitor (Spring/Summer + Surf)': (200081, 2901, 'Castelia Sewers - Water', None),
+    'Castelia Sewers - Hidden item in southernmost area (Spring/Summer + Surf)': (200082, 2902, 'Castelia Sewers - Water', None),
 
     # Celestial Tower
-    'Celestial Tower 5F - Hidden west of the bell platform': (200158, 2978, 'Celestial Tower', None),
+    'Celestial Tower 5F - Hidden item west of the bell platform': (200158, 2978, 'Celestial Tower', None),
 
     # Chargestone Cave
-    'Chargestone Cave 1F - Hidden north of Guitarist, under the crystal': (200061, 2881, 'Chargestone Cave', None),
-    'Chargestone Cave 1F - Hidden north of the bridge': (200062, 2882, 'Chargestone Cave', None),
-    'Chargestone Cave 1F - Hidden southwest of the cave, arriving from B1F': (200063, 2883, 'Chargestone Cave - Past Bridge', None),
-    'Chargestone Cave B1F - Hidden north of Nugget Brothers': (200064, 2884, 'Chargestone Cave - Past Bridge', None),
-    'Chargestone Cave B2F - Hidden at the dead end northeast of Ace Trainer': (200065, 2885, 'Chargestone Cave - Past Bridge', None),
+    'Chargestone Cave 1F - Hidden item north of Guitarist, under the crystal': (200061, 2881, 'Chargestone Cave', None),
+    'Chargestone Cave 1F - Hidden item north of the bridge': (200062, 2882, 'Chargestone Cave', None),
+    'Chargestone Cave 1F - Hidden item southwest of the cave, arriving from B1F': (200063, 2883, 'Chargestone Cave - Past Bridge', None),
+    'Chargestone Cave B1F - Hidden item north of Nugget Brothers': (200064, 2884, 'Chargestone Cave - Past Bridge', None),
+    'Chargestone Cave B2F - Hidden item at the dead end northeast of Ace Trainer': (200065, 2885, 'Chargestone Cave - Past Bridge', None),
 
     # Clay Tunnel
-    'Clay Tunnel - Hidden Driftveil side northwest corner rock': (200117, 2937, 'Clay Tunnel', None),
-    'Clay Tunnel - Hidden Driftveil side down stairs near Strength boulder': (200118, 2938, 'Clay Tunnel', None),
-    'Clay Tunnel - Hidden middle room rock on southwest side of pond': (200119, 2939, 'Clay Tunnel', None),
-    'Clay Tunnel - Hidden middle room island rock in middle of pond': (200120, 2940, 'Clay Tunnel - Surf', None),
-    'Clay Tunnel - Hidden Twist Mountain side rock by Underground Ruins entrance': (200121, 2941, 'Clay Tunnel', None),
-    'Clay Tunnel - Hidden Twist Mountain side rock right of pond': (200122, 2942, 'Clay Tunnel - Surf', None),
+    'Clay Tunnel - Hidden item Driftveil side northwest corner rock': (200117, 2937, 'Clay Tunnel', None),
+    'Clay Tunnel - Hidden item Driftveil side down stairs near Strength boulder': (200118, 2938, 'Clay Tunnel', None),
+    'Clay Tunnel - Hidden item middle room rock on southwest side of pond': (200119, 2939, 'Clay Tunnel', None),
+    'Clay Tunnel - Hidden item middle room island rock in middle of pond': (200120, 2940, 'Clay Tunnel - Surf', None),
+    'Clay Tunnel - Hidden item Twist Mountain side rock by Underground Ruins entrance': (200121, 2941, 'Clay Tunnel', None),
+    'Clay Tunnel - Hidden item Twist Mountain side rock right of pond': (200122, 2942, 'Clay Tunnel - Surf', None),
 
     # Desert Resort
-    'Desert Resort - Hidden southwest of Relic Castle entrance': (200051, 2871, 'Desert Resort', None),
-    'Desert Resort - Hidden on central raised part encircled by a male Backpacker': (200052, 2872, 'Desert Resort', None),
-    'Desert Resort - Hidden in raised deep sand near the centre by a female Backpacker': (200053, 2873, 'Desert Resort', None),
-    'Desert Resort - Hidden in deep sand near the entrance to the northwest of the deep sand plus': (200054, 2874, 'Desert Resort', None),
-    'Desert Resort - Hidden in the southwest in a dead end': (200055, 2875, 'Desert Resort', None),
-    'Desert Resort - Hidden in the northeast': (200056, 2876, 'Desert Resort', None),
+    'Desert Resort - Hidden item southwest of Relic Castle entrance': (200051, 2871, 'Desert Resort', None),
+    'Desert Resort - Hidden item on central raised part encircled by a male Backpacker': (200052, 2872, 'Desert Resort', None),
+    'Desert Resort - Hidden item in raised deep sand near the centre by a female Backpacker': (200053, 2873, 'Desert Resort', None),
+    'Desert Resort - Hidden item in deep sand near the entrance to the northwest of the deep sand plus': (200054, 2874, 'Desert Resort', None),
+    'Desert Resort - Hidden item in the southwest in a dead end': (200055, 2875, 'Desert Resort', None),
+    'Desert Resort - Hidden item in the northeast': (200056, 2876, 'Desert Resort', None),
 
     # Dragonspiral Tower
-    'Dragonspiral Tower 2F - Hidden on a lone rock in the north': (200071, 2891, 'Dragonspiral Tower', None),
-    'Dragonspiral Tower 7F - Hidden northeast corner': (200072, 2892, 'Dragonspiral Tower', None),
+    'Dragonspiral Tower 2F - Hidden item on a lone rock in the north': (200071, 2891, 'Dragonspiral Tower', None),
+    'Dragonspiral Tower 7F - Hidden item northeast corner': (200072, 2892, 'Dragonspiral Tower', None),
 
     # Dreamyard
-    'Dreamyard South - Hidden northwest of the eastern stairs, in front of the furnace': (200041, 2861, 'Dreamyard', None),
-    'Dreamyard North - Hidden in the eastern patch of tall grass in the north, accessible from the southwestern stairs in the ruins': (200042, 2862, 'Dreamyard', None),
+    'Dreamyard South - Hidden item northwest of the eastern stairs, in front of the furnace': (200041, 2861, 'Dreamyard', None),
+    'Dreamyard North - Hidden item in the eastern patch of tall grass in the north, accessible from the southwestern stairs in the ruins': (200042, 2862, 'Dreamyard', None),
 
     # Driftveil City
-    'Driftveil City - Hidden southwest of the statue by the Driftveil Drawbridge': (200004, 2824, 'Driftveil City', None),
-    'Driftveil City - Hidden in the pile of dirt south of the Clay Tunnel entrance, accessible after entering the Hall of Fame': (200005, 2825, 'Driftveil City', None),
+    'Driftveil City - Hidden item southwest of the statue by the Driftveil Drawbridge': (200004, 2824, 'Driftveil City', None),
+    'Driftveil City - Hidden item in the pile of dirt south of the Clay Tunnel entrance, accessible after entering the Hall of Fame': (200005, 2825, 'Driftveil City', None),
 
     # Floccesy Town
-    'Floccesy Town - Hidden in dead end from northwest of Route 20 (Autumn)': (200212, 3032, 'Floccesy Town - Autumn Ledge', None),
+    'Floccesy Town - Hidden item in dead end from northwest of Route 20 (Autumn)': (200212, 3032, 'Floccesy Town - Autumn Ledge', None),
 
     # Giant Chasm
-    'Giant Chasm Route 13 Exit - Hidden in the southern patch of grass': (200073, 2893, 'Giant Chasm', None),
-    'Giant Chasm Route 13 Exit - Hidden on the broken bridge': (200074, 2894, 'Giant Chasm', None),
-    'Giant Chasm Cave - Hidden behind a Strength boulder near the northeastern corner': (200075, 2895, 'Giant Chasm', None),
-    'Giant Chasm Cave - Hidden on a rock near the southern exit': (200076, 2896, 'Giant Chasm', None),
-    'Giant Chasm Cave - Hidden in the small indent near the northwest corner': (200077, 2897, 'Giant Chasm', None),
+    'Giant Chasm Route 13 Exit - Hidden item in the southern patch of grass': (200073, 2893, 'Giant Chasm', None),
+    'Giant Chasm Route 13 Exit - Hidden item on the broken bridge': (200074, 2894, 'Giant Chasm', None),
+    'Giant Chasm Cave - Hidden item behind a Strength boulder near the northeastern corner': (200075, 2895, 'Giant Chasm', None),
+    'Giant Chasm Cave - Hidden item on a rock near the southern exit': (200076, 2896, 'Giant Chasm', None),
+    'Giant Chasm Cave - Hidden item in the small indent near the northwest corner': (200077, 2897, 'Giant Chasm', None),
 
     # Guidance Chamber
-    'Guidance Chamber 3F - Hidden west of entrance': (200154, 2974, 'Guidance Chamber', None),
-    'Guidance Chamber 3F - Hidden at the dead end right above the old man': (200155, 2975, 'Guidance Chamber', None),
+    'Guidance Chamber 3F - Hidden item west of entrance': (200154, 2974, 'Guidance Chamber', None),
+    'Guidance Chamber 3F - Hidden item at the dead end right above the old man': (200155, 2975, 'Guidance Chamber', None),
 
     # Humilau City
-    'Humilau City - Hidden in the trash can of the hut in the south': (200008, 2828, 'Humilau City', None),
-    'Humilau City - Hidden in the shallow water in the centre': (200208, 3028, 'Humilau City', None),
+    'Humilau City - Hidden item in the trash can of the hut in the south': (200008, 2828, 'Humilau City', None),
+    'Humilau City - Hidden item in the shallow water in the centre': (200208, 3028, 'Humilau City', None),
 
     # Lostlorn Forest
-    'Lostlorn Forest - Hidden southwest of main clearing': (200184, 3004, 'Lostlorn Forest', None),
-    'Lostlorn Forest - Hidden behind Veteran in northwest corner of cliff': (200185, 3005, 'Lostlorn Forest - Waterfall', None),
+    'Lostlorn Forest - Hidden item southwest of main clearing': (200184, 3004, 'Lostlorn Forest', None),
+    'Lostlorn Forest - Hidden item behind Veteran in northwest corner of cliff': (200185, 3005, 'Lostlorn Forest - Waterfall', None),
 
     # Mistralton Cave
-    'Mistralton Cave 1F - Hidden southeast of the entrance after wrapping around': (200151, 2971, 'Mistralton Cave', None),
-    'Mistralton Cave 2F - Hidden south': (200152, 2972, 'Mistralton Cave', None),
-    'Mistralton Cave 2F - Hidden northwest': (200153, 2973, 'Mistralton Cave', None),
+    'Mistralton Cave 1F - Hidden item southeast of the entrance after wrapping around': (200151, 2971, 'Mistralton Cave', None),
+    'Mistralton Cave 2F - Hidden item south': (200152, 2972, 'Mistralton Cave', None),
+    'Mistralton Cave 2F - Hidden item northwest': (200153, 2973, 'Mistralton Cave', None),
 
     # Mistralton City
-    'Mistralton City - Hidden middle of runway between two planes': (200006, 2826, 'Mistralton City', None),
-    'Mistralton City - Hidden in the house east of the Pokémon Center, in a trash can': (200007, 2827, 'Mistralton City', None),
+    'Mistralton City - Hidden item middle of runway between two planes': (200006, 2826, 'Mistralton City', None),
+    'Mistralton City - Hidden item in the house east of the Pokémon Center, in a trash can': (200007, 2827, 'Mistralton City', None),
 
     # Moor of Icirrus
-    'Moor of Icirrus - Hidden on the ground beside trees southwest of Fisherman in the east': (200161, 2981, 'Moor of Icirrus', None),
-    'Moor of Icirrus - Hidden in the gap between trees west of Fisherman in the north': (200162, 2982, 'Moor of Icirrus', None),
-    'Moor of Icirrus - Hidden in the gap between trees on the left at the entrance': (200163, 2983, 'Moor of Icirrus', None),
+    'Moor of Icirrus - Hidden item on the ground beside trees southwest of Fisherman in the east': (200161, 2981, 'Moor of Icirrus', None),
+    'Moor of Icirrus - Hidden item in the gap between trees west of Fisherman in the north': (200162, 2982, 'Moor of Icirrus', None),
+    'Moor of Icirrus - Hidden item in the gap between trees on the left at the entrance': (200163, 2983, 'Moor of Icirrus', None),
 
     # Nacrene City
-    'Nacrene City - Hidden at the western end of the railroad tracks': (200001, 2821, 'Nacrene City', None),
+    'Nacrene City - Hidden item at the western end of the railroad tracks': (200001, 2821, 'Nacrene City', None),
 
     # Nimbasa City
-    'Nimbasa City - Hidden narrow path west of the Pokémon Center above the sign': (200002, 2822, 'Nimbasa City', None),
-    'Nimbasa City - Hidden in the trash can near the Rondez-View Ferris Wheel': (200003, 2823, 'Nimbasa City', None),
+    'Nimbasa City - Hidden item narrow path west of the Pokémon Center above the sign': (200002, 2822, 'Nimbasa City', None),
+    'Nimbasa City - Hidden item in the trash can near the Rondez-View Ferris Wheel': (200003, 2823, 'Nimbasa City', None),
 
     # Nuvema Town
-    'Nuvema Town - Hidden southwest of central house on the path': (200199, 3019, 'Nuvema Town', None),
+    'Nuvema Town - Hidden item southwest of central house on the path': (200199, 3019, 'Nuvema Town', None),
 
     # PWT
-    'PWT - Hidden in the trash can north of the fountain': (200059, 2879, 'PWT', None),
-    'PWT - Hidden southeast of the Relic Passage entrance': (200060, 2880, 'PWT', None),
+    'PWT - Hidden item in the trash can north of the fountain': (200059, 2879, 'PWT', None),
+    'PWT - Hidden item southeast of the Relic Passage entrance': (200060, 2880, 'PWT', None),
 
     # Pinwheel Forest
-    'Pinwheel Forest Outside - Hidden in a puddle in the south': (200043, 2863, 'Pinwheel Forest', None),
-    'Pinwheel Forest Outside - Hidden northeast behind northern fence': (200044, 2864, 'Pinwheel Forest', None),
-    'Pinwheel Forest Outside - Hidden on the eastern part of ledge in southeast': (200045, 2865, 'Pinwheel Forest', None),
-    'Pinwheel Forest Inside - Hidden in northeast east of Rumination Field': (200046, 2866, 'Pinwheel Forest', None),
-    'Pinwheel Forest Inside - Hidden in centre west of Lass and Youngster': (200047, 2867, 'Pinwheel Forest', None),
-    'Pinwheel Forest Inside - Hidden east of the bridge near Surf section': (200048, 2868, 'Pinwheel Forest', None),
-    'Pinwheel Forest Inside - Hidden east near the bridge in southwest of dark grass': (200049, 2869, 'Pinwheel Forest', None),
-    'Pinwheel Forest Inside - Hidden southwest west of Youngster': (200050, 2870, 'Pinwheel Forest', None),
+    'Pinwheel Forest Outside - Hidden item in a puddle in the south': (200043, 2863, 'Pinwheel Forest', None),
+    'Pinwheel Forest Outside - Hidden item northeast behind northern fence': (200044, 2864, 'Pinwheel Forest', None),
+    'Pinwheel Forest Outside - Hidden item on the eastern part of ledge in southeast': (200045, 2865, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Hidden item in northeast east of Rumination Field': (200046, 2866, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Hidden item in centre west of Lass and Youngster': (200047, 2867, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Hidden item east of the bridge near Surf section': (200048, 2868, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Hidden item east near the bridge in southwest of dark grass': (200049, 2869, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Hidden item southwest west of Youngster': (200050, 2870, 'Pinwheel Forest', None),
 
     # Relic Castle
-    'Relic Castle B1F - Hidden in westernmost sand pile after falling through quicksand': (200057, 2877, 'Relic Castle', None),
-    'Relic Castle - Hidden centre of room below Volcarona\'s room accessed from Relic Passage': (200058, 2878, 'Relic Castle - Volcarona', None),
+    'Relic Castle B1F - Hidden item in westernmost sand pile after falling through quicksand': (200057, 2877, 'Relic Castle', None),
+    'Relic Castle - Hidden item centre of room below Volcarona\'s room accessed from Relic Passage': (200058, 2878, 'Relic Castle - Volcarona', None),
 
     # Relic Passage
-    'Relic Passage - Hidden Castelia section south of female Scientist in east': (200110, 2930, 'Relic Passage (Castelia)', None),
-    'Relic Passage - Hidden middle section dead end in the southwest': (200111, 2931, 'Relic Passage', None),
-    'Relic Passage - Hidden middle section rock in the southwest': (200112, 2932, 'Relic Passage', None),
-    'Relic Passage - Hidden middle section rock near central Psychic': (200113, 2933, 'Relic Passage', None),
-    'Relic Passage - Hidden middle section rock near northeastern Psychic': (200114, 2934, 'Relic Passage', None),
-    'Relic Passage - Hidden middle section rock near Backpacker in southeast': (200115, 2935, 'Relic Passage', None),
-    'Relic Passage - Hidden middle section eastern separate room': (200116, 2936, 'Relic Passage - Strength', None),
+    'Relic Passage - Hidden item Castelia section south of female Scientist in east': (200110, 2930, 'Relic Passage (Castelia)', None),
+    'Relic Passage - Hidden item middle section dead end in the southwest': (200111, 2931, 'Relic Passage', None),
+    'Relic Passage - Hidden item middle section rock in the southwest': (200112, 2932, 'Relic Passage', None),
+    'Relic Passage - Hidden item middle section rock near central Psychic': (200113, 2933, 'Relic Passage', None),
+    'Relic Passage - Hidden item middle section rock near northeastern Psychic': (200114, 2934, 'Relic Passage', None),
+    'Relic Passage - Hidden item middle section rock near Backpacker in southeast': (200115, 2935, 'Relic Passage', None),
+    'Relic Passage - Hidden item middle section eastern separate room': (200116, 2936, 'Relic Passage - Strength', None),
 
     # Reversal Mountain
-    'Reversal Mountain B1F - Hidden in the stalagmite below the stairs': (200087, 2907, 'Reversal Mountain', None),
-    'Reversal Mountain 1F - Hidden in the stalagmite north of Backpacker and Hiker in the west': (200088, 2908, 'Reversal Mountain', None),
-    'Reversal Mountain 1F - Hidden in stalagmite south of Scientist in east of main cavern': (200089, 2909, 'Reversal Mountain', None),
-    'Reversal Mountain 1F - Hidden in stalagmite in the southeast of main cavern': (200090, 2910, 'Reversal Mountain', None),
-    'Reversal Mountain 1F - Hidden dead end south of Ace Trainers in north of main cavern': (200091, 2911, 'Reversal Mountain', None),
-    'Reversal Mountain 1F - Hidden dead-end tunnel east of Backpacker and Hiker in south': (200092, 2912, 'Reversal Mountain', None),
-    'Reversal Mountain B1F - Hidden in a rock near the big rock': (200093, 2913, 'Reversal Mountain', None),
-    'Reversal Mountain 1F - Hidden rock centre-east by B1F stairs': (200097, 2917, 'Reversal Mountain', None),
-    'Reversal Mountain 1F - Hidden north in southern dead end west of Ace Trainers, in a rock': (200095, 2915, 'Reversal Mountain', None),
-    'Reversal Mountain 1F - Hidden north in rock west of Ace Trainers': (200096, 2916, 'Reversal Mountain', None),
-    'Reversal Mountain 1F - Hidden in central west, northeast of Battle Girl': (200094, 2914, 'Reversal Mountain', None),
-    'Reversal Mountain 1F - Hidden far southeast in a rock': (200098, 2918, 'Reversal Mountain', None),
+    'Reversal Mountain B1F - Hidden item in the stalagmite below the stairs': (200087, 2907, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Hidden item in the stalagmite north of Backpacker and Hiker in the west': (200088, 2908, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Hidden item in stalagmite south of Scientist in east of main cavern': (200089, 2909, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Hidden item in stalagmite in the southeast of main cavern': (200090, 2910, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Hidden item dead end south of Ace Trainers in north of main cavern': (200091, 2911, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Hidden item dead-end tunnel east of Backpacker and Hiker in south': (200092, 2912, 'Reversal Mountain', None),
+    'Reversal Mountain B1F - Hidden item in a rock near the big rock': (200093, 2913, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Hidden item rock centre-east by B1F stairs': (200097, 2917, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Hidden item north in southern dead end west of Ace Trainers, in a rock': (200095, 2915, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Hidden item north in rock west of Ace Trainers': (200096, 2916, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Hidden item in central west, northeast of Battle Girl': (200094, 2914, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Hidden item far southeast in a rock': (200098, 2918, 'Reversal Mountain', None),
 
     # Route 1
-    'Route 1 - Hidden in the middle of the central patch of tall grass': (200128, 2948, 'Route 1', None),
-    'Route 1 - Hidden atop the southern hill in the western section': (200129, 2949, 'Route 1 - Water', None),
+    'Route 1 - Hidden item in the middle of the central patch of tall grass': (200128, 2948, 'Route 1', None),
+    'Route 1 - Hidden item atop the southern hill in the western section': (200129, 2949, 'Route 1 - Water', None),
 
     # Route 2
-    'Route 2 - Hidden on the road between two ledges in the north': (200130, 2950, 'Route 2', None),
-    'Route 2 - Hidden near the Lass behind Cut tree in the northwest': (200131, 2951, 'Route 2', None),
+    'Route 2 - Hidden item on the road between two ledges in the north': (200130, 2950, 'Route 2', None),
+    'Route 2 - Hidden item near the Lass behind Cut tree in the northwest': (200131, 2951, 'Route 2', None),
 
     # Route 3
-    'Route 3 - Hidden in the sandbox west of the daycare in the northeast': (200132, 2952, 'Route 3', None),
-    'Route 3 - Hidden west of Fisherman in the west across the pond': (200133, 2953, 'Route 3 - Water', None),
-    'Route 3 - Hidden on the ledge near Lass in the northwest': (200210, 3030, 'Route 3', None),
+    'Route 3 - Hidden item in the sandbox west of the daycare in the northeast': (200132, 2952, 'Route 3', None),
+    'Route 3 - Hidden item west of Fisherman in the west across the pond': (200133, 2953, 'Route 3 - Water', None),
+    'Route 3 - Hidden item on the ledge near Lass in the northwest': (200210, 3030, 'Route 3', None),
 
     # Route 4
-    'Route 4 - Hidden western area between stairways southeast of rest house': (200137, 2957, 'Route 4 - North', None),
-    'Route 4 - Hidden in deep sand between two stairways south of Policeman': (200138, 2958, 'Route 4 - North', None),
-    'Route 4 - Hidden deep sand north of fences east of the Roughnecks': (200139, 2959, 'Route 4 - North', None),
-    'Route 4 - Hidden in the middle of a deep sand patch in the west': (200140, 2960, 'Route 4 - North', None),
-    'Route 4 - Hidden western area west of Bikers in deep sand next to barricade': (200141, 2961, 'Route 4 - North', None),
-    'Route 4 - Hidden in deep sand in southwest of ruins': (200142, 2962, 'Route 4 - North', None),
-    'Route 4 - Hidden northwest of crossroads along ruins road': (200143, 2963, 'Route 4 - North', None),
-    'Route 4 - Hidden far east deep sand in ruins': (200144, 2964, 'Route 4 - North', None),
-    'Route 4 - Hidden southeast of ruins between two houses': (200145, 2965, 'Route 4 - North', None),
-    'Route 4 - Hidden west of Pokéfan in east of ruins': (200146, 2966, 'Route 4 - North', None),
+    'Route 4 - Hidden item western area between stairways southeast of rest house': (200137, 2957, 'Route 4 - North', None),
+    'Route 4 - Hidden item in deep sand between two stairways south of Policeman': (200138, 2958, 'Route 4 - North', None),
+    'Route 4 - Hidden item deep sand north of fences east of the Roughnecks': (200139, 2959, 'Route 4 - North', None),
+    'Route 4 - Hidden item in the middle of a deep sand patch in the west': (200140, 2960, 'Route 4 - North', None),
+    'Route 4 - Hidden item western area west of Bikers in deep sand next to barricade': (200141, 2961, 'Route 4 - North', None),
+    'Route 4 - Hidden item in deep sand in southwest of ruins': (200142, 2962, 'Route 4 - North', None),
+    'Route 4 - Hidden item northwest of crossroads along ruins road': (200143, 2963, 'Route 4 - North', None),
+    'Route 4 - Hidden item far east deep sand in ruins': (200144, 2964, 'Route 4 - North', None),
+    'Route 4 - Hidden item southeast of ruins between two houses': (200145, 2965, 'Route 4 - North', None),
+    'Route 4 - Hidden item west of Pokéfan in east of ruins': (200146, 2966, 'Route 4 - North', None),
 
     # Route 5
-    'Route 5 - Hidden in middle of road below Trainer Tips sign': (200147, 2967, 'Route 5', None),
+    'Route 5 - Hidden item in middle of road below Trainer Tips sign': (200147, 2967, 'Route 5', None),
 
     # Route 6
-    'Route 6 - Hidden south of the Season Research Lab, empty spot in patch of grass': (200148, 2968, 'Route 6', None),
-    'Route 6 - Hidden east of Season Research Lab': (200149, 2969, 'Route 6 - Water', None),
-    'Route 6 - Hidden in a patch of grass, west of the Hiker in the north': (200150, 2970, 'Route 6', None),
+    'Route 6 - Hidden item south of the Season Research Lab, empty spot in patch of grass': (200148, 2968, 'Route 6', None),
+    'Route 6 - Hidden item east of Season Research Lab': (200149, 2969, 'Route 6 - Water', None),
+    'Route 6 - Hidden item in a patch of grass, west of the Hiker in the north': (200150, 2970, 'Route 6', None),
 
     # Route 7
-    'Route 7 - Hidden behind the Celestial Tower': (200156, 2976, 'Route 7', None),
-    'Route 7 - Hidden on a rock southwest of the northern house': (200157, 2977, 'Route 7', None),
+    'Route 7 - Hidden item behind the Celestial Tower': (200156, 2976, 'Route 7', None),
+    'Route 7 - Hidden item on a rock southwest of the northern house': (200157, 2977, 'Route 7', None),
 
     # Route 8
-    'Route 8 - Hidden between Fisherman and Parasol Lady in north (Surf, Winter)': (200159, 2979, 'Route 8', None),
-    'Route 8 - Hidden northwest of Icirrus City entrance in southwest': (200160, 2980, 'Route 8', None),
+    'Route 8 - Hidden item between Fisherman and Parasol Lady in north (Surf, Winter)': (200159, 2979, 'Route 8', None),
+    'Route 8 - Hidden item northwest of Icirrus City entrance in southwest': (200160, 2980, 'Route 8', None),
 
     # Route 9
-    'Route 9 - Hidden east of where Challenger\'s Cave entrance used to be': (200164, 2984, 'Route 9', None),
+    'Route 9 - Hidden item east of where Challenger\'s Cave entrance used to be': (200164, 2984, 'Route 9', None),
 
     # Route 11
-    'Route 11 - Hidden up the northern waterfall on the eastern ledge': (200165, 2985, 'Route 11 - Waterfall', None),
-    'Route 11 - Hidden far northwest corner of the grass patch in the west': (200166, 2986, 'Route 11', None),
+    'Route 11 - Hidden item up the northern waterfall on the eastern ledge': (200165, 2985, 'Route 11 - Waterfall', None),
+    'Route 11 - Hidden item far northwest corner of the grass patch in the west': (200166, 2986, 'Route 11', None),
 
     # Route 12
-    'Route 12 - Hidden east of the tallest hill': (200167, 2987, 'Route 12', None),
-    'Route 12 - Hidden northwest near the dark grass': (200168, 2988, 'Route 12', None),
-    'Route 12 - Hidden northeast corner of the dark grass': (200169, 2989, 'Route 12', None),
+    'Route 12 - Hidden item east of the tallest hill': (200167, 2987, 'Route 12', None),
+    'Route 12 - Hidden item northwest near the dark grass': (200168, 2988, 'Route 12', None),
+    'Route 12 - Hidden item northeast corner of the dark grass': (200169, 2989, 'Route 12', None),
 
     # Route 13
-    'Route 13 - Hidden on beach south of the sand bar': (200170, 2990, 'Route 13', None),
-    'Route 13 - Hidden on a hill in the southwest in the grass': (200171, 2991, 'Route 13', None),
-    'Route 13 - Hidden northern beach east of the stairs': (200172, 2992, 'Route 13', None),
-    'Route 13 - Hidden next to rock above ledge near Undella gate': (200173, 2993, 'Route 13', None),
-    'Route 13 - Hidden in rock accessed from Giant Chasm entrance': (200174, 2994, 'Giant Chasm', None),
+    'Route 13 - Hidden item on beach south of the sand bar': (200170, 2990, 'Route 13', None),
+    'Route 13 - Hidden item on a hill in the southwest in the grass': (200171, 2991, 'Route 13', None),
+    'Route 13 - Hidden item northern beach east of the stairs': (200172, 2992, 'Route 13', None),
+    'Route 13 - Hidden item next to rock above ledge near Undella gate': (200173, 2993, 'Route 13', None),
+    'Route 13 - Hidden item in rock accessed from Giant Chasm entrance': (200174, 2994, 'Giant Chasm', None),
 
     # Route 14
-    'Route 14 - Hidden northeast corner on the highest section': (200175, 2995, 'Route 14 - Waterfall', None),
-    'Route 14 - Hidden east of Abundant Shrine entrance next to ledge': (200176, 2996, 'Route 14 - Waterfall', None),
+    'Route 14 - Hidden item northeast corner on the highest section': (200175, 2995, 'Route 14 - Waterfall', None),
+    'Route 14 - Hidden item east of Abundant Shrine entrance next to ledge': (200176, 2996, 'Route 14 - Waterfall', None),
 
     # Route 15
-    'Route 15 - Hidden on the ground by the dark grass in the north past the Strength boulder': (200181, 3001, 'Route 15', None),
-    'Route 15 - Hidden behind a rock east of Backpacker in southwest': (200182, 3002, 'Route 15', None),
+    'Route 15 - Hidden item on the ground by the dark grass in the north past the Strength boulder': (200181, 3001, 'Route 15', None),
+    'Route 15 - Hidden item behind a rock east of Backpacker in southwest': (200182, 3002, 'Route 15', None),
 
     # Route 16
-    'Route 16 - Hidden north of Backpacker behind the Strength boulder': (200183, 3003, 'Route 16', None),
+    'Route 16 - Hidden item north of Backpacker behind the Strength boulder': (200183, 3003, 'Route 16', None),
 
     # Route 17
-    'Route 17 - Hidden southwest of Fisherman in the southeast next to the gate': (200205, 3025, 'Route 17', None),
-    'Route 17 - Hidden on the L-shaped island of shallow water in the north': (200206, 3026, 'Route 17', None),
-    'Route 17 - Hidden in shallow water southwest of the P2 Laboratory in the north': (200207, 3027, 'Route 17', None),
+    'Route 17 - Hidden item southwest of Fisherman in the southeast next to the gate': (200205, 3025, 'Route 17', None),
+    'Route 17 - Hidden item on the L-shaped island of shallow water in the north': (200206, 3026, 'Route 17', None),
+    'Route 17 - Hidden item in shallow water southwest of the P2 Laboratory in the north': (200207, 3027, 'Route 17', None),
 
     # Route 18
-    'Route 18 - Hidden in northwest of dark grass accessible from northern Route 17 entrance': (200186, 3006, 'Route 18', None),
-    'Route 18 - Hidden on south of cliff southeast of Black Belt, behind Strength boulder': (200187, 3007, 'Route 18 - Strength Area', None),
-    'Route 18 - Hidden south of the beach in a rock accessible from northern Route 17 entrance': (200188, 3008, 'Route 18', None),
-    'Route 18 - Hidden northeast down the stairs': (200189, 3009, 'Route 18', None),
-    'Route 18 - Hidden in stone in southwest on beach': (200190, 3010, 'Route 18', None),
-    'Route 18 - Hidden on south of beach accessible from northern Route 17 entrance': (200191, 3011, 'Route 18', None),
+    'Route 18 - Hidden item in northwest of dark grass accessible from northern Route 17 entrance': (200186, 3006, 'Route 18', None),
+    'Route 18 - Hidden item on south of cliff southeast of Black Belt, behind Strength boulder': (200187, 3007, 'Route 18 - Strength Area', None),
+    'Route 18 - Hidden item south of the beach in a rock accessible from northern Route 17 entrance': (200188, 3008, 'Route 18', None),
+    'Route 18 - Hidden item northeast down the stairs': (200189, 3009, 'Route 18', None),
+    'Route 18 - Hidden item in stone in southwest on beach': (200190, 3010, 'Route 18', None),
+    'Route 18 - Hidden item on south of beach accessible from northern Route 17 entrance': (200191, 3011, 'Route 18', None),
 
     # Route 19
-    'Route 19 - Hidden below Alder on cliff after beating Cheren': (200192, 3012, 'Route 19', None),
+    'Route 19 - Hidden item below Alder on cliff after beating Cheren': (200192, 3012, 'Route 19', None),
 
     # Route 20
-    'Route 20 - Hidden in rock northwest of Hiker': (200211, 3031, 'Route 20', None),
-    'Route 20 - Hidden on eastern island': (200193, 3013, 'Route 20 - North', None),
-    'Route 20 - Hidden between central ledges': (200194, 3014, 'Route 20 - North', None),
+    'Route 20 - Hidden item in rock northwest of Hiker': (200211, 3031, 'Route 20', None),
+    'Route 20 - Hidden item on eastern island': (200193, 3013, 'Route 20 - North', None),
+    'Route 20 - Hidden item between central ledges': (200194, 3014, 'Route 20 - North', None),
 
     # Route 22
-    'Route 22 - Hidden on the northwestern cliff': (200195, 3015, 'Route 22', None),
-    'Route 22 - Hidden on the isolated cliff in the middle of the route between two walkways': (200196, 3016, 'Route 22', None),
+    'Route 22 - Hidden item on the northwestern cliff': (200195, 3015, 'Route 22', None),
+    'Route 22 - Hidden item on the isolated cliff in the middle of the route between two walkways': (200196, 3016, 'Route 22', None),
 
     # Route 23
-    'Route 23 - Hidden in a rock south of the Strength puzzle in the northwest': (200099, 2919, 'Route 23 - Strength Area', None),
-    'Route 23 - Hidden at a dead end in the northeast of the forest section in the northwest': (200100, 2920, 'Route 23 - Cut Area', None),
-    'Route 23 - Hidden on a lone mountaintop in the north after the Strength puzzle': (200101, 2921, 'Route 23 - Strength Area', None),
-    'Route 23 - Hidden in rock south of Black Belt on the cliff in the southeast': (200197, 3017, 'Route 23', None),
-    'Route 23 - Hidden east of Ace Trainer in the northeast': (200198, 3018, 'Route 23', None),    
+    'Route 23 - Hidden item in a rock south of the Strength puzzle in the northwest': (200099, 2919, 'Route 23 - Strength Area', None),
+    'Route 23 - Hidden item at a dead end in the northeast of the forest section in the northwest': (200100, 2920, 'Route 23 - Cut Area', None),
+    'Route 23 - Hidden item on a lone mountaintop in the north after the Strength puzzle': (200101, 2921, 'Route 23 - Strength Area', None),
+    'Route 23 - Hidden item in rock south of Black Belt on the cliff in the southeast': (200197, 3017, 'Route 23', None),
+    'Route 23 - Hidden item east of Ace Trainer in the northeast': (200198, 3018, 'Route 23', None),    
 
     # Seaside Cave
-    'Seaside Cave 1F - Hidden in the rock at the northeast corner': (200123, 2943, 'Seaside Cave', None),
-    'Seaside Cave 1F - Hidden in between three ledges in the west': (200124, 2944, 'Seaside Cave', None),
+    'Seaside Cave 1F - Hidden item in the rock at the northeast corner': (200123, 2943, 'Seaside Cave', None),
+    'Seaside Cave 1F - Hidden item in between three ledges in the west': (200124, 2944, 'Seaside Cave', None),
 
     # Striaton City
-    'Striaton City - Hidden to the right of the Route 3 entrance across the water': (200000, 2820, 'Striaton City', None),
-    'Striaton City - Hidden south of the fountain, to the left of the running girl': (200209, 3029, 'Striaton City', None),
+    'Striaton City - Hidden item to the right of the Route 3 entrance across the water': (200000, 2820, 'Striaton City', None),
+    'Striaton City - Hidden item south of the fountain, to the left of the running girl': (200209, 3029, 'Striaton City', None),
 
     # Twist Mountain
-    'Twist Mountain Outside - Hidden inside the trash can next to the vending machine (Spring/Summer/Autumn)': (200066, 2886, 'Twist Mountain - Non-Winter', None),
-    'Twist Mountain 2F - Hidden inside a boulder east cave': (200067, 2887, 'Twist Mountain', None),
-    'Twist Mountain 1F - Hidden middle cave northeast in northeast (Winter)': (200068, 2888, 'Twist Mountain - Winter', None),
-    'Twist Mountain 2F - Hidden southwest of western cave': (200069, 2889, 'Twist Mountain', None),
-    "Twist Mountain 1F - Hidden cave north of the Worker's shed in the northwest inside boulder (Spring/Summer/Autumn)": (200070, 2890, 'Twist Mountain - Non-Winter', None),
+    'Twist Mountain Outside - Hidden item inside the trash can next to the vending machine (Spring/Summer/Autumn)': (200066, 2886, 'Twist Mountain - Non-Winter', None),
+    'Twist Mountain 2F - Hidden item inside a boulder east cave': (200067, 2887, 'Twist Mountain', None),
+    'Twist Mountain 1F - Hidden item middle cave northeast in northeast (Winter)': (200068, 2888, 'Twist Mountain - Winter', None),
+    'Twist Mountain 2F - Hidden item southwest of western cave': (200069, 2889, 'Twist Mountain', None),
+    "Twist Mountain 1F - Hidden item cave north of the Worker's shed in the northwest inside boulder (Spring/Summer/Autumn)": (200070, 2890, 'Twist Mountain - Non-Winter', None),
 
     # Undella Bay
-    'Undella Bay - Hidden east of the Undella Town Pokémon Center, on the sand': (200083, 2903, 'Undella Town', None),
+    'Undella Bay - Hidden item east of the Undella Town Pokémon Center, on the sand': (200083, 2903, 'Undella Town', None),
 
     # Undella Town
-    'Undella Town - Hidden west of the bulldozer near Reversal Mountain': (200201, 3021, 'Undella Town', None),
-    'Undella Town - Hidden on the beach, southwest of the Pokémon Center': (200202, 3022, 'Undella Town', None),
-    'Undella Town - Hidden on the beach, south of the gate': (200203, 3023, 'Undella Town', None),
-    'Undella Town - Hidden on the beach, southeast of Reversal Mountain entrance': (200204, 3024, 'Undella Town', None),
+    'Undella Town - Hidden item west of the bulldozer near Reversal Mountain': (200201, 3021, 'Undella Town', None),
+    'Undella Town - Hidden item on the beach, southwest of the Pokémon Center': (200202, 3022, 'Undella Town', None),
+    'Undella Town - Hidden item on the beach, south of the gate': (200203, 3023, 'Undella Town', None),
+    'Undella Town - Hidden item on the beach, southeast of Reversal Mountain entrance': (200204, 3024, 'Undella Town', None),
 
     # Victory road
-    'Victory Road Entrance - Hidden south of Pokémon Center': (200102, 2922, 'Victory Road', None),
-    'Victory Road Entrance - Hidden southeast of Pokémon Center': (200103, 2923, 'Victory Road', None),
-    'Victory Road Section 4 (Cave) - Hidden in rock in southwest': (200104, 2924, 'Victory Road - Strength', None),
-    'Victory Road Section 3 (Cave) - Hidden in rock in southwest': (200218, 2924, 'Victory Road - Strength', None),
-    'Victory Road Section 4 (Cave) - Hidden southeast': (200105, 2925, 'Victory Road - Strength', None),
-    'Victory Road Section 3 (Cave) - Hidden southeast': (200217, 2925, 'Victory Road - Strength', None),
-    'Victory Road Section 4 (Cave) - Hidden south in Flash section': (200106, 2926, 'Victory Road - Dark Cave', None),
-    'Victory Road Section 3 (Cave) - Hidden south in Flash section': (200213, 2926, 'Victory Road - Dark Cave', None),
-    'Victory Road Section 4 (Cave) - Hidden east across pond in Flash section': (200107, 2927, 'Victory Road - Dark Cave', None),
-    'Victory Road Section 3 (Cave) - Hidden east across pond in Flash section': (200214, 2927, 'Victory Road - Dark Cave', None),
-    'Victory Road Section 5 (Mountain) - Hidden southwest halfway up stairs east of Battle Girl': (200108, 2928, 'Victory Road - Strength', None),
-    'Victory Road Section 4 (Mountain) - Hidden southwest halfway up stairs east of Battle Girl': (200215, 2928, 'Victory Road - Strength', None),
-    'Victory Road Section 5 (Mountain) - Hidden southeast of League gate in rock': (200109, 2929, 'Victory Road - Strength', None),
-    'Victory Road Section 4 (Mountain) - Hidden southeast of League gate in rock': (200216, 2929, 'Victory Road - Strength', None),
+    'Victory Road Entrance - Hidden item south of Pokémon Center': (200102, 2922, 'Victory Road', None),
+    'Victory Road Entrance - Hidden item southeast of Pokémon Center': (200103, 2923, 'Victory Road', None),
+    'Victory Road Section 4 (Cave) - Hidden item in rock in southwest': (200104, 2924, 'Victory Road - Strength', None),
+    'Victory Road Section 3 (Cave) - Hidden item in rock in southwest': (200218, 2924, 'Victory Road - Strength', None),
+    'Victory Road Section 4 (Cave) - Hidden item southeast': (200105, 2925, 'Victory Road - Strength', None),
+    'Victory Road Section 3 (Cave) - Hidden item southeast': (200217, 2925, 'Victory Road - Strength', None),
+    'Victory Road Section 4 (Cave) - Hidden item south in Flash section': (200106, 2926, 'Victory Road - Dark Cave', None),
+    'Victory Road Section 3 (Cave) - Hidden item south in Flash section': (200213, 2926, 'Victory Road - Dark Cave', None),
+    'Victory Road Section 4 (Cave) - Hidden item east across pond in Flash section': (200107, 2927, 'Victory Road - Dark Cave', None),
+    'Victory Road Section 3 (Cave) - Hidden item east across pond in Flash section': (200214, 2927, 'Victory Road - Dark Cave', None),
+    'Victory Road Section 5 (Mountain) - Hidden item southwest halfway up stairs east of Battle Girl': (200108, 2928, 'Victory Road - Strength', None),
+    'Victory Road Section 4 (Mountain) - Hidden item southwest halfway up stairs east of Battle Girl': (200215, 2928, 'Victory Road - Strength', None),
+    'Victory Road Section 5 (Mountain) - Hidden item southeast of League gate in rock': (200109, 2929, 'Victory Road - Strength', None),
+    'Victory Road Section 4 (Mountain) - Hidden item southeast of League gate in rock': (200216, 2929, 'Victory Road - Strength', None),
 
     # Village Bridge
-    'Village Bridge - Hidden in the trash can in the northwest corner': (200125, 2945, 'Village Bridge', None),
-    'Village Bridge - Hidden in the southwest grass': (200126, 2946, 'Village Bridge', None),
-    'Village Bridge - Hidden in the northwest of the dark grass in the northeast': (200127, 2947, 'Village Bridge', None),
+    'Village Bridge - Hidden item in the trash can in the northwest corner': (200125, 2945, 'Village Bridge', None),
+    'Village Bridge - Hidden item in the southwest grass': (200126, 2946, 'Village Bridge', None),
+    'Village Bridge - Hidden item in the northwest of the dark grass in the northeast': (200127, 2947, 'Village Bridge', None),
 
     # Virbank City
-    'Virbank City - Hidden in trash can west of nursery': (200040, 2860, 'Virbank City', None),
+    'Virbank City - Hidden item in trash can west of nursery': (200040, 2860, 'Virbank City', None),
 
     # Virbank Complex Entrance
-    'Virbank City - Hidden at dead end accessed from path above the Gym': (200084, 2904, 'Virbank Complex Entrance', None),
+    'Virbank City - Hidden item at dead end accessed from path above the Gym': (200084, 2904, 'Virbank Complex Entrance', None),
 
     # Virbank Complex Inside
-    'Virbank Complex - Hidden in grass southeast of Youngster': (200085, 2905, 'Virbank Complex Inside', None),
-    'Virbank Complex - Hidden at end of dark grass': (200086, 2906, 'Virbank Complex Inside', None),
+    'Virbank Complex - Hidden item in grass southeast of Youngster': (200085, 2905, 'Virbank Complex Inside', None),
+    'Virbank Complex - Hidden item at end of dark grass': (200086, 2906, 'Virbank Complex Inside', None),
 
     # Wellspring Cave
-    'Wellspring Cave B1F - Hidden centre east in dead end': (200134, 2954, 'Wellspring Cave - B1F', None),
-    'Wellspring Cave B1F - Hidden east of Veteran in the north': (200135, 2955, 'Wellspring Cave - B1F', None),
-    'Wellspring Cave B1F - Hidden southwest of Veteran in north': (200136, 2956, 'Wellspring Cave - B1F', None),
+    'Wellspring Cave B1F - Hidden item centre east in dead end': (200134, 2954, 'Wellspring Cave - B1F', None),
+    'Wellspring Cave B1F - Hidden item east of Veteran in the north': (200135, 2955, 'Wellspring Cave - B1F', None),
+    'Wellspring Cave B1F - Hidden item southwest of Veteran in north': (200136, 2956, 'Wellspring Cave - B1F', None),
 }
 
