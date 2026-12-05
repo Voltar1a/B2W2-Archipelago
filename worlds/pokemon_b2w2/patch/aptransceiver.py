@@ -914,10 +914,11 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
         ov12_data = bytearray(ov12.data)
 
         # Override weekday getter (ov12 + 0x12DB0) with var 16799 (EventWork + 0x33E)
+        arm9_delta = 0x2C if is_white2 else 0
         dow_off = 0x12DB0
         dow_patch = (
             b"\x08\xb5"
-            + _encode_thumb_bl(ov12.ramAddress + dow_off + 0x02, 0x02017394)
+            + _encode_thumb_bl(ov12.ramAddress + dow_off + 0x02, 0x02017394 + arm9_delta)
             + b"\xcf\x21"
             + b"\x89\x00"
             + b"\x02\x31"
@@ -1003,7 +1004,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
         disp_patch = (
             b"\x38\xb5"
             b"\x0d\x1c"
-            + _encode_thumb_bl(disp_addr + 0x04, 0x020159E8)
+            + _encode_thumb_bl(disp_addr + 0x04, 0x020159E8 + arm9_delta)
             + b"\x04\x1c"
             + b"\x28\x1c"
             + _encode_thumb_bl(disp_addr + 0x0C, ov36.ramAddress - 0x2A494)
@@ -1020,9 +1021,9 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             + _encode_thumb_bl(disp_addr + 0x28, ov36.ramAddress - 0x1900)
             + b"\x04\x1c"
             + b"\x28\x1c"
-            + _encode_thumb_bl(disp_addr + 0x30, 0x02016AE8)
+            + _encode_thumb_bl(disp_addr + 0x30, 0x02016AE8 + arm9_delta)
             + b"\x21\x1c"
-            + _encode_thumb_bl(disp_addr + 0x36, 0x02016D68)
+            + _encode_thumb_bl(disp_addr + 0x36, 0x02016D68 + arm9_delta)
             + b"\x01\x20"
             + b"\x38\xbd"
         )
@@ -1077,13 +1078,14 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
     rom.arm9OverlayTable = saveOverlayTable(ov_table)
 
     # ARM9 season engine hook
+    arm9_delta = 0x2C if is_white2 else 0
     season_rt_addr = 0x02034F98 if is_white2 else 0x02034F6C
 
     season_rt_patch = (
         b"\x08\xb5"
         + _encode_thumb_bl(season_rt_addr + 0x02, 0x020072FC)
         + b"\x2d\x21"
-        + _encode_thumb_bl(season_rt_addr + 0x08, 0x02017A5C)
+        + _encode_thumb_bl(season_rt_addr + 0x08, 0x02017A5C + arm9_delta)
         + b"\xd0\x21"
         + b"\x89\x00"
         + b"\x40\x5c"
