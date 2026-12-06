@@ -33,6 +33,7 @@ from . import (
     RivalName,
     SkipIntro,
     SkipIntroGender,
+    RandomiseBackSprite,
 
     # qol
     InstantText,
@@ -95,6 +96,8 @@ option_groups: list[OptionGroup] = [
         RivalName,
         SkipIntro,
         SkipIntroGender,
+        RandomiseBackSprite,
+    RandomiseBackSprite,
     ]),
     OptionGroup("Quality of life and engine patches", [
         # APtransceiver (changeable ingame)

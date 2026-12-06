@@ -17,7 +17,7 @@ from .options.groups import option_groups
 from .regions import create_regions_and_locations, check_goal_completion
 from .rom import PokemonB2W2Patch, PokemonB2Patch, PokemonW2Patch
 
-APWORLD_VERSION = "0.1.4"
+APWORLD_VERSION = "0.1.5"
 
 bizhawk_client.register_client()
 
@@ -525,6 +525,7 @@ class PokemonB2W2World(World):
                 "skip_intro": bool(self.options.skip_intro.value),
                 "trainer_name": str(self.options.trainer_name.value),
                 "skip_intro_gender": self.options.skip_intro_gender.current_key,
+                "randomise_back_sprite": sorted(self.options.randomise_back_sprite.value) if isinstance(self.options.randomise_back_sprite.value, (set, list, tuple, frozenset)) else bool(self.options.randomise_back_sprite.value),
                 "rival_name": str(self.options.rival_name.value),
                 "instant_text": bool(self.options.instant_text.value),
                 "battle_scene": self.options.battle_scene.current_key,

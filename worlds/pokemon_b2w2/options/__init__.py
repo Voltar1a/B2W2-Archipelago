@@ -46,6 +46,7 @@ from .qol import (
     SkipIntro,
     TrainerName,
     SkipIntroGender,
+    RandomiseBackSprite,
     RivalName,
     InstantText,
     # Incomplete: efficientdialogue
@@ -262,6 +263,7 @@ class PokemonB2W2Options(PerGameCommonOptions):
     skip_intro: SkipIntro
     trainer_name: TrainerName
     skip_intro_gender: SkipIntroGender
+    randomise_back_sprite: RandomiseBackSprite
     rival_name: RivalName
 
     # Quality of life — APtransceiver (changeable ingame)

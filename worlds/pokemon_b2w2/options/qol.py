@@ -1,7 +1,7 @@
 # Incomplete: efficientdialogue is not yet implemented and is disabled in options/__init__.py
 from __future__ import annotations
 
-from Options import Choice, FreeText, Toggle, Range
+from Options import Choice, FreeText, OptionSet, Toggle, Range
 
 
 class SkipIntro(Toggle):
@@ -17,11 +17,48 @@ class TrainerName(FreeText):
 
 
 class SkipIntroGender(Choice):
-    """Player gender when the intro is skipped."""
+    """Player character/gender when the intro is skipped (Nate, Rosa, Hilbert, or Hilda)."""
     display_name = "Skip Intro Gender"
-    option_male = 0
-    option_female = 1
+    option_nate = 0
+    option_rosa = 1
+    option_hilbert = 2
+    option_hilda = 3
+    alias_male = 0
+    alias_female = 1
     default = "random"
+
+
+class RandomiseBackSprite(OptionSet):
+    """Pool of battle back sprites to randomise between each battle when playing as Nate or Rosa (Pokéstar Studios itself is unaffected).
+    Leave empty (or false) for the normal player sprite only.
+    Valid entries: Default, Hero, Ninja, Scientist, Royalty, UDF, Casual."""
+    display_name = "Randomise Battle Back Sprite"
+    valid_keys = [
+        "Default",
+        "Hero",
+        "Ninja",
+        "Scientist",
+        "Royalty",
+        "UDF",
+        "Casual",
+    ]
+    default = frozenset()
+
+    @classmethod
+    def from_any(cls, data):
+        if isinstance(data, bool):
+            return cls(set(cls.valid_keys) - {"Default"} if data else set())
+        if isinstance(data, str):
+            low = data.strip().lower()
+            if low in ("true", "1", "on"):
+                return cls(set(cls.valid_keys) - {"Default"})
+            if low in ("false", "0", "off", ""):
+                return cls(set())
+            data = [data]
+        if isinstance(data, (list, set, tuple, frozenset)):
+            norm = {k.casefold(): k for k in cls.valid_keys}
+            return cls({norm.get(str(x).strip().casefold(), str(x).strip()) for x in data})
+        return super().from_any(data)
 
 
 class RivalName(FreeText):

@@ -1309,6 +1309,7 @@ def patch_npc_gift_scripts(script_narc: NARC, flag_to_text_id: dict[int, int]) -
                     if l.type == "command" and l.parts == ["FlagSet", tm_flag]:
                         if i > 0 and lines224[i - 1].type == "command" and lines224[i - 1].parts and lines224[i - 1].parts[0] == "VMCall":
                             lines224[i - 1 : i] = [
+                                Line("command", ["MsgWinCloseAll"]),
                                 Line("command", ["StackPush", 32768]),
                                 Line("command", ["StackPush", 32769]),
                                 Line("command", ["WorkSetConst", 16798, flag_to_text_id[tm_flag]]),

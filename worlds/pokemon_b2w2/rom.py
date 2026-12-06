@@ -166,7 +166,7 @@ class PokemonB2W2Patch(APAutoPatchInterface):
             if not name:
                 name = "Player"
             gender = options.get("skip_intro_gender", "male")
-            if str(gender).casefold() in ("random", "2"):
+            if str(gender).casefold() == "random":
                 import random
                 gender = "female" if random.random() < 0.5 else "male"
             rival = (str(options.get("rival_name", "Hugh")).strip() or "Hugh")[:7]
@@ -178,7 +178,7 @@ class PokemonB2W2Patch(APAutoPatchInterface):
             output += b"\x09\x6a"
             output += (
                 b"\x01\x22"
-                if str(gender).casefold() in ("female", "1")
+                if str(gender).casefold() in ("female", "rosa", "1", "hilda", "3")
                 else b"\x00\x22"
             )
             output += from_int(0x2300 + len(name))
@@ -251,6 +251,13 @@ class PokemonB2W2Patch(APAutoPatchInterface):
             apply_living_room_starter(rom, options)
 
         apply_qol_patches(rom, options)
+
+        try:
+            from .patch.player_sprite import apply_player_sprite, apply_randomise_back_sprite
+        except (ImportError, ValueError):
+            from patch.player_sprite import apply_player_sprite, apply_randomise_back_sprite
+        apply_player_sprite(rom, options)
+        apply_randomise_back_sprite(rom, options, seed=seed_int)
 
         try:
             from .patch.text import apply_check_text
