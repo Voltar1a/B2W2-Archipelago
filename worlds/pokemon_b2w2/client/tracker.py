@@ -4,7 +4,7 @@ import logging
 import time
 from typing import TYPE_CHECKING, Callable
 
-from .goals import is_legendary_defeated
+from .goals import TMHM_HUNT_CASHIN_FLAG, is_legendary_defeated, is_trainer_defeated
 
 if TYPE_CHECKING:
     from ..bizhawk_client import PokemonB2W2Client
@@ -31,23 +31,22 @@ TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
     ("event_defeat_marshal", lambda c: bool(c.get_flag(1561) or c.get_flag(2295) or c.get_flag(1666) or c.get_flag(2300))),
     ("event_defeat_iris", lambda c: bool(c.get_flag(1861) or c.get_flag(2296) or c.get_flag(2056) or c.get_flag(2301) or c.get_flag(0x1D4))),
 
-    # Story progression events
-    ("event_clear_floccesy_ranch", lambda c: bool(c.get_flag(2282) or c.get_flag(1679))),
-    ("event_clear_castelia_sewers", lambda c: bool(c.get_flag(2283) or c.get_flag(2114))),
-    ("event_win_pwt", lambda c: bool(c.get_flag(2285) or c.get_flag(2100))),
-    ("event_clear_chargestone_cave", lambda c: bool(c.get_flag(2294) or c.get_flag(2105))),
-    ("event_celestial_tower_bell", lambda c: bool(c.get_flag(2295) or c.get_flag(2106))),
-    ("event_clear_reversal_mountain", lambda c: bool(c.get_flag(2297) or c.get_flag(2108))),
-    ("event_strange_house", lambda c: bool(c.get_flag(2298) or c.get_flag(2109))),
-    ("event_undella_rival", lambda c: bool(c.get_flag(2299) or c.get_flag(2216))),
-    ("event_opelucid_frozen", lambda c: bool(c.get_flag(2300) or c.get_flag(2278))),
-    ("event_marine_tube_open", lambda c: bool(c.get_flag(2307) or c.get_flag(2279))),
-    ("event_plasma_frigate_seaside", lambda c: bool(c.get_flag(2308) or c.get_flag(2319))),
-    ("event_plasma_frigate_chasm", lambda c: bool(c.get_flag(2309) or c.get_flag(2320))),
+    # Story / boss events
     ("event_defeat_colress", lambda c: bool(c.get_flag(2333) or c.get_flag(1864))),
     ("event_defeat_ghetsis", lambda c: bool(c.get_flag(1865) or c.get_flag(885))),
     ("event_defeat_kyurem_black_white", lambda c: is_legendary_defeated("kyurem", c)),
     ("event_defeat_hugh_victory_road", lambda c: bool(c.get_flag(2204) or c.get_flag(2205) or c.get_flag(2206))),
+
+    # Multi-step quest events
+    ("event_meet_route_8_fisherman", lambda c: bool(c.get_flag(791))),
+    ("event_mistralton_youngster_runway", lambda c: bool(not c.get_flag(615) or c.get_flag(139))),
+    ("event_village_bridge_room_noise", lambda c: bool(c.get_flag(466))),
+    ("event_anville_girl_talk", lambda c: bool(not c.get_flag(864) or not c.get_flag(866) or c.get_flag(365))),
+    ("event_find_musical_theatre_pansage", lambda c: bool(not c.get_flag(866) or c.get_flag(365))),
+    ("event_castelia_clowns_found", lambda c: bool(c.get_var(16610) >= 5 or c.get_flag(2339))),
+    ("event_humilau_celestial_quest_started", lambda c: bool(c.get_var(16622) >= 1 or c.get_flag(2347))),
+    ("event_celestial_tower_bell_rung", lambda c: bool(c.get_var(16622) >= 6 or c.get_flag(2347))),
+    ("event_skyarrow_bridge_quest_cleared", lambda c: bool(c.get_var(16648) >= 6 or c.get_flag(2586))),
 
     # Goals
     ("event_defeat_cynthia", lambda c: bool(c.get_flag(1976))),
@@ -56,8 +55,13 @@ TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
     ("event_defeat_n", lambda c: any(c.get_flag(f) for f in (2302, 2303, 2304, 2305))),
     ("event_defeat_gamefreak_morimoto", lambda c: bool(c.get_flag(1660))),
     ("event_defeat_gamefreak_nishino", lambda c: bool(c.get_flag(2111))),
+    ("event_defeat_hugh", lambda c: is_trainer_defeated("hugh", c)),
+    ("event_defeat_league_rematch", lambda c: is_trainer_defeated("league_rematch", c)),
+    ("event_tmhm_hunt", lambda c: bool(c.get_flag(TMHM_HUNT_CASHIN_FLAG))),
 
     # Legendary encounters
+    ("event_catch_volcarona", lambda c: is_legendary_defeated("volcarona", c)),
+    ("event_catch_haxorus", lambda c: is_legendary_defeated("haxorus", c)),
     ("event_catch_cobalion", lambda c: is_legendary_defeated("cobalion", c)),
     ("event_catch_virizion", lambda c: is_legendary_defeated("virizion", c)),
     ("event_catch_terrakion", lambda c: is_legendary_defeated("terrakion", c)),
