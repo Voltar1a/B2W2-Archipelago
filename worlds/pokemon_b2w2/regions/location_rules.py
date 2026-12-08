@@ -113,7 +113,7 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Route 8 - Item southwest from the Fisherman in the east": lambda s, p, w: can_use_surf(s, p, w),
     "Route 8 - Hidden item between Fisherman and Parasol Lady in north (Surf, Winter)": lambda s, p, w: can_use_surf(s, p, w) or can_access_winter(s, p, w),
     "Moor of Icirrus - Item in the gap between trees northeast of the entrance (Spring/Summer/Autumn)": lambda s, p, w: can_access_spring(s, p, w) or can_access_summer(s, p, w) or can_access_autumn(s, p, w),
-    "Moor of Icirrus - Item east of Fisherman in the north (Surf, Winter)": lambda s, p, w: can_use_surf(s, p, w) or can_access_winter(s, p, w),
+    "Moor of Icirrus - Item east of Fisherman in the north (Surf)": lambda s, p, w: can_use_surf(s, p, w),
 
     # Clay Tunnel & Seaside Cave
     "Clay Tunnel - Hidden item Twist Mountain side rock by Underground Ruins entrance": lambda s, p, w: can_use_surf(s, p, w) and can_use_strength(s, p, w),

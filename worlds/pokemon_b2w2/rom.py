@@ -615,28 +615,19 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
 
         blind_trainers_enabled = bool(options.get("blind_trainers", False))
         hook_code = bytearray()
-        hook_code += b"\x12\xb5"  # push {r1, r4, lr}
-        # Bypass blind trainers in Nimbasa Gym
-        hook_code += b"\xe8\x23\xc3\x5a\x3f\x2b\x07\xd0"
-        hook_code += b"\x6b\x23"
-        hook_code += b"\x9b\x00"
-        hook_code += b"\xfc\x58"
-        hook_code += b"\xcd\x23"
-        hook_code += b"\x9b\x00"
-        hook_code += b"\xe3\x5c"
-        if blind_trainers_enabled:
-            # Blind if var 16794 != 2 (1=on or 0=uninit)
-            hook_code += b"\x02\x2b"
-            hook_code += b"\x03\xd1"
-        else:
-            # Blind if var 16794 == 1 (1=on)
-            hook_code += b"\x01\x2b"
-            hook_code += b"\x03\xd0"
-        hook_code += b"\x00\x99"  # ldr r1, [sp, #0] (preserve caller's r1)
-        hook_code += make_bl(hook_ram + 0x1C, vanilla_func)
-        hook_code += b"\x12\xbd"  # pop {r1, r4, pc}
-        hook_code += b"\x00\x20"
-        hook_code += b"\x12\xbd"  # pop {r1, r4, pc}
+        hook_code += b"\x07\xb5"  # push {r0, r1, r2, lr}
+        # Bypass blind trainers in Nimbasa Gym (zone 63)
+        hook_code += b"\xe8\x23\xc3\x5a\x3f\x2b\x06\xd0"
+        # Call IsQoLEnabled(work_sub_off=0xCD, default_on) without relying on r7
+        hook_code += b"\xcd\x20" + (b"\x01\x21" if blind_trainers_enabled else b"\x00\x21")
+        hook_code += make_bl(hook_ram + 0x0E, helper_addr)
+        hook_code += b"\x00\x28\x00\xd0\x05\xe0"
+        # call_vanilla (0x18): restore r0, r1, r2 and tail-return
+        hook_code += b"\x00\x98\x01\x99\x02\x9a"
+        hook_code += make_bl(hook_ram + 0x1E, vanilla_func)
+        hook_code += b"\x0e\xbd"  # pop {r1, r2, r3, pc}
+        # return_zero (0x24): trainer is blind
+        hook_code += b"\x00\x20\x0e\xbd"
         hook_code += b"\xc0\x46" * ((48 - len(hook_code)) // 2)
         assert len(hook_code) == 48
 

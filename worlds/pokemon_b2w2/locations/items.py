@@ -145,7 +145,7 @@ OVERWORLD_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int
     'Dreamyard North - Item in the patch of tall grass in the west': (100295, 1395, 'Dreamyard - Cut Area', None),
     'Dreamyard South - Item west of the western stairs, in between the wall and the trees': (100296, 1396, 'Dreamyard', None),
     'Dreamyard Basement - Item south of the northeast stairs': (100297, 1397, 'Dreamyard', None),
-    'Dreamyard North - Item in the northwest corner, accessible from the southwestern stairs in the ruins': (100298, 1398, 'Dreamyard', None),
+    'Dreamyard Basement - Item in the northwest corner, accessible from the southwestern stairs in the ruins': (100298, 1398, 'Dreamyard', None),
     'Dreamyard Basement - Item in the southwest corner': (100299, 1399, 'Dreamyard', None),
 
     # Driftveil City
@@ -214,7 +214,7 @@ OVERWORLD_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int
     'Moor of Icirrus - Item in the gap between trees northeast of the entrance (Spring/Summer/Autumn)': (100224, 1324, 'Moor of Icirrus', None),
     'Moor of Icirrus - Item south behind the Strength boulder in the west': (100225, 1325, 'Moor of Icirrus - Strength', None),
 
-    'Moor of Icirrus - Item east of Fisherman in the north (Surf, Winter)': (100226, 1326, 'Moor of Icirrus', None),
+    'Moor of Icirrus - Item east of Fisherman in the north (Surf)': (100226, 1326, 'Moor of Icirrus', None),
     'Moor of Icirrus - Item in the far northeast': (100227, 1327, 'Moor of Icirrus', None),
     'Moor of Icirrus - Item southeast of the entrance': (100228, 1328, 'Moor of Icirrus', None),
 

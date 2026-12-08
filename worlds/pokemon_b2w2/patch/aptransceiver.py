@@ -969,7 +969,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
         # Move MapChangeFlyWarp dispatcher to unused ARM9 DWC space (dwc_base + 0x300)
         # with an 8-byte trampoline at ov36 + 0x28C64, supporting mode 0 (TP), 1 (Dig), 2 (Flash)
         disp_addr = dwc_base + 0x300
-        flash_helper_addr = dwc_base + 0x340
+        flash_helper_addr = dwc_base + 0x7E0
 
         if 12 in ov_table:
             ov12_ram = ov_table[12].ramAddress
@@ -982,22 +982,27 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             fn_get_flashsys = _decode_thumb_bl(ov12_buf, 0x934C, ov12_ram)
             fn_start_flash_light = _decode_thumb_bl(ov12_buf, 0x93B6, ov12_ram)
 
+            # Null-guarded flash helper at dwc_base + 0x7E0 (0x34 bytes)
+            # Prevents crashes in zones like Abyssal Ruins where light_sys or flash_sys is NULL
             flash_helper = (
-                b"\x10\xb5"
-                b"\x04\x1c"
+                b"\x10\xb5"                                       # +0x00 push {r4, lr}
+                b"\x04\x1c"                                       # +0x02 mov r4, r0 (gamesys)
                 + _encode_thumb_bl(flash_helper_addr + 0x04, fn_get_gamedata)
                 + _encode_thumb_bl(flash_helper_addr + 0x08, fn_get_flash_save)
-                + b"\x01\x21"
+                + b"\x01\x21"                                     # +0x0C movs r1, #1
                 + _encode_thumb_bl(flash_helper_addr + 0x0E, fn_set_flash_active)
-                + b"\x20\x1c"
+                + b"\x20\x1c"                                     # +0x12 mov r0, r4
                 + _encode_thumb_bl(flash_helper_addr + 0x14, fn_get_fieldmap)
-                + _encode_thumb_bl(flash_helper_addr + 0x18, fn_get_lightsys)
-                + _encode_thumb_bl(flash_helper_addr + 0x1C, fn_get_flashsys)
-                + b"\x01\x21"
-                + _encode_thumb_bl(flash_helper_addr + 0x22, fn_start_flash_light)
-                + b"\x10\xbd"
+                + b"\x00\x28\x0a\xd0"                             # +0x18 cmp r0, #0; beq +0x32
+                + _encode_thumb_bl(flash_helper_addr + 0x1C, fn_get_lightsys)
+                + b"\x00\x28\x06\xd0"                             # +0x20 cmp r0, #0; beq +0x32
+                + _encode_thumb_bl(flash_helper_addr + 0x24, fn_get_flashsys)
+                + b"\x00\x28\x02\xd0"                             # +0x28 cmp r0, #0; beq +0x32
+                + b"\x01\x21"                                     # +0x2C movs r1, #1
+                + _encode_thumb_bl(flash_helper_addr + 0x2E, fn_start_flash_light)
+                + b"\x10\xbd"                                     # +0x32 pop {r4, pc}
             )
-            assert len(flash_helper) == 40
+            assert len(flash_helper) == 0x34
             fh_off = flash_helper_addr - arm9_base
             arm9[fh_off : fh_off + len(flash_helper)] = flash_helper
 
