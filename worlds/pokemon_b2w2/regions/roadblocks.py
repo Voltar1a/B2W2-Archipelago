@@ -281,12 +281,23 @@ def can_access_top_trainer(
         return state.can_reach("Plasma Frigate", "Region", player)
     if champion_ok is None:
         champion_ok = can_enter_hall_of_fame(state, player, world)
-    if trainer in ("cynthia", "alder", "n", "league_rematch", "benga"):
-        return champion_ok
+    if not champion_ok:
+        return False
+    if trainer in ("cynthia", "hugh"):
+        return state.can_reach("Undella Town", "Region", player)
+    if trainer == "alder":
+        return state.can_reach("Floccesy Town", "Region", player)
     if trainer in ("gamefreak_morimoto", "gamefreak_nishino"):
-        return champion_ok and has_insect_badge(state, player)
-    if trainer == "hugh":
-        return champion_ok and has_quake_badge(state, player)
+        return state.can_reach("Castelia City", "Region", player)
+    if trainer == "n":
+        return (
+            state.can_reach("N's Castle", "Region", player)
+            and can_access_legendary_location("zekrom_reshiram", state, player, world, champion_ok=champion_ok)
+        )
+    if trainer == "league_rematch":
+        return state.can_reach("Pokemon League", "Region", player)
+    if trainer == "benga":
+        return state.can_reach("Black City", "Region", player) or state.can_reach("White Forest", "Region", player)
     return False
 
 
@@ -301,32 +312,50 @@ def can_access_legendary_location(
         return state.can_reach("Relic Castle - Volcarona", "Region", player)
     if loc_key == "haxorus":
         return state.can_reach("Nature Preserve", "Region", player)
-    if loc_key in ("cobalion", "virizion"):
-        return has_jet_badge(state, player) or can_use_surf(state, player, world)
+    if loc_key == "cobalion":
+        return state.can_reach("Route 13", "Region", player)
+    if loc_key == "virizion":
+        return state.can_reach("Route 11", "Region", player)
     if loc_key == "terrakion":
-        return has_legend_badge(state, player) or (can_use_surf(state, player, world) and has_colress_mchn(state, player))
+        return state.can_reach("Route 22", "Region", player)
     if loc_key == "heatran":
-        return has_jet_badge(state, player) and state.has("Magma Stone", player)
-
-    if champion_ok is None:
-        champion_ok = can_enter_hall_of_fame(state, player, world)
-    if not champion_ok:
-        return False
-
+        return state.can_reach("Reversal Mountain", "Region", player) and state.has("Magma Stone", player)
     if loc_key == "zekrom_reshiram":
-        return True
-    if loc_key == "kyurem":
-        return can_enter_giant_chasm(state, player) and can_board_plasma_frigate(state, player)
+        return state.can_reach("Dragonspiral Tower", "Region", player) and (
+            state.has("Dark Stone", player) or state.has("Light Stone", player)
+        )
     if loc_key == "latios_latias":
-        return can_use_cut(state, player, world)
-    if loc_key in ("uxie", "mesprit"):
-        return can_use_surf(state, player, world)
+        return state.can_reach("Dreamyard - Cut Area", "Region", player)
+    if loc_key == "uxie":
+        return state.can_reach("Route 20 - Waterfall", "Region", player) and state.can_reach("Nacrene City", "Region", player)
+    if loc_key == "mesprit":
+        return state.can_reach("Route 20 - Waterfall", "Region", player) and state.can_reach("Celestial Tower", "Region", player)
     if loc_key == "azelf":
-        return can_use_surf(state, player, world) and can_use_cut(state, player, world)
+        return (
+            state.can_reach("Route 20 - Waterfall", "Region", player)
+            and state.can_reach("Route 23", "Region", player)
+            and can_use_cut(state, player, world)
+        )
     if loc_key == "cresselia":
-        return state.has("Lunar Wing", player)
+        return (
+            state.can_reach("Route 15", "Region", player)
+            and state.can_reach("Route 16", "Region", player)
+            and state.has("Lunar Wing", player)
+        )
     if loc_key in ("regirock", "registeel_regice"):
-        return can_use_surf(state, player, world) and can_use_flash(state, player, world)
+        return (
+            state.can_reach("Clay Tunnel - Surf", "Region", player)
+            and can_use_strength(state, player, world)
+            and can_use_flash(state, player, world)
+        )
+    if loc_key == "kyurem":
+        if champion_ok is None:
+            champion_ok = can_enter_hall_of_fame(state, player, world)
+        return (
+            champion_ok
+            and state.can_reach("Giant Chasm", "Region", player)
+            and can_access_legendary_location("zekrom_reshiram", state, player, world, champion_ok=champion_ok)
+        )
     return False
 
 
