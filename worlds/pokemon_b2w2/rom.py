@@ -618,8 +618,8 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
         hook_code += b"\x07\xb5"  # push {r0, r1, r2, lr}
         # Bypass blind trainers in Nimbasa Gym (zone 63)
         hook_code += b"\xe8\x23\xc3\x5a\x3f\x2b\x06\xd0"
-        # Call IsQoLEnabled(work_sub_off=0xCD, default_on) without relying on r7
-        hook_code += b"\xcd\x20" + (b"\x01\x21" if blind_trainers_enabled else b"\x00\x21")
+        # Call IsQoLEnabled(work_sub_off=0x34, default_on) for EventWork var 16794 (0x334) without relying on r7
+        hook_code += b"\x34\x20" + (b"\x01\x21" if blind_trainers_enabled else b"\x00\x21")
         hook_code += make_bl(hook_ram + 0x0E, helper_addr)
         hook_code += b"\x00\x28\x00\xd0\x05\xe0"
         # call_vanilla (0x18): restore r0, r1, r2 and tail-return
