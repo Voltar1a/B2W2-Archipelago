@@ -66,7 +66,7 @@ TRAINER_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int] 
     # Chargestone Cave
     'Chargestone Cave 1F - Guitarist Anna northwest': (810537, 2057, 'Chargestone Cave', None),
     'Chargestone Cave B2F - Guitarist Beverly northwest': (810538, 2058, 'Chargestone Cave - Past Bridge', None),
-    'Chargestone Cave 1F - Hiker Otto south of Mistralton exit': (810539, 2059, 'Chargestone Cave - Past Bridge', None),
+    'Chargestone Cave 1F - Hiker Otto south of Mistralton exit': (810539, 2059, 'Chargestone Cave - North', None),
     'Chargestone Cave B2F - Hiker Jeremy west': (810540, 2060, 'Chargestone Cave - Past Bridge', None),
     'Chargestone Cave 1F - Scientist Ronald west': (810541, 2061, 'Chargestone Cave', None),
     'Chargestone Cave B1F - Scientist Lumi north': (810542, 2062, 'Chargestone Cave - Past Bridge', None),
@@ -75,13 +75,13 @@ TRAINER_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int] 
     'Chargestone Cave B2F - Ace Trainer Vicki south': (810545, 2065, 'Chargestone Cave - Past Bridge', None),
     'Chargestone Cave 1F - Ace Trainer Corky southeast': (810546, 2066, 'Chargestone Cave - Past Bridge', None),
     'Chargestone Cave B2F - Ace Trainer Shaye east': (810547, 2067, 'Chargestone Cave - Past Bridge', None),
-    'Chargestone Cave 1F - Ace Trainer Mary west of Mistralton exit': (810548, 2068, 'Chargestone Cave - Past Bridge', None),
+    'Chargestone Cave 1F - Ace Trainer Mary west of Mistralton exit': (810548, 2068, 'Chargestone Cave - North', None),
     'Chargestone Cave B1F - Doctor Kit centre': (810671, 2191, 'Chargestone Cave - Past Bridge', None),
 
     # Clay Tunnel
-    'Clay Tunnel - Hiker Teppei in Driftveil side south': (810487, 2007, 'Clay Tunnel', None),
+    'Clay Tunnel - Hiker Teppei in Driftveil side south': (810487, 2007, 'Clay Tunnel - Driftveil Side', None),
     'Clay Tunnel - Hiker Manuel in middle room south of pond': (810488, 2008, 'Clay Tunnel', None),
-    'Clay Tunnel - Worker Morgann in Driftveil side north': (810489, 2009, 'Clay Tunnel', None),
+    'Clay Tunnel - Worker Morgann in Driftveil side north': (810489, 2009, 'Clay Tunnel - Driftveil Side', None),
     'Clay Tunnel - Worker Herman in middle room west of pond': (810490, 2010, 'Clay Tunnel', None),
     'Clay Tunnel - Worker Paul in middle room north': (810491, 2011, 'Clay Tunnel', None),
     'Clay Tunnel - Worker Leo in Twist Mountain side central': (810506, 2026, 'Clay Tunnel', None),
@@ -220,12 +220,12 @@ TRAINER_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int] 
     'P2 Laboratory - Scientist Dudley': (810135, 1655, 'P2 Laboratory', None),
 
     # Pinwheel Forest
-    'Pinwheel Forest Outside - School Kid Keston north': (810633, 2153, 'Pinwheel Forest', None),
-    'Pinwheel Forest Outside - School Kid Millie northwest': (810634, 2154, 'Pinwheel Forest', None),
-    'Pinwheel Forest Outside - Ace Trainer Kelsey southwest': (810635, 2155, 'Pinwheel Forest', None),
-    'Pinwheel Forest Outside - Ace Trainer Kathrine south': (810636, 2156, 'Pinwheel Forest', None),
-    'Pinwheel Forest Outside - Black Belt Kentaro southeast by Challenge Rock': (810637, 2157, 'Pinwheel Forest', None),
-    'Pinwheel Forest Outside - Battle Girl Lee southeast by Challenge Rock': (810638, 2158, 'Pinwheel Forest', None),
+    'Pinwheel Forest Outside - School Kid Keston north': (810633, 2153, 'Pinwheel Forest Outside', None),
+    'Pinwheel Forest Outside - School Kid Millie northwest': (810634, 2154, 'Pinwheel Forest Outside', None),
+    'Pinwheel Forest Outside - Ace Trainer Kelsey southwest': (810635, 2155, 'Pinwheel Forest Outside', None),
+    'Pinwheel Forest Outside - Ace Trainer Kathrine south': (810636, 2156, 'Pinwheel Forest Outside', None),
+    'Pinwheel Forest Outside - Black Belt Kentaro southeast by Challenge Rock': (810637, 2157, 'Pinwheel Forest Outside', None),
+    'Pinwheel Forest Outside - Battle Girl Lee southeast by Challenge Rock': (810638, 2158, 'Pinwheel Forest Outside', None),
     'Pinwheel Forest Inside - Ranger Ralph northwest inner forest': (810639, 2159, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Ranger Dwayne south inner forest in leaf pile': (810640, 2160, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Ranger Melita northeast inner forest': (810641, 2161, 'Pinwheel Forest', None),
@@ -534,7 +534,7 @@ TRAINER_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int] 
     'Route 20 - Pokémon Ranger Naoko above waterfall in south (Autumn)': (810387, 1907, 'Route 20 - Waterfall', None),
     'Route 20 - Pokémon Ranger Bret in west of leaves (Autumn)': (810388, 1908, 'Route 20 - Autumn Islands', None),
     'Route 20 - Pokémon Ranger Malory west of land in leaves (Autumn)': (810389, 1909, 'Route 20 - Autumn Islands', None),
-    'Route 20 - Team Plasma Grunt near ledge below western grass patch after beating Grunt at Virbank harbour': (810763, 2283, 'Route 20 - North', None),
+    'Route 20 - Team Plasma Grunt near ledge below western grass patch after beating Grunt at Virbank harbour': (810763, 2283, 'Route 20', None),
 
     # Route 21
     'Route 21 - Swimmer (M) Kyle centre': (810308, 1828, 'Route 21', None),
@@ -696,7 +696,7 @@ TRAINER_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int] 
     # Wellspring Cave
     'Wellspring Cave B1F - Veteran Shaun north': (810042, 1562, 'Wellspring Cave - B1F', None),
     'Wellspring Cave 1F - Hiker Zaiem centre': (810674, 2194, 'Wellspring Cave', None),
-    'Wellspring Cave 1F - Battle Girl Maggie west across the water': (810675, 2195, 'Wellspring Cave', None),
+    'Wellspring Cave 1F - Battle Girl Maggie west across the water': (810675, 2195, 'Wellspring Cave - Clay Tunnel Side', None),
     'Wellspring Cave B1F - Battle Girl Xiao centre': (810676, 2196, 'Wellspring Cave - B1F', None),
     'Wellspring Cave B1F - Black Belt Edward centre': (810677, 2197, 'Wellspring Cave - B1F', None),
     'Wellspring Cave B1F - Black Belt Thomas south': (810678, 2198, 'Wellspring Cave - B1F', None),

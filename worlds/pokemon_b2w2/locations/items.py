@@ -96,7 +96,7 @@ OVERWORLD_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int
     'Chargestone Cave 1F - Item near Route 6 entrance': (100088, 1188, 'Chargestone Cave', None),
     'Chargestone Cave 1F - Item east of Guitarist': (100089, 1189, 'Chargestone Cave', None),
     'Chargestone Cave 1F - Item south of Scientist': (100090, 1190, 'Chargestone Cave', None),
-    'Chargestone Cave 1F - Item northeast path near stairs': (100092, 1192, 'Chargestone Cave - Past Bridge', None),
+    'Chargestone Cave 1F - Item northeast path near stairs': (100092, 1192, 'Chargestone Cave - North', None),
     'Chargestone Cave 1F - Item south of bridge': (100093, 1193, 'Chargestone Cave - Past Bridge', None),
     'Chargestone Cave B1F - Item northwest near Scientist': (100094, 1194, 'Chargestone Cave - Past Bridge', None),
     'Chargestone Cave B1F - Item in the southeast': (100095, 1195, 'Chargestone Cave - Past Bridge', None),
@@ -106,8 +106,8 @@ OVERWORLD_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int
 
     # Clay Tunnel
     'Clay Tunnel - Item middle room southwest chamber upper': (100075, 1175, 'Clay Tunnel - Strength', None),
-    'Clay Tunnel - Item Driftveil side behind central Strength boulder': (100083, 1183, 'Clay Tunnel - Strength', None),
-    'Clay Tunnel - Item Driftveil side behind rock near Strength boulder': (100085, 1185, 'Clay Tunnel - Strength', None),
+    'Clay Tunnel - Item Driftveil side behind central Strength boulder': (100083, 1183, 'Clay Tunnel - Driftveil Side', None),
+    'Clay Tunnel - Item Driftveil side behind rock near Strength boulder': (100085, 1185, 'Clay Tunnel - Driftveil Side', None),
     'Clay Tunnel - Item middle room east side of pond': (100087, 1187, 'Clay Tunnel', None),
     'Clay Tunnel - Item middle room southwest chamber lower': (100319, 1419, 'Clay Tunnel - Strength', None),
     'Clay Tunnel - Item Twist Mountain side southwest dead end': (100320, 1420, 'Clay Tunnel', None),
@@ -489,7 +489,7 @@ OVERWORLD_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int
 
     # Undella Bay
     'Undella Bay - Item in southern shallow water': (100127, 1227, 'Undella Bay', None),
-    'Undella Bay - Item northeast of the Undella Town Pokémon Center': (100128, 1228, 'Undella Bay', None),
+    'Undella Bay - Item northeast of the Undella Town Pokémon Center': (100128, 1228, 'Undella Town', None),
 
     # Undella Town
     'Undella Town - Item south of the Reversal Mountain entrance': (100126, 1226, 'Undella Town', None),
@@ -545,7 +545,7 @@ OVERWORLD_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int
     'Virbank Complex - Item end of the path behind the Cut tree near the inside entrance': (100020, 1120, 'Virbank Complex Inside', None),
 
     # Wellspring Cave
-    'Wellspring Cave 1F - Item west of Battle Girl across the water': (100281, 1381, 'Wellspring Cave', None),
+    'Wellspring Cave 1F - Item west of Battle Girl across the water': (100281, 1381, 'Wellspring Cave - Clay Tunnel Side', None),
     'Wellspring Cave B1F - Item centre east down stairs': (100282, 1382, 'Wellspring Cave - B1F', None),
     'Wellspring Cave B1F - Item southeast of Black Belt, before ledge in the southeast': (100283, 1383, 'Wellspring Cave - B1F', None),
     'Wellspring Cave B1F - Item northern end': (100284, 1384, 'Wellspring Cave - B1F', None),
@@ -583,8 +583,8 @@ HIDDEN_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, i
     'Chargestone Cave B2F - Hidden item at the dead end northeast of Ace Trainer': (200065, 2885, 'Chargestone Cave - Past Bridge', None),
 
     # Clay Tunnel
-    'Clay Tunnel - Hidden item Driftveil side northwest corner rock': (200117, 2937, 'Clay Tunnel', None),
-    'Clay Tunnel - Hidden item Driftveil side down stairs near Strength boulder': (200118, 2938, 'Clay Tunnel', None),
+    'Clay Tunnel - Hidden item Driftveil side northwest corner rock': (200117, 2937, 'Clay Tunnel - Driftveil Side', None),
+    'Clay Tunnel - Hidden item Driftveil side down stairs near Strength boulder': (200118, 2938, 'Clay Tunnel - Driftveil Side', None),
     'Clay Tunnel - Hidden item middle room rock on southwest side of pond': (200119, 2939, 'Clay Tunnel', None),
     'Clay Tunnel - Hidden item middle room island rock in middle of pond': (200120, 2940, 'Clay Tunnel - Surf', None),
     'Clay Tunnel - Hidden item Twist Mountain side rock by Underground Ruins entrance': (200121, 2941, 'Clay Tunnel', None),
@@ -661,9 +661,9 @@ HIDDEN_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, i
     'PWT - Hidden item southeast of the Relic Passage entrance': (200060, 2880, 'PWT', None),
 
     # Pinwheel Forest
-    'Pinwheel Forest Outside - Hidden item in a puddle in the south': (200043, 2863, 'Pinwheel Forest', None),
-    'Pinwheel Forest Outside - Hidden item northeast behind northern fence': (200044, 2864, 'Pinwheel Forest', None),
-    'Pinwheel Forest Outside - Hidden item on the eastern part of ledge in southeast': (200045, 2865, 'Pinwheel Forest', None),
+    'Pinwheel Forest Outside - Hidden item in a puddle in the south': (200043, 2863, 'Pinwheel Forest Outside', None),
+    'Pinwheel Forest Outside - Hidden item northeast behind northern fence': (200044, 2864, 'Pinwheel Forest Outside', None),
+    'Pinwheel Forest Outside - Hidden item on the eastern part of ledge in southeast': (200045, 2865, 'Pinwheel Forest Outside', None),
     'Pinwheel Forest Inside - Hidden item in northeast east of Rumination Field': (200046, 2866, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Hidden item in centre west of Lass and Youngster': (200047, 2867, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Hidden item east of the bridge near Surf section': (200048, 2868, 'Pinwheel Forest', None),
