@@ -81,7 +81,7 @@ class PokemonB2W2World(World):
                 self.starting_day = int(passthrough["starting_day"])
             if "starting_season" in passthrough:
                 self.starting_season = int(passthrough["starting_season"])
-            pt_opts = passthrough.get("options", {})
+            pt_opts = passthrough.get("options") if isinstance(passthrough.get("options"), dict) else passthrough
             if isinstance(pt_opts, dict):
                 for opt_name in (
                     "version",
@@ -431,44 +431,6 @@ class PokemonB2W2World(World):
         if cached is not None:
             return cached
 
-        remote_flags: list[int] = []
-        remote_recipients: set[str] = set()
-        loc_check_info: dict[str, list[Any]] = {}
-        trainer_checks: list[int] = []
-
-        for loc in self.multiworld.get_locations(self.player):
-            addr = loc.address
-            if addr is None:
-                continue
-            if 810000 <= addr < 820000:
-                trainer_checks.append(addr)
-            if addr in LOCATION_ID_TO_FLAG and loc.item is not None:
-                f_id = LOCATION_ID_TO_FLAG[addr]
-                if f_id is not None:
-                    is_local = bool(loc.item.player == self.player)
-                    recipient_name = self.multiworld.get_player_name(loc.item.player)
-                    if not is_local:
-                        remote_flags.append(f_id)
-                        remote_recipients.add(recipient_name)
-                    classification = loc.item.classification
-                    class_val = int(classification.value if hasattr(classification, "value") else classification)
-                    f_str = str(f_id)
-                    if f_str not in loc_check_info:
-                        loc_check_info[f_str] = [
-                            loc.item.name,
-                            recipient_name,
-                            class_val,
-                            is_local,
-                        ]
-
-        remote_flags.sort()
-        trainer_checks.sort()
-        recipient_label = (
-            next(iter(remote_recipients))
-            if len(remote_recipients) == 1
-            else ("another world" if not remote_recipients else "their ally")
-        )
-
         # Generate Pokemon locations mapping (encounter areas + statics)
         from .randomise.wild_tables import get_pokemon_locations
         is_w2 = (getattr(self.options.version, "current_key", "black2") == "white2")
@@ -481,27 +443,67 @@ class PokemonB2W2World(World):
             seed=seed,
         )
 
-        # Load map ID mapping
-        map_id_to_name = {}
-        try:
-            from .zones import ZONES
-            map_id_to_name = {str(k): v for k, v in ZONES.items()}
-        except Exception:
-            pass
-
         self._cached_slot_data = {
             "apworld_version": APWORLD_VERSION,
-            "version": self.options.version.current_key,
+            "version": getattr(self.options.version, "current_key", "black2"),
             "starting_day": getattr(self, "starting_day", 0),
             "starting_season": getattr(self, "starting_season", 0),
+            "goal": list(self.options.goal.value) if hasattr(self.options.goal, "value") and isinstance(self.options.goal.value, set) else [getattr(self.options.goal, "current_key", "champion")],
+            "tmhm_hunt": getattr(self.options.tmhm_hunt, "value", 60),
+            "top_trainers_required": getattr(self.options.top_trainers_required, "value", 5),
+            "top_trainers_allowed": list(self.options.top_trainers_allowed.value) if hasattr(self.options, "top_trainers_allowed") and hasattr(self.options.top_trainers_allowed, "value") else [],
+            "legendary_hunt_required": getattr(self.options.legendary_hunt_required, "value", 3),
+            "legendary_hunt_allowed": list(self.options.legendary_hunt_allowed.value) if hasattr(self.options, "legendary_hunt_allowed") and hasattr(self.options.legendary_hunt_allowed, "value") else [],
+            "exclude_postgame_checks": bool(self.options.exclude_postgame_checks.value),
+            "shuffle_badges": bool(self.options.shuffle_badges.value),
+            "hidden_items": bool(self.options.hidden_items.value),
+            "habitat_list_checks": bool(self.options.habitat_list_checks.value),
+            "flash_logic": bool(self.options.flash_logic.value),
+            "dowsing_machine_logic": int(self.options.dowsing_machine_logic.value),
             "trainersanity": int(self.options.trainersanity.value),
-            "trainer_checks": trainer_checks,
-            "region_encounters": poke_locs,
             "pokemon_locations": poke_locs,
-            "map_id_to_name": map_id_to_name,
-            "infinite_rare_candies": int(self.options.infinite_rare_candies.value),
-            "infinite_repels": int(self.options.infinite_repels.value),
-            "remote_flags": remote_flags,
+        }
+        return self._cached_slot_data
+
+    def build_patch_data(self) -> dict[str, Any]:
+        """Build the full patch payload written into .apw2 (never sent to server slot_data)."""
+        cached = getattr(self, "_cached_patch_data", None)
+        if cached is not None:
+            return cached
+
+        remote_recipients: set[str] = set()
+        loc_check_info: dict[str, list[Any]] = {}
+
+        for loc in self.multiworld.get_locations(self.player):
+            addr = loc.address
+            if addr is None:
+                continue
+            if addr in LOCATION_ID_TO_FLAG and loc.item is not None:
+                f_id = LOCATION_ID_TO_FLAG[addr]
+                if f_id is not None:
+                    is_local = bool(loc.item.player == self.player)
+                    recipient_name = self.multiworld.get_player_name(loc.item.player)
+                    if not is_local:
+                        remote_recipients.add(recipient_name)
+                    classification = loc.item.classification
+                    class_val = int(classification.value if hasattr(classification, "value") else classification)
+                    f_str = str(f_id)
+                    if f_str not in loc_check_info:
+                        loc_check_info[f_str] = [
+                            loc.item.name,
+                            recipient_name,
+                            class_val,
+                            is_local,
+                        ]
+
+        recipient_label = (
+            next(iter(remote_recipients))
+            if len(remote_recipients) == 1
+            else ("another world" if not remote_recipients else "their ally")
+        )
+
+        self._cached_patch_data = {
+            "apworld_version": APWORLD_VERSION,
             "loc_check_info": loc_check_info,
             "recipient_label": recipient_label,
             "options": {
@@ -558,7 +560,7 @@ class PokemonB2W2World(World):
                 "randomise_level_up_movesets": list(self.options.randomise_level_up_movesets.value) if isinstance(self.options.randomise_level_up_movesets.value, (set, list)) else bool(self.options.randomise_level_up_movesets.value),
             },
         }
-        return self._cached_slot_data
+        return self._cached_patch_data
 
 try:
     from worlds.LauncherComponents import Component, SuffixIdentifier, Type, components, launch_subprocess

@@ -8,10 +8,16 @@ if TYPE_CHECKING:
 TM_HM_ITEM_IDS: set[int] = set(range(100328, 100426)) | {100618, 100619, 100620}
 
 
+def _get_opt(ctx: "BizHawkClientContext", key: str, default: Any) -> Any:
+    if key in ctx.slot_data:
+        return ctx.slot_data[key]
+    return ctx.slot_data.get("options", {}).get(key, default)
+
+
 def get_method(client: "PokemonB2W2Client", ctx: "BizHawkClientContext") -> Callable[
     ["PokemonB2W2Client", "BizHawkClientContext"], Coroutine[Any, Any, bool]
 ]:
-    goal_opt = ctx.slot_data.get("options", {}).get("goal", "champion")
+    goal_opt = _get_opt(ctx, "goal", "champion")
     if isinstance(goal_opt, list):
         goals_list = goal_opt
     else:
@@ -83,9 +89,8 @@ def is_trainer_defeated(trainer: str, client: "PokemonB2W2Client") -> bool:
 
 async def check_top_trainers(client: "PokemonB2W2Client", ctx: "BizHawkClientContext") -> bool:
     # Defeat of required count of selected top trainers
-    opts = ctx.slot_data.get("options", {})
-    required = opts.get("top_trainers_required", 5)
-    allowed = opts.get("top_trainers_allowed", [
+    required = _get_opt(ctx, "top_trainers_required", 5)
+    allowed = _get_opt(ctx, "top_trainers_allowed", [
         "ghetsis", "cynthia", "hugh", "alder", "gamefreak_morimoto",
         "gamefreak_nishino", "n", "colress", "league_rematch", "benga"
     ])
@@ -139,9 +144,8 @@ def is_legendary_defeated(loc: str, client: "PokemonB2W2Client") -> bool:
 
 async def check_legendary_hunt(client: "PokemonB2W2Client", ctx: "BizHawkClientContext") -> bool:
     # Defeat or capture of required count of stationary legendaries across Unova
-    opts = ctx.slot_data.get("options", {})
-    required = opts.get("legendary_hunt_required", 3)
-    allowed = opts.get("legendary_hunt_allowed", [
+    required = _get_opt(ctx, "legendary_hunt_required", 3)
+    allowed = _get_opt(ctx, "legendary_hunt_allowed", [
         "volcarona", "haxorus", "cobalion", "virizion", "terrakion", "kyurem", "zekrom_reshiram",
         "mesprit", "azelf", "uxie", "heatran", "cresselia",
         "regirock", "registeel_regice", "latios_latias"
@@ -177,7 +181,6 @@ TMHM_HUNT_CASHIN_FLAG = 3055
 
 
 async def tmhm_hunt(client: "PokemonB2W2Client", ctx: "BizHawkClientContext") -> bool:
-    opts = ctx.slot_data.get("options", {})
-    target = max(0, min(101, int(opts.get("tmhm_hunt", 60))))
+    target = max(0, min(101, int(_get_opt(ctx, "tmhm_hunt", 60))))
     count = sum(1 for item in ctx.items_received if item.item in TM_HM_ITEM_IDS)
     return count >= target and bool(client.get_flag(TMHM_HUNT_CASHIN_FLAG))

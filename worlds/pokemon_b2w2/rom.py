@@ -59,7 +59,8 @@ class PokemonB2W2Patch(APAutoPatchInterface):
     def write_contents(self, opened_zipfile: ZipFile) -> None:
         super().write_contents(opened_zipfile)
         if self.world:
-            slot_data = NetUtils.convert_to_base_types(self.world.fill_slot_data())
+            patch_data = self.world.build_patch_data() if hasattr(self.world, "build_patch_data") else self.world.fill_slot_data()
+            slot_data = NetUtils.convert_to_base_types(patch_data)
             if getattr(self, "server", None):
                 slot_data["server"] = self.server
             opened_zipfile.writestr(

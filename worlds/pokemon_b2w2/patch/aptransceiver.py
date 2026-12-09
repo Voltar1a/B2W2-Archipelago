@@ -628,7 +628,8 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             Line("command", ["StackPush", 32800]),
             Line("command", ["ListMenuInitTR", 31, 10, 0, 1, 32808]),
         ]
-        for d_idx, d_name_id in enumerate(range(172, 179)):
+        for d_idx in (1, 2, 3, 4, 5, 6, 0):
+            d_name_id = 172 + d_idx
             sub_days_menu.extend([
                 Line("command", ["FlagGet", 3045 + d_idx, 32801]),
                 Line("command", ["WorkCmpConst", 32801, 1]),
@@ -875,6 +876,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
                 catch_mult = 1
             exp_mult = int(options.get("exp_multiplier", 1))
             log_filter = int(options.get("check_log_filter", 0))
+            inf_flags = (1 if bool(options.get("infinite_rare_candies", False)) else 0) | (2 if bool(options.get("infinite_repels", False)) else 0)
             s856 = disassemble(a056.files[856])
             scr16_856 = s856.find_label("scr16")
             if scr16_856 != -1:
@@ -891,6 +893,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
                     Line("command", ["WorkSetConst", 16810, bike_everywhere]),
                     Line("command", ["WorkSetConst", 16799, starting_day]),
                     Line("command", ["WorkSetConst", 16800, starting_season]),
+                    Line("command", ["WorkSetConst", 16814, inf_flags]),
                     Line("command", ["FlagSet", 3040]),
                     Line("command", ["FlagSet", 3041 + starting_season]),
                     Line("command", ["FlagSet", 3045 + starting_day]),

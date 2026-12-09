@@ -19,6 +19,10 @@ Archipelago multiworld randomiser for Pokémon Black 2 and White 2
 - Locations: Shuffled overworld items, NPC gifts, hidden items, trainersanity.
 - QoL + randomisation: Story speedups across the game, instant text, auto-run, infinite repels/candies, universal TM/HM compatibility, wild/trainer/starter/ability/moveset randomisers.
 
+## Tracker
+- [BW2 AP Tracker](https://github.com/palex00/bw2-ap-tracker/releases/latest) for use with [PopTracker](https://github.com/black-sliver/PopTracker/releases/latest).
+
+
 ## Useful and interesting pages
 
 - [Setup guide](worlds/pokemon_b2w2/docs/setup.md)

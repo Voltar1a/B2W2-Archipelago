@@ -196,8 +196,9 @@ class PokemonB2W2Client(BizHawkClient):
             await sync_datastorage(self, ctx)
 
             opts = ctx.slot_data.get("options", {})
-            want_candies = bool(ctx.slot_data.get("infinite_rare_candies", opts.get("infinite_rare_candies", 0)))
-            want_repels = bool(ctx.slot_data.get("infinite_repels", opts.get("infinite_repels", 0)))
+            inf_flags = self.get_var(16814)
+            want_candies = bool((inf_flags & 1) or ctx.slot_data.get("infinite_rare_candies", opts.get("infinite_rare_candies", 0)))
+            want_repels = bool((inf_flags & 2) or ctx.slot_data.get("infinite_repels", opts.get("infinite_repels", 0)))
 
             if not getattr(self, "is_battle", False) and getattr(self, "bag_valid", False) and (want_candies or want_repels):
                 now = time.time()

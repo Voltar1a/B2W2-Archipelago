@@ -203,6 +203,7 @@ def apply_living_room_starter(rom: "NintendoDSRom", options: dict) -> None:
             catch_mult = 1
         exp_mult = int(options.get("exp_multiplier", 1))
         log_filter = int(options.get("check_log_filter", 0))
+        inf_flags = (1 if bool(options.get("infinite_rare_candies", False)) else 0) | (2 if bool(options.get("infinite_repels", False)) else 0)
 
         scr16_cmds = [
             Line("label", ["scr16"]),
@@ -221,6 +222,7 @@ def apply_living_room_starter(rom: "NintendoDSRom", options: dict) -> None:
             Line("command", ["WorkSetConst", 16810, bike_everywhere]),
             Line("command", ["WorkSetConst", 16799, starting_day]),
             Line("command", ["WorkSetConst", 16800, starting_season]),
+            Line("command", ["WorkSetConst", 16814, inf_flags]),
             Line("command", ["FlagSet", 3040]),
             Line("command", ["FlagSet", 3041 + starting_season]),
             Line("command", ["FlagSet", 3045 + starting_day]),
@@ -251,6 +253,7 @@ def apply_living_room_starter(rom: "NintendoDSRom", options: dict) -> None:
             Line("command", ["WorkSetConst", 16810, bike_everywhere]),
             Line("command", ["WorkSetConst", 16799, starting_day]),
             Line("command", ["WorkSetConst", 16800, starting_season]),
+            Line("command", ["WorkSetConst", 16814, inf_flags]),
             Line("command", ["WorkSetConst", 16791, log_filter]),
             Line("command", ["WorkSetConst", 16792, catch_mult]),
             Line("command", ["WorkSetConst", 16793, exp_mult]),
@@ -560,6 +563,7 @@ def apply_living_room_starter(rom: "NintendoDSRom", options: dict) -> None:
             Line("command", ["WorkSetConst", 16810, bike_everywhere]),
             Line("command", ["WorkSetConst", 16799, starting_day]),
             Line("command", ["WorkSetConst", 16800, starting_season]),
+            Line("command", ["WorkSetConst", 16814, inf_flags]),
             Line("command", ["CMD_262", 4, 1]),
 
             Line("label", ["lbl_scr2_done"]),
