@@ -485,7 +485,9 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
             from BaseClasses import LocationProgressType
             post_game_regions = {
                 "Route 1", "Route 2", "Route 3", "Nuvema Town", "Accumula Town", "Striaton City",
-                "Dreamyard", "Pinwheel Forest", "Nacrene City",
+                "Dreamyard", "Pinwheel Forest", "Pinwheel Forest Outside", "Nacrene City",
+                "Wellspring Cave", "Wellspring Cave - Clay Tunnel Side", "Wellspring Cave - B1F",
+                "Clay Tunnel", "Clay Tunnel - Driftveil Side", "Clay Tunnel - Surf", "Clay Tunnel - Strength",
                 "Route 17", "Route 18", "P2 Laboratory", "Nature Preserve",
                 "N's Castle",
             }

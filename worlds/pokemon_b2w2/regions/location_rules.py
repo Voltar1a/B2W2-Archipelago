@@ -116,6 +116,8 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Moor of Icirrus - Item east of Fisherman in the north (Surf)": lambda s, p, w: can_use_surf(s, p, w),
 
     # Clay Tunnel & Seaside Cave
+    "Clay Tunnel - Item Driftveil side behind central Strength boulder": lambda s, p, w: can_use_strength(s, p, w),
+    "Clay Tunnel - Item Driftveil side behind rock near Strength boulder": lambda s, p, w: can_use_strength(s, p, w),
     "Clay Tunnel - Hidden item Twist Mountain side rock by Underground Ruins entrance": lambda s, p, w: can_use_surf(s, p, w) and can_use_strength(s, p, w),
     "Clay Tunnel - Hidden item Twist Mountain side rock right of pond": lambda s, p, w: can_use_surf(s, p, w) and can_use_strength(s, p, w),
 
@@ -145,17 +147,6 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Dragonspiral Tower - Gift from Cedric at tower entrance": lambda s, p, w: s.has("Light Stone", p) if _is_version(w, ("white2", "white_2", "w2")) else s.has("Dark Stone", p),
     "Dragonspiral Tower - Item eastern edge of the outside area": lambda s, p, w: can_use_surf(s, p, w),
     "Dragonspiral Tower - Item on the slope at the exit of Icirrus City (Winter)": lambda s, p, w: can_access_winter(s, p, w),
-    "Dragonspiral Tower 2F - Item on top of a pillar in the southwest": lambda s, p, w: can_use_strength(s, p, w),
-    "Dragonspiral Tower 3F - Item northeast corner": lambda s, p, w: can_use_strength(s, p, w),
-    "Dragonspiral Tower 3F - Item on a platform in the middle of the floor": lambda s, p, w: can_use_strength(s, p, w),
-    "Dragonspiral Tower 4F - Item northeast platform top": lambda s, p, w: can_use_strength(s, p, w),
-    "Dragonspiral Tower 4F - Item northeast platform middle": lambda s, p, w: can_use_strength(s, p, w),
-    "Dragonspiral Tower 4F - Item northeast platform bottom": lambda s, p, w: can_use_strength(s, p, w),
-    "Dragonspiral Tower 5F - Item first ring": lambda s, p, w: can_use_strength(s, p, w),
-    "Dragonspiral Tower 5F - Item second ring": lambda s, p, w: can_use_strength(s, p, w),
-    "Dragonspiral Tower 5F - Item third ring": lambda s, p, w: can_use_strength(s, p, w),
-    "Dragonspiral Tower 6F - Item northeast corner": lambda s, p, w: can_use_strength(s, p, w),
-    "Dragonspiral Tower 7F - Hidden item northeast corner": lambda s, p, w: can_use_strength(s, p, w),
 
     # Route 5
     "Route 5 - Motorcyclist Charles on road": lambda s, p, w: has_bolt_badge(s, p),
@@ -209,9 +200,19 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Abyssal Ruins 3F - Item northwest corner statue": lambda s, p, w: can_use_flash(s, p, w) and can_use_strength(s, p, w),
     "Undella Town - Gift from Zinzolin in front of gate": lambda s, p, w: can_use_surf(s, p, w) and can_use_dive(s, p, w) and can_use_flash(s, p, w) and can_use_strength(s, p, w),
 
-    # Wellspring Cave
-    "Wellspring Cave 1F - Battle Girl Maggie west across the water": lambda s, p, w: can_use_surf(s, p, w),
-    "Wellspring Cave 1F - Item west of Battle Girl across the water": lambda s, p, w: can_use_surf(s, p, w),
+    # Wellspring Cave B1F (across water from stairs)
+    "Wellspring Cave B1F - Veteran Shaun north": lambda s, p, w: can_use_surf(s, p, w),
+    "Wellspring Cave B1F - Item northern end": lambda s, p, w: can_use_surf(s, p, w),
+    "Wellspring Cave B1F - Item southeast of Black Belt, before ledge in the southeast": lambda s, p, w: can_use_surf(s, p, w),
+    "Wellspring Cave B1F - Hidden item centre east in dead end": lambda s, p, w: can_use_surf(s, p, w),
+    "Wellspring Cave B1F - Hidden item east of Veteran in the north": lambda s, p, w: can_use_surf(s, p, w),
+    "Wellspring Cave B1F - Hidden item southwest of Veteran in north": lambda s, p, w: can_use_surf(s, p, w),
+
+    # Route 6
+    "Route 6 - Gift from Cheren after PWT Plasma Frigate in Season Research Lab": lambda s, p, w: s.can_reach("Plasma Frigate (PWT)", "Region", p),
+
+    # Route 20 (requires Virbank Gym / harbour Grunt + crossing Hiker Jerome into Route 20)
+    "Route 20 - Team Plasma Grunt near ledge below western grass patch after beating Grunt at Virbank harbour": lambda s, p, w: s.can_reach("Virbank Gym", "Region", p),
 
     # Relic Passage & Relic Castle
     "Relic Passage - Item middle section west across the water": lambda s, p, w: can_use_surf(s, p, w),

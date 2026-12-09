@@ -172,7 +172,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'P2 Laboratory - Gift from Scientist Dudley 2': (300320, 2461, 'P2 Laboratory', None),
 
     # Pinwheel Forest
-    'Pinwheel Forest Outside - Challenge Rock (Fighting-type)': (300142, 2760, 'Pinwheel Forest', None),
+    'Pinwheel Forest Outside - Challenge Rock (Fighting-type)': (300142, 2760, 'Pinwheel Forest Outside', None),
     'Pinwheel Forest Inside - Gift from Cheren in northeast inner forest after meeting Gorm': (300144, 908, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Gift from scientist after Habitat List south': (300148, 470, 'Pinwheel Forest', None),
 
