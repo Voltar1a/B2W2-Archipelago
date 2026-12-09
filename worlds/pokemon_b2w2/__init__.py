@@ -17,7 +17,7 @@ from .options.groups import option_groups
 from .regions import create_regions_and_locations, check_goal_completion
 from .rom import PokemonB2W2Patch, PokemonB2Patch, PokemonW2Patch
 
-APWORLD_VERSION = "0.1.6"
+APWORLD_VERSION = "0.1.7"
 
 bizhawk_client.register_client()
 
@@ -431,6 +431,12 @@ class PokemonB2W2World(World):
         if cached is not None:
             return cached
 
+        trainer_checks = sorted(
+            loc.address
+            for loc in self.multiworld.get_locations(self.player)
+            if loc.address is not None and 810000 <= loc.address < 820000
+        )
+
         # Generate Pokemon locations mapping (encounter areas + statics)
         from .randomise.wild_tables import get_pokemon_locations
         is_w2 = (getattr(self.options.version, "current_key", "black2") == "white2")
@@ -461,6 +467,7 @@ class PokemonB2W2World(World):
             "flash_logic": bool(self.options.flash_logic.value),
             "dowsing_machine_logic": int(self.options.dowsing_machine_logic.value),
             "trainersanity": int(self.options.trainersanity.value),
+            "trainer_checks": trainer_checks,
             "pokemon_locations": poke_locs,
         }
         return self._cached_slot_data
