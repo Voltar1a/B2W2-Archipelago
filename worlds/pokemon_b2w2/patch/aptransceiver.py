@@ -917,11 +917,10 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
         ov12_data = bytearray(ov12.data)
 
         # Override weekday getter (ov12 + 0x12DB0) with var 16799 (EventWork + 0x33E)
-        arm9_delta = 0x2C if is_white2 else 0
         dow_off = 0x12DB0
         dow_patch = (
             b"\x08\xb5"
-            + _encode_thumb_bl(ov12.ramAddress + dow_off + 0x02, 0x02017394 + arm9_delta)
+            + _encode_thumb_bl(ov12.ramAddress + dow_off + 0x02, 0x02017394)
             + b"\xcf\x21"
             + b"\x89\x00"
             + b"\x02\x31"
@@ -972,7 +971,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
         # Move MapChangeFlyWarp dispatcher to unused ARM9 DWC space (dwc_base + 0x300)
         # with an 8-byte trampoline at ov36 + 0x28C64, supporting mode 0 (TP), 1 (Dig), 2 (Flash)
         disp_addr = dwc_base + 0x300
-        flash_helper_addr = dwc_base + 0x7E0
+        flash_helper_addr = dwc_base + 0x340
 
         if 12 in ov_table:
             ov12_ram = ov_table[12].ramAddress
@@ -985,7 +984,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             fn_get_flashsys = _decode_thumb_bl(ov12_buf, 0x934C, ov12_ram)
             fn_start_flash_light = _decode_thumb_bl(ov12_buf, 0x93B6, ov12_ram)
 
-            # Null-guarded flash helper at dwc_base + 0x7E0 (0x34 bytes)
+            # Null-guarded flash helper at dwc_base + 0x340 (0x34 bytes)
             # Prevents crashes in zones like Abyssal Ruins where light_sys or flash_sys is NULL
             flash_helper = (
                 b"\x10\xb5"                                       # +0x00 push {r4, lr}
@@ -1012,7 +1011,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
         disp_patch = (
             b"\x38\xb5"
             b"\x0d\x1c"
-            + _encode_thumb_bl(disp_addr + 0x04, 0x020159E8 + arm9_delta)
+            + _encode_thumb_bl(disp_addr + 0x04, 0x020159E8)
             + b"\x04\x1c"
             + b"\x28\x1c"
             + _encode_thumb_bl(disp_addr + 0x0C, ov36.ramAddress - 0x2A494)
@@ -1029,9 +1028,9 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             + _encode_thumb_bl(disp_addr + 0x28, ov36.ramAddress - 0x1900)
             + b"\x04\x1c"
             + b"\x28\x1c"
-            + _encode_thumb_bl(disp_addr + 0x30, 0x02016AE8 + arm9_delta)
+            + _encode_thumb_bl(disp_addr + 0x30, 0x02016AE8)
             + b"\x21\x1c"
-            + _encode_thumb_bl(disp_addr + 0x36, 0x02016D68 + arm9_delta)
+            + _encode_thumb_bl(disp_addr + 0x36, 0x02016D68)
             + b"\x01\x20"
             + b"\x38\xbd"
         )
@@ -1086,14 +1085,13 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
     rom.arm9OverlayTable = saveOverlayTable(ov_table)
 
     # ARM9 season engine hook
-    arm9_delta = 0x2C if is_white2 else 0
     season_rt_addr = 0x02034F98 if is_white2 else 0x02034F6C
 
     season_rt_patch = (
         b"\x08\xb5"
         + _encode_thumb_bl(season_rt_addr + 0x02, 0x020072FC)
         + b"\x2d\x21"
-        + _encode_thumb_bl(season_rt_addr + 0x08, 0x02017A5C + arm9_delta)
+        + _encode_thumb_bl(season_rt_addr + 0x08, 0x02017A5C)
         + b"\xd0\x21"
         + b"\x89\x00"
         + b"\x40\x5c"

@@ -415,7 +415,7 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
     helper_code += b"\x30\xb5\x04\x1c\x0d\x1c"
     helper_code += make_bl(helper_addr + 0x06, 0x020072FC)
     helper_code += b"\x00\x28\x0c\xd0\x2d\x21"
-    helper_code += make_bl(helper_addr + 0x10, 0x02017A5C + delta)
+    helper_code += make_bl(helper_addr + 0x10, 0x02017A5C)
     helper_code += b"\x00\x28\x07\xd0"
     helper_code += b"\x03\x21\x09\x02\x09\x19\x40\x5a"
     helper_code += b"\x01\x28\x03\xd0\x02\x28\x03\xd0"
@@ -552,7 +552,7 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
             exp_code += make_bl(hook_exp_ram + 0x08, 0x20072fc)
             exp_code += b"\x00\x28\x0b\xd0"
             exp_code += b"\x2d\x21"
-            exp_code += make_bl(hook_exp_ram + 0x12, 0x02017A5C + delta)
+            exp_code += make_bl(hook_exp_ram + 0x12, 0x02017A5C)
             exp_code += b"\x00\x28\x06\xd0"
             exp_code += b"\xcc\x21\x89\x00\x02\x31\x41\x5a"
             exp_code += b"\x01\x29\x00\xdd\x4c\x43"
@@ -570,7 +570,7 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
             cap_code += make_bl(hook_cap_ram + 0x08, 0x20072fc)
             cap_code += b"\x00\x28\x0f\xd0"
             cap_code += b"\x2d\x21"
-            cap_code += make_bl(hook_cap_ram + 0x12, 0x02017A5C + delta)
+            cap_code += make_bl(hook_cap_ram + 0x12, 0x02017A5C)
             cap_code += b"\x00\x28\x0a\xd0"
             cap_code += b"\xcc\x21\x89\x00\x41\x5a"
             cap_code += b"\xff\x29\x02\xd1"
