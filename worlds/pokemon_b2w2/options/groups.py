@@ -97,7 +97,6 @@ option_groups: list[OptionGroup] = [
         SkipIntro,
         SkipIntroGender,
         RandomiseBackSprite,
-    RandomiseBackSprite,
     ]),
     OptionGroup("Quality of life and engine patches", [
         # APtransceiver (changeable ingame)
