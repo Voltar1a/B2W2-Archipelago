@@ -90,6 +90,7 @@ class PokemonB2W2Client(BizHawkClient):
         self.ctrl_ptr_address = 0
         self._scan_attempts = 0
         self.current_map = -1
+        self._last_map_state = None
         self.local_seen_pokemon = None
         self.local_caught_pokemon = None
         self.local_tracked_events = None

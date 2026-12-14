@@ -24,7 +24,8 @@ async def check_flag_locations(client: "PokemonB2W2Client", ctx: "BizHawkClientC
 
     is_battle = getattr(client, "is_battle", False)
     if not is_battle:
-        reads.append((base + client.map_id_offset, 2, client.ram_Segment))
+        # Read PlayerSave (0x19500..0x19590): nowSpawn (zone/warp/pos), season (+0x73), location (+0x80)
+        reads.append((base + client.player_save_offset, 0x90, client.ram_Segment))
 
     import time
     now = time.time()

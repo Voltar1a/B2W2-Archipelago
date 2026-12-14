@@ -88,22 +88,54 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
     packages: list[dict] = []
     is_battle = getattr(client, "is_battle", False)
 
-    # Map tracking bounce packet from batched playersave.location.zoneid (0x19580)
+    # Map tracking bounce packet from batched PlayerSave (0x19500..0x19590)
     if not is_battle:
-        map_bytes = getattr(client, "_latest_map_bytes", None)
-        if map_bytes and len(map_bytes) >= 2:
-            current_map = int.from_bytes(map_bytes[:2], "little")
-            if 0 < current_map < 615 and current_map != client.current_map:
-                client.current_map = current_map
-                packages.append({
-                    "cmd": "Bounce",
-                    "slots": [ctx.slot],
-                    "data": {
-                        "time": time.time(),
-                        "map": current_map,
-                        "map_id": current_map,
-                    },
-                })
+        ps_bytes = getattr(client, "_latest_map_bytes", None)
+        if ps_bytes and len(ps_bytes) >= 0x90:
+            current_map = int.from_bytes(ps_bytes[0x80:0x82], "little")
+            if 0 < current_map < 615:
+                spawn_zone = int.from_bytes(ps_bytes[0x04:0x06], "little", signed=True)
+                spawn_warp = int.from_bytes(ps_bytes[0x06:0x08], "little", signed=True)
+                current_warp = spawn_warp if spawn_zone == current_map else -1
+
+                loc_x = int.from_bytes(ps_bytes[0x84:0x88], "little", signed=True) >> 16
+                loc_z = int.from_bytes(ps_bytes[0x8C:0x90], "little", signed=True) >> 16
+                if loc_x == 0 and loc_z == 0 and spawn_zone == current_map:
+                    loc_x = int.from_bytes(ps_bytes[0x10:0x14], "little", signed=True) >> 16
+                    loc_z = int.from_bytes(ps_bytes[0x18:0x1C], "little", signed=True) >> 16
+
+                if getattr(client, "vars_cache", None):
+                    season_id = client.get_var(16800) & 3
+                else:
+                    season_id = ps_bytes[0x73] & 3
+                season_name = ("spring", "summer", "autumn", "winter")[season_id]
+
+                state_name = ""
+                if current_map == 120:
+                    if (client.get_flag(2300) or client.get_flag(2278)) and not (
+                        client.get_flag(1865) or client.get_flag(885)
+                    ):
+                        state_name = "frozen"
+                elif current_map == 552:
+                    state_name = "postgame" if (client.get_flag(1861) or client.get_flag(0x1D4)) else "pwt"
+
+                map_state = (current_map, season_id, current_warp, state_name)
+                if map_state != getattr(client, "_last_map_state", None):
+                    client._last_map_state = map_state
+                    client.current_map = current_map
+                    packages.append({
+                        "cmd": "Bounce",
+                        "slots": [ctx.slot],
+                        "data": {
+                            "time": time.time(),
+                            "map_id": current_map,
+                            "warp": current_warp,
+                            "season": season_name,
+                            "x": loc_x,
+                            "z": loc_z,
+                            "state": state_name,
+                        },
+                    })
 
     # Process Pokédex block 54 (0x21400 + 0x08) from batched read
     if not is_battle:
