@@ -88,21 +88,25 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
     packages: list[dict] = []
     is_battle = getattr(client, "is_battle", False)
 
-    # Map tracking bounce packet from batched PlayerSave (0x19500..0x19590)
+    # Map tracking bounce packet from live PlayerState (zoneId/pos) + PlayerSave (nowSpawn/season)
     if not is_battle:
         ps_bytes = getattr(client, "_latest_map_bytes", None)
+        live_bytes = getattr(client, "_latest_player_state_bytes", None)
         if ps_bytes and len(ps_bytes) >= 0x90:
-            current_map = int.from_bytes(ps_bytes[0x80:0x82], "little")
-            if 0 < current_map < 615:
-                spawn_zone = int.from_bytes(ps_bytes[0x04:0x06], "little", signed=True)
-                spawn_warp = int.from_bytes(ps_bytes[0x06:0x08], "little", signed=True)
-                current_warp = spawn_warp if spawn_zone == current_map else -1
+            spawn_zone = int.from_bytes(ps_bytes[0x04:0x06], "little", signed=True)
+            spawn_warp = int.from_bytes(ps_bytes[0x06:0x08], "little", signed=True)
 
-                loc_x = int.from_bytes(ps_bytes[0x84:0x88], "little", signed=True) >> 16
-                loc_z = int.from_bytes(ps_bytes[0x8C:0x90], "little", signed=True) >> 16
-                if loc_x == 0 and loc_z == 0 and spawn_zone == current_map:
-                    loc_x = int.from_bytes(ps_bytes[0x10:0x14], "little", signed=True) >> 16
-                    loc_z = int.from_bytes(ps_bytes[0x18:0x1C], "little", signed=True) >> 16
+            if live_bytes and len(live_bytes) >= 0x10:
+                current_map = int.from_bytes(live_bytes[0x00:0x02], "little")
+                loc_x = int.from_bytes(live_bytes[0x04:0x08], "little", signed=True) >> 16
+                loc_z = int.from_bytes(live_bytes[0x0C:0x10], "little", signed=True) >> 16
+            else:
+                current_map = spawn_zone if 0 < spawn_zone < 615 else int.from_bytes(ps_bytes[0x80:0x82], "little")
+                loc_x = int.from_bytes(ps_bytes[0x10:0x14], "little", signed=True) >> 16
+                loc_z = int.from_bytes(ps_bytes[0x18:0x1C], "little", signed=True) >> 16
+
+            if 0 < current_map < 615:
+                current_warp = spawn_warp if spawn_zone == current_map else -1
 
                 if getattr(client, "vars_cache", None):
                     season_id = client.get_var(16800) & 3
