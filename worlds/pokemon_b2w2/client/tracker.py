@@ -110,6 +110,16 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
                     season_id = ps_bytes[0x73] & 3
                 season_name = ("spring", "summer", "autumn", "winter")[season_id]
 
+                if season_name != getattr(client, "local_season", None):
+                    packages.append({
+                        "cmd": "Set",
+                        "key": f"pokemon_b2w2_season_{ctx.team}_{ctx.slot}",
+                        "default": "spring",
+                        "want_reply": False,
+                        "operations": [{"operation": "replace", "value": season_name}],
+                    })
+                    client.local_season = season_name
+
                 state_name = ""
                 if current_map == 120:
                     if (client.get_flag(2300) or client.get_flag(2278)) and not (
@@ -119,7 +129,7 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
                 elif current_map == 552:
                     state_name = "postgame" if (client.get_flag(1861) or client.get_flag(0x1D4)) else "pwt"
 
-                map_state = (current_map, season_id, current_warp, state_name)
+                map_state = (current_map, current_warp, state_name)
                 if map_state != getattr(client, "_last_map_state", None):
                     client._last_map_state = map_state
                     client.current_map = current_map
@@ -130,7 +140,6 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
                             "time": time.time(),
                             "map_id": current_map,
                             "warp": current_warp,
-                            "season": season_name,
                             "x": loc_x,
                             "z": loc_z,
                             "state": state_name,
