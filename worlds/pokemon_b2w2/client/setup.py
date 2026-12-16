@@ -16,6 +16,7 @@ B2W2_SAVE_SIZE = 0x00025FA4
 def early_return(client: "PokemonB2W2Client") -> bool:
     client.save_data_address = 0
     client.ctrl_inner_address = 0
+    client.player_state_address = 0
     client.data_address_confirmed = False
     client.bag_valid = False
     client.is_field = False
@@ -28,6 +29,8 @@ def early_return(client: "PokemonB2W2Client") -> bool:
     client.local_seen_pokemon = []
     client.local_caught_pokemon = []
     client.local_tracked_events = -1
+    client._last_map_state = None
+    client.local_season = None
     client._has_initial_scanned = False
     return False
 
@@ -123,11 +126,33 @@ async def check_ingame_state(client: "PokemonB2W2Client", ctx: "BizHawkClientCon
         client.is_battle = is_battle
 
         if not (is_field or is_battle):
+            client.player_state_address = 0
             return False
 
         return True
     except Exception:
         return False
+
+
+async def _resolve_player_state_address(client: "PokemonB2W2Client", ctx: "BizHawkClientContext") -> None:
+    # g_GameSystem is at ctrl_addr + 0x194 (0x021410F4 B2 / 0x02141134 W2)
+    # GameData* = *(g_GameSystem + 0x1C), PlayerState = GameData + 0x114
+    ctrl_addrs = [client.ctrl_ptr_address] if getattr(client, "ctrl_ptr_address", 0) else [0x140F60, 0x140FA0]
+    for ctrl_addr in ctrl_addrs:
+        if not ctrl_addr:
+            continue
+        try:
+            gsys_res = await bizhawk.read(ctx.bizhawk_ctx, [(ctrl_addr + 0x194, 4, client.ram_Segment)])
+            gsys_ptr = int.from_bytes(gsys_res[0], "little")
+            if not (0x02000000 <= gsys_ptr < 0x02400000):
+                continue
+            gd_res = await bizhawk.read(ctx.bizhawk_ctx, [((gsys_ptr & 0xFFFFFF) + 0x1C, 4, client.ram_Segment)])
+            gd_ptr = int.from_bytes(gd_res[0], "little")
+            if 0x02000000 <= gd_ptr < 0x02400000:
+                client.player_state_address = (gd_ptr & 0xFFFFFF) + 0x114
+                return
+        except Exception:
+            pass
 
 
 async def check_save_address(client: "PokemonB2W2Client", ctx: "BizHawkClientContext") -> bool:
@@ -136,6 +161,8 @@ async def check_save_address(client: "PokemonB2W2Client", ctx: "BizHawkClientCon
         return False
 
     if client.save_data_address != 0:
+        if not getattr(client, "player_state_address", 0):
+            await _resolve_player_state_address(client, ctx)
         return True
 
     now = time.time()
@@ -168,6 +195,7 @@ async def check_save_address(client: "PokemonB2W2Client", ctx: "BizHawkClientCon
                 continue
 
             if await _verify_save_address(client, ctx, data_ptr & 0xFFFFFF, sv_ptr & 0xFFFFFF):
+                await _resolve_player_state_address(client, ctx)
                 return True
         except Exception:
             pass
@@ -175,6 +203,7 @@ async def check_save_address(client: "PokemonB2W2Client", ctx: "BizHawkClientCon
     cached = getattr(client, "_cached_save_addr", 0)
     if cached and 0x02000000 <= (cached | 0x02000000) < 0x02400000:
         if await _verify_save_address(client, ctx, cached):
+            await _resolve_player_state_address(client, ctx)
             return True
 
     return False

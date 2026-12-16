@@ -88,22 +88,67 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
     packages: list[dict] = []
     is_battle = getattr(client, "is_battle", False)
 
-    # Map tracking bounce packet from batched playersave.location.zoneid (0x19580)
+    # Map tracking bounce packet from live PlayerState (zoneId/pos) + PlayerSave (nowSpawn/season)
     if not is_battle:
-        map_bytes = getattr(client, "_latest_map_bytes", None)
-        if map_bytes and len(map_bytes) >= 2:
-            current_map = int.from_bytes(map_bytes[:2], "little")
-            if 0 < current_map < 615 and current_map != client.current_map:
-                client.current_map = current_map
-                packages.append({
-                    "cmd": "Bounce",
-                    "slots": [ctx.slot],
-                    "data": {
-                        "time": time.time(),
-                        "map": current_map,
-                        "map_id": current_map,
-                    },
-                })
+        ps_bytes = getattr(client, "_latest_map_bytes", None)
+        live_bytes = getattr(client, "_latest_player_state_bytes", None)
+        if ps_bytes and len(ps_bytes) >= 0x90:
+            spawn_zone = int.from_bytes(ps_bytes[0x04:0x06], "little", signed=True)
+            spawn_warp = int.from_bytes(ps_bytes[0x06:0x08], "little", signed=True)
+
+            if live_bytes and len(live_bytes) >= 0x10:
+                current_map = int.from_bytes(live_bytes[0x00:0x02], "little")
+                loc_x = int.from_bytes(live_bytes[0x04:0x08], "little", signed=True) >> 16
+                loc_z = int.from_bytes(live_bytes[0x0C:0x10], "little", signed=True) >> 16
+            else:
+                current_map = spawn_zone if 0 < spawn_zone < 615 else int.from_bytes(ps_bytes[0x80:0x82], "little")
+                loc_x = int.from_bytes(ps_bytes[0x10:0x14], "little", signed=True) >> 16
+                loc_z = int.from_bytes(ps_bytes[0x18:0x1C], "little", signed=True) >> 16
+
+            if 0 < current_map < 615:
+                current_warp = spawn_warp if spawn_zone == current_map else -1
+
+                if getattr(client, "vars_cache", None):
+                    season_id = client.get_var(16800) & 3
+                else:
+                    season_id = ps_bytes[0x73] & 3
+                season_name = ("spring", "summer", "autumn", "winter")[season_id]
+
+                if season_name != getattr(client, "local_season", None):
+                    packages.append({
+                        "cmd": "Set",
+                        "key": f"pokemon_b2w2_season_{ctx.team}_{ctx.slot}",
+                        "default": "spring",
+                        "want_reply": False,
+                        "operations": [{"operation": "replace", "value": season_name}],
+                    })
+                    client.local_season = season_name
+
+                state_name = ""
+                if current_map == 120:
+                    if (client.get_flag(2300) or client.get_flag(2278)) and not (
+                        client.get_flag(1865) or client.get_flag(885)
+                    ):
+                        state_name = "frozen"
+                elif current_map == 552:
+                    state_name = "postgame" if (client.get_flag(1861) or client.get_flag(0x1D4)) else "pwt"
+
+                map_state = (current_map, current_warp, state_name)
+                if map_state != getattr(client, "_last_map_state", None):
+                    client._last_map_state = map_state
+                    client.current_map = current_map
+                    packages.append({
+                        "cmd": "Bounce",
+                        "slots": [ctx.slot],
+                        "data": {
+                            "time": time.time(),
+                            "map_id": current_map,
+                            "warp": current_warp,
+                            "x": loc_x,
+                            "z": loc_z,
+                            "state": state_name,
+                        },
+                    })
 
     # Process Pokédex block 54 (0x21400 + 0x08) from batched read
     if not is_battle:
