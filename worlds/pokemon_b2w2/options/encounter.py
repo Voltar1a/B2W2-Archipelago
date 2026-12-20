@@ -1,12 +1,14 @@
-# Incomplete: randomisestaticpokemon, randomisegiftpokemon, randomisetradepokemon,
-# randomiselegendarypokemon, wildrandomisationblacklist, trainerrandomisationblacklist,
-# weightedbst, adjustlevels, allpokemonseen, modifyitempool, modifylogic, and filleritemsblacklist
+# Incomplete: modifyitempool, modifylogic, and filleritemsblacklist
 # are not yet implemented and are disabled in options/__init__.py
 from __future__ import annotations
 
+from copy import deepcopy
 import typing
-from Options import OptionSet, Range, Toggle
+from Options import FreeText, OptionCounter, OptionDict, OptionError, OptionSet, Range, Toggle
 from .common import ToggleSet
+from ..randomise.species_data import SPECIES_TABLE
+
+_ALL_SPECIES_BLACKLIST_KEYS: list[str] = ["Legendaries"] + sorted(info.name for info in SPECIES_TABLE.values())
 
 
 class RandomiseWildPokemon(ToggleSet):
@@ -43,7 +45,7 @@ class RandomiseTrainerPokemon(ToggleSet):
     - Randomise: Toggles trainer Pokémon being randomised.
     - Consistent enemy teams: Keeps recurring trainer teams (rival, bosses) consistent across encounters.
     - Level appropriate evolutions: Ensures trainer Pokémon have appropriate evolutions.
-    - Type themed: All Pokémon of a trainer share at least one type.
+    - Type themed: Gym Leaders, Elite Four, World Leaders, and specialist bosses keep type-themed teams.
     """
     display_name = "Randomise Trainer Pokémon"
     valid_keys = [
@@ -75,52 +77,96 @@ class RandomiseStarterPokemon(ToggleSet):
         "Base with 2 evolutions",
     ]
     auto_add_if_any = "Randomise"
-    default = {
+    default = [
         "Randomise",
         "Base with 2 evolutions",
-    }
+    ]
 
 
-# class RandomiseStaticPokemon(ToggleSet):
-#     """Randomises stationary overworld encounters."""
-#     display_name = "Randomise Static Pokémon"
-#     valid_keys = [
-#         "Randomise",
-#         "Match type",
-#         "Similar base stats",
-#     ]
-#     auto_add_if_any = "Randomise"
-#
-#
-# class RandomiseGiftPokemon(ToggleSet):
-#     """Randomises gift and fossil Pokémon."""
-#     display_name = "Randomise Gift Pokémon"
-#     valid_keys = [
-#         "Randomise",
-#         "Similar base stats",
-#     ]
-#     auto_add_if_any = "Randomise"
-#
-#
-# class RandomiseTradePokemon(ToggleSet):
-#     """Randomises in-game trade Pokémon."""
-#     display_name = "Randomise Trade Pokémon"
-#     valid_keys = [
-#         "Randomise",
-#         "Similar base stats",
-#     ]
-#     auto_add_if_any = "Randomise"
-#
-#
-# class RandomiseLegendaryPokemon(ToggleSet):
-#     """Randomises stationary legendary encounters."""
-#     display_name = "Randomise Legendary Pokémon"
-#     valid_keys = [
-#         "Randomise",
-#         "Legendary for legendary",
-#         "Similar base stats",
-#     ]
-#     auto_add_if_any = "Randomise"
+class RandomiseStaticPokemon(ToggleSet):
+    """
+    Randomises non-legendary stationary overworld encounters (Volcarona, Jellicent, Mandibuzz/Braviary, Crustle, Shiny Haxorus, Foongus/Amoonguss).
+    Selecting any modifier automatically enables 'Randomise'.
+    Modifiers:
+    - Randomise: Toggles static Pokémon being randomised.
+    - Match type: Replaces each static encounter with a Pokémon sharing at least one type.
+    - Level appropriate evolutions: Ensures static encounters have appropriate evolutions for their level.
+    """
+    display_name = "Randomise Static Pokémon"
+    valid_keys = [
+        "Randomise",
+        "Match type",
+        "Level appropriate evolutions",
+    ]
+    auto_add_if_any = "Randomise"
+    default = [
+        "Randomise",
+        "Match type",
+        "Level appropriate evolutions",
+    ]
+
+
+class RandomiseGiftPokemon(ToggleSet):
+    """
+    Randomises NPC gift and fossil Pokémon (Happiny Egg, N's Zorua, Magikarp, Deerling, Benga's Gible/Dratini, Eevee, and Fossils).
+    Selecting any modifier automatically enables 'Randomise'.
+    Modifiers:
+    - Randomise: Toggles gift and fossil Pokémon being randomised.
+    - Level appropriate evolutions: Ensures gift and fossil Pokémon have appropriate evolutions for their level.
+    """
+    display_name = "Randomise Gift Pokémon"
+    valid_keys = [
+        "Randomise",
+        "Level appropriate evolutions",
+    ]
+    auto_add_if_any = "Randomise"
+    default = [
+        "Randomise",
+        "Level appropriate evolutions",
+    ]
+
+
+class RandomiseTradePokemon(ToggleSet):
+    """
+    Randomises the Pokémon received from in-game NPC trades.
+    Selecting any modifier automatically enables 'Randomise'.
+    Modifiers:
+    - Randomise: Toggles trade Pokémon being randomised.
+    - Level appropriate evolutions: Ensures traded Pokémon have appropriate evolutions for their level.
+    """
+    display_name = "Randomise Trade Pokémon"
+    valid_keys = [
+        "Randomise",
+        "Level appropriate evolutions",
+    ]
+    auto_add_if_any = "Randomise"
+    default = [
+        "Randomise",
+        "Level appropriate evolutions",
+    ]
+
+
+class RandomiseLegendaryPokemon(ToggleSet):
+    """
+    Randomises stationary legendary encounters (Uxie, Mesprit, Azelf, Cobalion, Terrakion, Virizion, Heatran, Cresselia, Latios/Latias, Regis, Zekrom/Reshiram, Kyurem).
+    Selecting any modifier automatically enables 'Randomise'.
+    Modifiers:
+    - Randomise: Toggles stationary legendary encounters being randomised.
+    - Legendary for legendary: Only replaces legendary encounters with other legendary Pokémon.
+    - Level appropriate evolutions: Ensures non-legendary replacements have appropriate evolutions for their level.
+    """
+    display_name = "Randomise Legendary Pokémon"
+    valid_keys = [
+        "Randomise",
+        "Legendary for legendary",
+        "Level appropriate evolutions",
+    ]
+    auto_add_if_any = "Randomise"
+    default = [
+        "Randomise",
+        "Legendary for legendary",
+        "Level appropriate evolutions",
+    ]
 
 
 class RandomiseAbilities(ToggleSet):
@@ -154,28 +200,50 @@ class RandomiseLevelUpMovesets(ToggleSet):
     auto_add_if_any = "Randomise"
 
 
-# class WildRandomisationBlacklist(OptionSet):
-#     """Excludes specific Pokémon from being used in wild randomisation."""
-#     display_name = "Wild Randomisation Blacklist"
-#     valid_keys: list[str] = []
-#
-#
-# class TrainerRandomisationBlacklist(OptionSet):
-#     """Excludes specific Pokémon from being used in trainer randomisation."""
-#     display_name = "Trainer Randomisation Blacklist"
-#     valid_keys: list[str] = []
+class WildRandomisationBlacklist(OptionSet):
+    """Excludes specific Pokémon (or 'Legendaries') from being chosen during wild encounter randomisation."""
+    display_name = "Wild Randomisation Blacklist"
+    valid_keys = _ALL_SPECIES_BLACKLIST_KEYS
 
 
-class CatchRateMultiplier(Range):
-    """Multiplies base catch rates of all Pokémon (1x to 10x). Changeable ingame via APtransceiver."""
+class TrainerRandomisationBlacklist(OptionSet):
+    """Excludes specific Pokémon (or 'Legendaries') from being chosen during trainer randomisation."""
+    display_name = "Trainer Randomisation Blacklist"
+    valid_keys = _ALL_SPECIES_BLACKLIST_KEYS
+
+
+class CatchRateMultiplier(FreeText):
+    """
+    Multiplies base catch rates of all Pokémon (decimal from 0 to 100, up to 3 decimal places, e.g. 0.5, 1.25, 2).
+    Changeable ingame via APtransceiver.
+    """
     display_name = "Catch Rate Multiplier"
-    range_start = 1
-    range_end = 10
-    default = 2
+    default = "2"
+
+    @classmethod
+    def from_any(cls, data: typing.Any) -> "CatchRateMultiplier":
+        if isinstance(data, (int, float)) and not isinstance(data, bool):
+            data = str(data)
+        inst = super().from_any(data)
+        s = str(inst.value).strip()
+        try:
+            v = float(s)
+        except ValueError:
+            return cls(cls.default)
+        v = max(0.0, min(100.0, round(v, 3)))
+        if v == int(v):
+            inst.value = str(int(v))
+        else:
+            inst.value = f"{v:.3f}".rstrip("0").rstrip(".")
+        return inst
 
 
 class WeightedBST(Range):
-    """Adherence to the bimodal BST distribution curve (0 to 100)."""
+    """
+    Controls how strongly randomised Pokémon match the original Pokémon's Base Stat Total (0 to 100).
+    - 0: Completely uniform random selection.
+    - 100: Strongly prefers replacements with a similar BST.
+    """
     display_name = "Weighted Base Stat Totals"
     range_start = 0
     range_end = 100
@@ -189,16 +257,224 @@ class WeightedBST(Range):
 
 
 class AdjustLevels(OptionSet):
-    """Progression sphere scaling for wild and trainer levels."""
+    """
+    Adjusts the levels of wild and trainer Pokémon to follow a consistent progression
+    curve across all areas, including postgame areas opened early via Extra Logic.
+
+    - Wild by sphere - Scales wild encounter levels.
+    - Trainer by sphere - Scales trainer levels, party sizes, difficulty bytes,
+      and level-appropriate evolutions using progression spheres (excludes Champions,
+      E4 rematches, Alder, Cynthia, Benga, and Post-HoF rematches).
+    """
     display_name = "Adjust Levels"
-    valid_keys = ["wild_by_sphere", "trainer_by_sphere"]
-    default = ["wild_by_sphere", "trainer_by_sphere"]
+    valid_keys = [
+        "Wild by sphere",
+        "Trainer by sphere",
+    ]
+    default = []
+
+    _ALIASES: typing.ClassVar[dict[str, str]] = {
+        "wild_by_sphere": "Wild by sphere",
+        "wild by sphere": "Wild by sphere",
+        "trainer_by_sphere": "Trainer by sphere",
+        "trainer by sphere": "Trainer by sphere",
+        "wild": "Wild by sphere",
+        "trainer": "Trainer by sphere",
+    }
+
+    @classmethod
+    def from_any(cls, data: typing.Any) -> "AdjustLevels":
+        if isinstance(data, bool):
+            return cls(list(cls.valid_keys) if data else [])
+        if isinstance(data, str):
+            norm = cls._ALIASES.get(data.strip().casefold(), data)
+            return cls([norm])
+        if isinstance(data, (list, set, tuple)):
+            normalized = []
+            for item in data:
+                s = str(item).strip()
+                normalized.append(cls._ALIASES.get(s.casefold(), s))
+            return cls(normalized)
+        return super().from_any(data)
+
+    @property
+    def is_wild_by_sphere(self) -> bool:
+        return "Wild by sphere" in self.value
+
+    @property
+    def is_trainer_by_sphere(self) -> bool:
+        return "Trainer by sphere" in self.value
 
 
-# class AllPokemonSeen(Toggle):
-#     """Marks all Pokémon as seen in the Pokédex from the start."""
-#     display_name = "All Pokémon Seen"
-#     Default = False
+class ModifyLevels(OptionCounter):
+    """
+    Modifies the level of all wild and trainer Pokémon after Adjust Levels.
+
+    Modes (name or number):
+    - Multiply / 0 - Multiply each level by value% (100 = unchanged, range 1..10000).
+    - Add / 1 - Add value directly to each level (0 = unchanged, range -99..99).
+    - Power / 2 - Raise each level to the power of value% (100 = unchanged, range 1..700).
+
+    Can also be specified as a list of `{type, mode, value}` entries for chained operations.
+    """
+    display_name = "Modify Levels"
+    valid_keys = [
+        "Trainer value",
+        "Wild value",
+        "Trainer mode",
+        "Wild mode",
+    ]
+    default = {
+        "Trainer value": 100,
+        "Wild value": 100,
+        "Trainer mode": 0,
+        "Wild mode": 0,
+    }
+    value: dict[str, int] | list[dict[str, int | str]]
+
+    def __init__(self, data: typing.Any):
+        if isinstance(data, dict):
+            super().__init__(data)
+        elif isinstance(data, list):
+            self.value = deepcopy(data)
+        else:
+            return cls(dict(cls.default))
+
+    def get_option_name(self, value: typing.Any) -> str:
+        if isinstance(value, dict):
+            return super().get_option_name(value)
+        elif isinstance(value, list):
+            return ", ".join(map(str, value))
+        return str(value)
+
+    @classmethod
+    def from_any(cls, data: typing.Any) -> OptionDict:
+        aliases = {
+            "multiply": 0,
+            "add": 1,
+            "power": 2,
+        }
+        if isinstance(data, dict):
+            data = dict(data)
+            for key in cls.valid_keys:
+                if key not in data:
+                    data[key] = cls.default.get(key, 0)
+            for encounter in ("Trainer", "Wild"):
+                key = encounter + " mode"
+                val_key = encounter + " value"
+                if isinstance(data[key], str) and data[key].casefold() in aliases:
+                    data[key] = aliases[data[key].casefold()]
+                if data[key] not in (0, 1, 2):
+                    data[key] = 0
+                mode_bounds = {0: (1, 10000), 1: (-99, 99), 2: (1, 700)}[data[key]]
+                try:
+                    v = int(data[val_key])
+                except (TypeError, ValueError):
+                    v = cls.default.get(val_key, 100)
+                data[val_key] = max(mode_bounds[0], min(mode_bounds[1], v))
+            return cls(data)
+        elif isinstance(data, list):
+            res: list[dict[str, typing.Any]] = []
+            list_defaults = {"type": "Trainer", "mode": 0, "value": 100}
+            for entry in data:
+                if not isinstance(entry, dict):
+                    raise OptionError(f"Cannot convert list entry from non-dictionary, got {type(entry)}")
+                e = dict(entry)
+                for key, dval in list_defaults.items():
+                    if key not in e:
+                        e[key] = dval
+                if isinstance(e["mode"], str) and e["mode"].casefold() in aliases:
+                    e["mode"] = aliases[e["mode"].casefold()]
+                res.append(e)
+            return cls(res)
+        else:
+            return cls(dict(cls.default))
+
+    def verify(self, world: typing.Type[typing.Any], player_name: str, plando_options: typing.Any) -> None:
+        errors: list[str] = []
+        mode_min_max: dict[int, tuple[int, int]] = {
+            0: (1, 10000),
+            1: (-99, 99),
+            2: (1, 700),
+        }
+        if isinstance(self.value, dict):
+            for encounter in ("Trainer", "Wild"):
+                mode = self.value[f"{encounter} mode"]
+                if mode not in mode_min_max:
+                    errors.append(f"Bad {encounter} mode {mode}")
+                else:
+                    _min, _max = mode_min_max[mode]
+                    if not _min <= self.value[f"{encounter} value"] <= _max:
+                        errors.append(
+                            f"{encounter} value {self.value[f'{encounter} value']} "
+                            f"out of range {_min} to {_max} for mode {mode}"
+                        )
+        elif isinstance(self.value, list):
+            for entry in self.value:
+                mode = entry["mode"]
+                if mode not in mode_min_max:
+                    errors.append(f"Bad {entry['type']} mode {mode}")
+                else:
+                    _min, _max = mode_min_max[mode]
+                    if not _min <= entry["value"] <= _max:
+                        errors.append(
+                            f"{entry['type']} value {entry['value']} "
+                            f"out of range {_min} to {_max} for mode {mode}"
+                        )
+        else:
+            raise OptionError(f"Cannot convert from non-dictionary, got {type(self.value)}")
+        if errors:
+            raise OptionError(
+                "\n".join([f"For option {getattr(self, 'display_name', self)} of player {player_name}:"] + errors)
+            )
+
+    @staticmethod
+    def is_modified(mode: int, value: int) -> bool:
+        return {0: 100, 1: 0, 2: 100}.get(mode, 100) != value
+
+    @staticmethod
+    def cap(level: int) -> int:
+        return max(min(level, 100), 1)
+
+    @classmethod
+    def modify(cls, mode: int, value: int, level: int) -> int:
+        if mode == 0:
+            return cls.cap((level * value) // 100)
+        if mode == 1:
+            return cls.cap(level + value)
+        if mode == 2:
+            return cls.cap(int(level ** (value / 100)))
+        raise ValueError(f"Bad mode {mode} in Modify Levels option")
+
+    @classmethod
+    def modify_trainer(cls, value: dict[str, int] | list[dict[str, int | str]], level: int) -> int:
+        if isinstance(value, dict):
+            return cls.modify(value["Trainer mode"], value["Trainer value"], level)
+        if isinstance(value, list):
+            calc = level
+            for entry in value:
+                if str(entry.get("type", "")).casefold() == "trainer":
+                    calc = cls.modify(int(entry["mode"]), int(entry["value"]), calc)
+            return calc
+        return level
+
+    @classmethod
+    def modify_wild(cls, value: dict[str, int] | list[dict[str, int | str]], level: int) -> int:
+        if isinstance(value, dict):
+            return cls.modify(value["Wild mode"], value["Wild value"], level)
+        if isinstance(value, list):
+            calc = level
+            for entry in value:
+                if str(entry.get("type", "")).casefold() == "wild":
+                    calc = cls.modify(int(entry["mode"]), int(entry["value"]), calc)
+            return calc
+        return level
+
+
+class AllPokemonSeen(Toggle):
+    """Marks all 649 Pokémon as seen in the Pokédex from the start."""
+    display_name = "All Pokémon Seen"
+    default = False
 
 
 class ModifyItemPool(OptionSet):

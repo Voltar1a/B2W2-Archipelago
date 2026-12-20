@@ -7,7 +7,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Abundant Shrine - Gift from elder near Landorus shrine': (300215, 1710, 'Abundant Shrine', None),
 
     # Abyssal Ruins
-    'Abyssal Ruins 4F - Central altar chamber crown': (300164, 1469, 'Abyssal Ruins', None),
+    'Abyssal Ruins 4F - Gift from central altar chamber crown': (300164, 1469, 'Abyssal Ruins', None),
 
     # Accumula Town
     'Accumula Town - Gift from youngster in southwest': (300220, 2766, 'Accumula Town', None),
@@ -26,7 +26,8 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Aspertia City - Gift from woman at Route 19 gate': (300002, 1703, 'Aspertia City', None),
     'Aspertia City - Gift from school Kid in Trainers\' School': (300003, 269, 'Aspertia City', None),
     'Aspertia City - Gift from girl in northeast house after defeating Cheren': (300004, 277, 'Aspertia City', None),
-    # HoF postgame gifts in s856 are bypassed when living_room_starter is enabled - issues so excluded
+    'Aspertia City - Gift from Cedric after entering Hall of Fame': (300005, 2804, 'Aspertia City', None),
+    'Aspertia City - Gift from Mom after entering Hall of Fame': (300006, 2805, 'Aspertia City', None),
 
     # Aspertia Gym
     'Aspertia Gym - Gift from Clyde': (300007, 115, 'Aspertia Gym', None),
@@ -71,7 +72,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Dragonspiral Tower - Gift from Cedric at tower entrance': (300162, 2341, 'Dragonspiral Tower', None),
 
     # Dreamyard
-    'Dreamyard North - Soul Dew item after battling Latios/Latias on 2F southeastern ruins after chase': (300365, 497, 'Dreamyard - Cut Area', None),
+    'Dreamyard North - Soul Dew after battling Latios/Latias on 2F southeastern ruins after chase': (300365, 497, 'Dreamyard - Cut Area', None),
 
     # Driftveil City
     'Driftveil Gym - Gift from Clyde': (300108, 111, 'Driftveil City', None),
@@ -154,7 +155,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Nimbasa Gym - Gift from Clyde': (300078, 110, 'Nimbasa City', None),
     'Nimbasa City - Gift from gentleman in the Pokémon Center': (300081, 305, 'Nimbasa City', None),
     'Nimbasa City - Gift from madame in 2F of northwest building': (300105, 262, 'Nimbasa City', None),
-    'Nimbasa City - Gift from ace Trainer in 2F of northwestern building': (300107, 213, 'Nimbasa City', None),
+    'Nimbasa City - Gift from Ace Trainer in 2F of northwestern building': (300107, 213, 'Nimbasa City', None),
     'Nimbasa City - Gift from beauty at end of old Gym': (300364, 459, 'Nimbasa City', None),
 
     # Nuvema Town
@@ -168,8 +169,8 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Opelucid City - Gift from woman in house east of Gym': (300138, 236, 'Opelucid City', None),
 
     # P2 Laboratory
-    'P2 Laboratory - Gift from Scientist Dudley 1': (300319, 2443, 'P2 Laboratory', None),
-    'P2 Laboratory - Gift from Scientist Dudley 2': (300320, 2461, 'P2 Laboratory', None),
+    'P2 Laboratory - Gift from scientist Dudley 1': (300319, 2443, 'P2 Laboratory', None),
+    'P2 Laboratory - Gift from scientist Dudley 2': (300320, 2461, 'P2 Laboratory', None),
 
     # Pinwheel Forest
     'Pinwheel Forest Outside - Challenge Rock (Fighting-type)': (300142, 2760, 'Pinwheel Forest Outside', None),
@@ -191,7 +192,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Route 2 - Gift from lady in the northeast': (300179, 2362, 'Route 2', None),
 
     # Route 3
-    'Route 3 - Gift from school Kid after completing Habitat List in the north': (300180, 471, 'Route 3 - Water', None),
+    'Route 3 - Gift from school Kid after Habitat List in the north': (300180, 471, 'Route 3 - Water', None),
 
     # Route 4
     'Route 4 - Gift from Colress after battle': (300181, 1705, 'Route 4 - North', None),
@@ -209,14 +210,14 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Route 6 - Gift from girl in house southeast of Chargestone Cave': (300190, 383, 'Route 6', None),
 
     # Route 8
-    'Route 8 - Gift from Parasol Lady by Tubeline Bridge in east': (300195, 2749, 'Route 8', None),
+    'Route 8 - Gift from parasol Lady by Tubeline Bridge in east': (300195, 2749, 'Route 8', None),
     'Tubeline Bridge - Gift from scientist at Route 8 gate': (300197, 346, 'Route 8', None),
 
     # Route 11
-    'Route 11 - Gift from Ranger inside trailer': (300207, 384, 'Route 11', None),
+    'Route 11 - Gift from ranger inside trailer': (300207, 384, 'Route 11', None),
 
     # Route 13
-    'Route 13 - Gift from ace Trainer on beach near southern house': (300208, 2738, 'Route 13', None),
+    'Route 13 - Gift from Ace Trainer on beach near southern house': (300208, 2738, 'Route 13', None),
     'Route 13 - Gift from girl in house in the west accessed from tree path': (300213, 304, 'Route 13', None),
 
     # Route 16
@@ -262,9 +263,9 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     # Victory road
 
     # Village Bridge
-    'Village Bridge - Gift from girl on bridge after checking out the noise in the room below her': (300170, 468, 'Village Bridge', None),
-    'Village Bridge - Gift from baker after battle (Post-Game)': (300171, 457, 'Village Bridge', None),
-    'Village Bridge - Gift from fisherman in third house from the right after meeting him on Route 8 east': (300318, 299, 'Village Bridge', None),
+    'Village Bridge - Gift from girl on bridge after checking out the noise in the room below her': (300170, 468, 'Village Bridge - West', None),
+    'Village Bridge - Gift from baker after battle (Post-Game)': (300171, 457, 'Village Bridge - West', None),
+    'Village Bridge - Gift from fisherman in third house from the right after meeting him on Route 8 east': (300318, 299, 'Village Bridge - East', None),
 
     # Virbank City
     'Virbank City - Gift from attendant in Route 20 gate': (300019, 2367, 'Virbank City', None),
@@ -383,8 +384,8 @@ TM_REWARD_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int
     # Lostlorn Forest
     'Lostlorn Forest - Gift from backpacker in northern clearing': (500095, 967, 'Lostlorn Forest', None),
 
-    # Marine Tube
-    'Marine Tube - Gift from parasol Lady at Humilau City entrance': (500042, 343, 'Marine Tube', None),
+    # Marine Tube (Humilau City entrance lobby, before the Janitor roadblock)
+    'Marine Tube - Gift from parasol Lady at Humilau City entrance': (500042, 343, 'Humilau City', None),
 
     # Mistralton City
     'Mistralton City - Item in southwest of runway after speaking to Youngster in house north of Pokemon Center after defeating Skyla': (500040, 139, 'Mistralton City', None),
@@ -400,7 +401,7 @@ TM_REWARD_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int
     'Opelucid City - Gift from Drayden after defeating Gym': (500082, 2383, 'Opelucid City', None),
 
     # Reversal Mountain
-    'Reversal Mountain 1F - Gift from scientist after completing Habitat List in northeast of main cavern': (500054, 469, 'Reversal Mountain', None),
+    'Reversal Mountain 1F - Gift from scientist after Habitat List in northeast of main cavern': (500054, 469, 'Reversal Mountain', None),
 
     # Route 5
     'Route 5 - Gift from Bianca near Nimbasa Gate': (500002, 2373, 'Route 5', None),
@@ -418,8 +419,8 @@ TM_REWARD_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int
     'Undella Town - Gift from Hugh in front of Marine Tube gate': (500006, 414, 'Undella Town', None),
 
     # Victory road
-    'Victory Road - Gift from N at badge check gates': (500005, 2374, 'Victory Road', None),
-    'Victory Road - Gift from Hugh at the very end': (500024, 2375, 'Victory Road - Strength', None),
+    'Victory Road - Gift from N at badge check gates': (500005, 2374, 'Victory Road Gate', None),
+    'Victory Road - Gift from PkMn Trainer Hugh at the very end': (500024, 2375, 'Victory Road - Strength', None),
 
     # Virbank City
     'Virbank City - Gift from Roxie after defeating Team Plasma Grunt at harbour after Gym': (500001, 1704, 'Virbank City', None),

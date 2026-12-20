@@ -20,41 +20,25 @@ from .roadblocks import (
     can_access_thursday,
     can_access_saturday,
     has_basic_badge,
-    has_toxic_badge,
     has_insect_badge,
     has_bolt_badge,
-    has_quake_badge,
     has_jet_badge,
-    has_legend_badge,
-    has_colress_mchn,
     has_prop_case,
     has_tm_count,
-    can_board_plasma_frigate,
-    can_enter_marine_tube,
     can_enter_hall_of_fame,
-    can_access_legendary_location,
-    get_version_key,
+    can_access_cynthia,
+    is_extra_logic_main,
 )
 
 if TYPE_CHECKING:
     from .. import PokemonB2W2World
 
 
-def _is_version(world: "PokemonB2W2World" | None, keys: tuple[str, ...]) -> bool:
-    ver = getattr(getattr(world, "options", None), "version", None) if world else None
-    return ver is not None and ver.current_key in keys
-
-
 
 
 LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], bool]] = {
-    # Gym leaders and badges progression prerequisites
-    "Castelia Gym - Gym Leader Burgh": lambda s, p, w: has_toxic_badge(s, p),
-    "Castelia Gym - Gym Leader Burgh Insect Badge": lambda s, p, w: has_toxic_badge(s, p),
-    "Nimbasa Gym - Gym Leader Elesa": lambda s, p, w: has_insect_badge(s, p),
-    "Nimbasa Gym - Gym Leader Elesa Bolt Badge": lambda s, p, w: has_insect_badge(s, p),
-
     # Route 20 south (across river, requires Basic Badge, surf and autumn)
+    "Route 20 - Hiker Jerome blocking middle of route": lambda s, p, w: has_basic_badge(s, p),
     "Route 20 - Hidden item on eastern island": lambda s, p, w: can_use_surf(s, p, w),
     "Route 20 - Hidden item between central ledges": lambda s, p, w: can_use_surf(s, p, w) and can_use_waterfall(s, p, w),
     "Route 20 - Item behind leaf pile north of Youngster (Autumn)": lambda s, p, w: can_access_autumn(s, p, w),
@@ -62,13 +46,12 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     # Route 19 & Aspertia City & Virbank City
     "Route 19 - Item northwest across water": lambda s, p, w: can_use_surf(s, p, w),
     "Route 19 - Item northeast up stairs across water": lambda s, p, w: can_use_surf(s, p, w),
-    "Route 19 - Hidden item below Alder on cliff after beating Cheren": lambda s, p, w: can_use_surf(s, p, w) and has_basic_badge(s, p),
+    "Route 19 - Hidden item below Alder on cliff after beating Cheren": lambda s, p, w: can_use_surf(s, p, w) and s.can_reach("Aspertia Gym", "Region", p),
     "Aspertia City - Item across pond southeast": lambda s, p, w: can_use_surf(s, p, w),
     "Aspertia City - Gift from girl in northeast house after defeating Cheren": lambda s, p, w: True,
     "Aspertia City - Gift from Bianca after defeating Cheren": lambda s, p, w: True,
-    # Hall of Fame postgame gifts in s856 are bypassed when living_room_starter is enabled
-    # "Aspertia City - Gift from Cedric after entering Hall of Fame": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
-    # "Aspertia City - Gift from Mom after entering Hall of Fame": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
+    "Aspertia City - Gift from Cedric after entering Hall of Fame": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
+    "Aspertia City - Gift from Mom after entering Hall of Fame": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Floccesy Town - Gift from Bianca after defeating Cheren": lambda s, p, w: True,
     "Virbank City - Item west of the Pokémon Center accessed from path above the Gym": lambda s, p, w: can_use_surf(s, p, w),
     "Virbank Complex - Item end of the path behind the Cut tree near the inside entrance": lambda s, p, w: can_use_cut(s, p, w),
@@ -88,7 +71,7 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Mistralton City - Item in southwest of runway after speaking to Youngster in house north of Pokemon Center after defeating Skyla": lambda s, p, w: has_jet_badge(s, p),
 
     # Village Bridge
-    "Village Bridge - Gift from fisherman in third house from the right after meeting him on Route 8 east": lambda s, p, w: s.can_reach("Route 8", "Region", p),
+    "Village Bridge - Gentleman Stonewall on bridge": lambda s, p, w: s.has("Vs. Recorder", p) if is_extra_logic_main(w) else True,
     "Village Bridge - Fisherman Dean on the central island below the bridge": lambda s, p, w: can_use_surf(s, p, w),
     "Village Bridge - Item on the central island below the bridge": lambda s, p, w: can_use_surf(s, p, w),
     "Village Bridge - Item on the isle on the north part of the river": lambda s, p, w: can_use_surf(s, p, w),
@@ -140,15 +123,19 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Route 23 - Item at the end of a stream past the first house in the southeast": lambda s, p, w: can_use_cut(s, p, w) or can_use_surf(s, p, w),
     "Route 23 - Item near Battle Girl on a mountaintop in the north after the Strength puzzle": lambda s, p, w: can_use_surf(s, p, w),
     "Route 23 - Item on a lone mountaintop in the north after the Strength puzzle": lambda s, p, w: can_use_surf(s, p, w),
-    "Route 23 - Hidden item in a rock south of the Strength puzzle in the northwest": lambda s, p, w: can_use_surf(s, p, w),
     "Route 23 - Hidden item on a lone mountaintop in the north after the Strength puzzle": lambda s, p, w: can_use_surf(s, p, w),
     "Route 23 - Battle Girl Tiffany in the north after the Strength puzzle": lambda s, p, w: can_use_surf(s, p, w),
 
-    "Dragonspiral Tower - Gift from Cedric at tower entrance": lambda s, p, w: s.has("Light Stone", p) if _is_version(w, ("white2", "white_2", "w2")) else s.has("Dark Stone", p),
+    "Giant Chasm Crater - DNA Splicers after defeating Ghetsis": lambda s, p, w: s.can_reach("Dragonspiral Tower", "Region", p) and (s.has("Dark Stone", p) or s.has("Light Stone", p)),
+    "Pinwheel Forest Inside - Item centre inner forest accessed with Surf from the east": lambda s, p, w: can_use_surf(s, p, w),
+
+    "Dragonspiral Tower - Gift from Cedric at tower entrance": lambda s, p, w: s.has("Light Stone", p) or s.has("Dark Stone", p),
     "Dragonspiral Tower - Item eastern edge of the outside area": lambda s, p, w: can_use_surf(s, p, w),
     "Dragonspiral Tower - Item on the slope at the exit of Icirrus City (Winter)": lambda s, p, w: can_access_winter(s, p, w),
 
-    # Route 5
+    # Route 4 & Route 5
+    "Route 4 - Gift from Colress after battle": lambda s, p, w: has_insect_badge(s, p),
+    "Route 4 - Trainer Colress blocking north road": lambda s, p, w: has_insect_badge(s, p),
     "Route 5 - Motorcyclist Charles on road": lambda s, p, w: has_bolt_badge(s, p),
     "Route 5 - Musician Preston on road": lambda s, p, w: has_prop_case(s, p),
 
@@ -170,7 +157,7 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Route 16 - Backpacker Blossom behind the Strength boulder": lambda s, p, w: can_use_strength(s, p, w),
 
     # Route 1, Route 3, Pinwheel Forest, Striaton City, Dreamyard & Nacrene City
-    "Route 3 - Gift from school Kid after completing Habitat List in the north": lambda s, p, w: has_super_rod(s, p),
+    "Route 3 - Gift from school Kid after Habitat List in the north": lambda s, p, w: has_super_rod(s, p),
     "Pinwheel Forest Inside - Item centre inner forest accessed with Surf from the east": lambda s, p, w: can_use_surf(s, p, w),
     "Pinwheel Forest Inside - Gift from scientist after Habitat List south": lambda s, p, w: can_use_surf(s, p, w) and has_super_rod(s, p),
     "Striaton City - Gift from fisherman left of Route 3 gate across the water": lambda s, p, w: can_use_surf(s, p, w),
@@ -178,7 +165,7 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Nacrene City - Gift from waitress in lower section of Café Warehouse (Sun)": lambda s, p, w: can_access_sunday(s, p, w),
     "Nacrene City - Gift from waitress in lower section of Café Warehouse (Sun/Thu)": lambda s, p, w: s.has("Grubby Hanky", p) and can_access_sunday(s, p, w) and can_access_thursday(s, p, w),
     "Nacrene City - Gift from waitress by entrance inside of Café Warehouse (Wed/Sat)": lambda s, p, w: can_access_wednesday(s, p, w) or can_access_saturday(s, p, w),
-    "Abyssal Ruins 4F - Central altar chamber crown": lambda s, p, w: can_use_flash(s, p, w) and can_use_strength(s, p, w),
+    "Abyssal Ruins 4F - Gift from central altar chamber crown": lambda s, p, w: can_use_flash(s, p, w) and can_use_strength(s, p, w),
     "Abyssal Ruins 2F - Item southwest quadrant": lambda s, p, w: can_use_flash(s, p, w),
     "Abyssal Ruins 2F - Item near entrance from 1F": lambda s, p, w: can_use_flash(s, p, w),
     "Abyssal Ruins 2F - Item northeast quadrant": lambda s, p, w: can_use_flash(s, p, w),
@@ -201,6 +188,8 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Undella Town - Gift from Zinzolin in front of gate": lambda s, p, w: can_use_surf(s, p, w) and can_use_dive(s, p, w) and can_use_flash(s, p, w) and can_use_strength(s, p, w),
 
     # Wellspring Cave B1F (across water from stairs)
+    "Wellspring Cave B1F - Chuck in northwest": lambda s, p, w: can_use_surf(s, p, w),
+    "Wellspring Cave B1F - Gift after beating Chuck in northwest": lambda s, p, w: can_use_surf(s, p, w),
     "Wellspring Cave B1F - Veteran Shaun north": lambda s, p, w: can_use_surf(s, p, w),
     "Wellspring Cave B1F - Item northern end": lambda s, p, w: can_use_surf(s, p, w),
     "Wellspring Cave B1F - Item southeast of Black Belt, before ledge in the southeast": lambda s, p, w: can_use_surf(s, p, w),
@@ -210,6 +199,10 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
 
     # Route 6
     "Route 6 - Gift from Cheren after PWT Plasma Frigate in Season Research Lab": lambda s, p, w: s.can_reach("Plasma Frigate (PWT)", "Region", p),
+
+    # Pinwheel Forest (Spring-only Bugsy)
+    "Pinwheel Forest Inside - Bugsy in Rumination Field": lambda s, p, w: can_access_spring(s, p, w),
+    "Pinwheel Forest Inside - Gift after beating Bugsy in Rumination Field": lambda s, p, w: can_access_spring(s, p, w),
 
     # Route 20 (requires Virbank Gym / harbour Grunt + crossing Hiker Jerome into Route 20)
     "Route 20 - Team Plasma Grunt near ledge below western grass patch after beating Grunt at Virbank harbour": lambda s, p, w: s.can_reach("Virbank Gym", "Region", p),
@@ -226,11 +219,13 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Giant Chasm Cave - Hidden item behind a Strength boulder near the northeastern corner": lambda s, p, w: can_use_strength(s, p, w),
     "Humilau City - Item northwest behind the Gym": lambda s, p, w: can_use_surf(s, p, w),
     "Nature Preserve - Item on the cliff in the extreme northeast": lambda s, p, w: can_use_waterfall(s, p, w),
+    "Nature Preserve - Item in the dark grass above the Haxorus": lambda s, p, w: can_use_surf(s, p, w),
+    "Nature Preserve - Item northwest of the plane": lambda s, p, w: can_use_surf(s, p, w),
 
     # Postgame / Hall of Fame locations
     "Floccesy Town - PkMn Trainer Alder": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Driftveil City - PkMn Trainer Hugh (Post-HoF)": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
-    "Undella Town - Trainer Cynthia": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
+    "Undella Town - Trainer Cynthia": lambda s, p, w: can_access_cynthia(s, p, w),
     "Undella Town - Gift from Hugh in front of Marine Tube gate": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Driftveil City - Hidden item in the pile of dirt south of the Clay Tunnel entrance, accessible after entering the Hall of Fame": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Castelia City - Castelia Street - GAME FREAK Morimoto at Game Freak (Post-HoF)": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
@@ -243,7 +238,8 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Humilau City - Gift from couple outside Pokémon Center after ringing Celestial Tower bell": lambda s, p, w: can_enter_hall_of_fame(s, p, w) and s.can_reach("Celestial Tower", "Region", p),
     "Humilau City - Gift from nurse in northeastern house": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Village Bridge - Gift from baker after battle (Post-Game)": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
-    "Skyarrow Bridge - Gift from runner after bridge quest": lambda s, p, w: can_enter_hall_of_fame(s, p, w) and s.can_reach("Skyarrow Bridge", "Region", p) and s.can_reach("Route 15", "Region", p) and s.can_reach("Route 16", "Region", p) and s.can_reach("Tubeline Bridge", "Region", p) and s.can_reach("Village Bridge", "Region", p) and s.can_reach("Driftveil Drawbridge", "Region", p) and s.can_reach("Marine Tube", "Region", p),
+    "Village Bridge - Gift from fisherman in third house from the right after meeting him on Route 8 east": lambda s, p, w: s.can_reach("Route 8", "Region", p) and has_super_rod(s, p),
+    "Skyarrow Bridge - Gift from runner after bridge quest": lambda s, p, w: can_enter_hall_of_fame(s, p, w) and s.can_reach("Skyarrow Bridge", "Region", p) and s.can_reach("Route 15", "Region", p) and s.can_reach("Route 16", "Region", p) and s.can_reach("Tubeline Bridge", "Region", p) and (s.can_reach("Village Bridge - East", "Region", p) or s.can_reach("Village Bridge - West", "Region", p)) and s.can_reach("Driftveil Drawbridge", "Region", p) and s.can_reach("Marine Tube", "Region", p),
     "Pokémon League - Rematch Elite Four Shauntal": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Pokémon League - Rematch Elite Four Grimsley": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Pokémon League - Rematch Elite Four Marshal": lambda s, p, w: can_enter_hall_of_fame(s, p, w),

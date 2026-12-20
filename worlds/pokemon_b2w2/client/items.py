@@ -86,6 +86,10 @@ async def receive_items(client: "PokemonB2W2Client", ctx: "BizHawkClientContext"
                         recent_logged_ids.append(1010 + info.internal_id)
                     elif 400120 <= info.ap_id <= 400126:
                         recent_logged_ids.append(1020 + info.internal_id)
+                    elif info.ap_id in (400130, 400131):
+                        recent_logged_ids.append(1027 + info.internal_id)
+                    elif info.ap_id == 400100:
+                        recent_logged_ids.append(1029)
                 elif getattr(info, "internal_id", 0):
                     recent_logged_ids.append(info.internal_id)
 
@@ -135,6 +139,9 @@ async def write_item(client: "PokemonB2W2Client", ctx: "BizHawkClientContext", n
             return True
         elif 400120 <= info.ap_id <= 400126:
             await client.write_set_flag(ctx, 3045 + info.internal_id)
+            return True
+        elif info.ap_id in (400130, 400131):
+            await client.write_set_flag(ctx, 3055 + info.internal_id)
             return True
         return True
     elif info.pocket == "key_items":
@@ -298,6 +305,7 @@ async def ensure_infinite_rare_candies(client: "PokemonB2W2Client", ctx: "BizHaw
                 [(med_pocket_addr + empty_slot, entry, client.ram_Segment)],
             )
             client._candies_slot_offset = empty_slot
+            client.bag_buffers = None
     except Exception:
         pass
 
@@ -361,6 +369,7 @@ async def ensure_infinite_repels(client: "PokemonB2W2Client", ctx: "BizHawkClien
                 [(items_pocket_addr + empty_slot, entry, client.ram_Segment)],
             )
             client._repels_slot_offset = empty_slot
+            client.bag_buffers = None
     except Exception:
         pass
 

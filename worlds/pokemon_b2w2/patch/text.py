@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import string
 
 
@@ -101,9 +103,6 @@ def decode(data: bytes, print_decode: bool = False) -> list[list[Entry]]:
 def encode(texts: list[list[Entry]]) -> bytes:
 
     # Format:
-    # Numblocks: 2, numentries: 2, blocksizesum: 4, zero: 4, blockoffsets: 4*numblocks
-    # in every block:
-    #   Blocksize: 4, (offset: 4, charcount: 2, flags: 2)*numentries, (chars: x)*numentries
 
     data = bytearray()
     blocksizesum = 0
@@ -306,14 +305,15 @@ def apply_check_text(rom: object, slot_data: dict) -> None:
 
     loc_check_info = slot_data.get("loc_check_info", {})
     all_flags = sorted(int(k) for k in loc_check_info.keys())
+    wl_trainer_check_info = slot_data.get("wl_trainer_check_info", {})
+    wl_trainer_flags = sorted(int(k) for k in wl_trainer_check_info.keys())
     recipient_label = _sanitize_text(str(slot_data.get("recipient_label", "another world")))
 
     k20 = ref_keys[20] if 20 < len(ref_keys) else None
     insert_line(text_437, 0, 20, f"[c_100_#1_0] sent an item[NextLine]to {recipient_label}!", key=k20)
 
-    for i, f_id in enumerate(all_flags):
-        text_id = 21 + i
-        item_name, player_name, classification, is_local = loc_check_info[str(f_id)]
+    def _insert_check_msg(text_id: int, entry_info: list[Any]) -> None:
+        item_name, player_name, classification, is_local = entry_info
         item_name = _sanitize_text(str(item_name))
         player_name = _sanitize_text(str(player_name))
         if classification & 1:
@@ -333,13 +333,14 @@ def apply_check_text(rom: object, slot_data: dict) -> None:
         else:
             msg = f"[c_100_#1_0] sent {color_tag}{item_name}{reset_tag}[NextLine]to {player_name}!"
 
-        insert_line(
-            text_437,
-            0,
-            text_id,
-            msg,
-            key=k_entry,
-        )
+        insert_line(text_437, 0, text_id, msg, key=k_entry)
+
+    for i, f_id in enumerate(all_flags):
+        _insert_check_msg(21 + i, loc_check_info[str(f_id)])
+
+    wl_base = 21 + len(all_flags)
+    for i, f_id in enumerate(wl_trainer_flags):
+        _insert_check_msg(wl_base + i, wl_trainer_check_info[str(f_id)])
 
     narc_story.files[437] = encode(text_437)
     rom.setFileByName("a/0/0/3", narc_story.save())

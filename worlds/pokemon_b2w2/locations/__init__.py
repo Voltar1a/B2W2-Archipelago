@@ -6,6 +6,8 @@ from BaseClasses import Location, CollectionState
 from .items import OVERWORLD_ITEM_LOCATIONS, HIDDEN_ITEM_LOCATIONS
 from .gifts import NPC_GIFT_LOCATIONS, BADGE_LOCATIONS, TM_REWARD_LOCATIONS
 from .trainers import TRAINER_LOCATIONS
+from ..patch.world_leaders_data import WORLD_LEADERS
+from ..patch.starting_town import TOWN_LIST, DEFAULT_STARTING_TOWN
 from .sanity import (
     MEDAL_LOCATIONS,
     POKESTAR_LOCATIONS,
@@ -56,6 +58,27 @@ BASE_LOCATION_TABLE: dict[str, LocationInfo] = {
 # Defeatable trainer locations
 TRAINER_LOCATION_TABLE: dict[str, LocationInfo] = _build_table(TRAINER_LOCATIONS)
 
+# World Leader gift checks (815000..815036) & trainersanity checks (816000..816036)
+WORLD_LEADER_LOCATION_TABLE: dict[str, LocationInfo] = {
+    wl.gift_location_name: LocationInfo(
+        id=815000 + i,
+        flag_id=wl.flag_id,
+        region=wl.region,
+    )
+    for i, wl in enumerate(WORLD_LEADERS)
+    if not wl.partner_only
+}
+
+WORLD_LEADER_TRAINER_LOCATION_TABLE: dict[str, LocationInfo] = {
+    wl.location_name: LocationInfo(
+        id=816000 + i,
+        flag_id=wl.flag_id,
+        region=wl.region,
+    )
+    for i, wl in enumerate(WORLD_LEADERS)
+    if not wl.partner_only
+}
+
 # Sanity locations
 SANITY_LOCATION_TABLE: dict[str, LocationInfo] = {
     **_build_table(MEDAL_LOCATIONS),
@@ -66,9 +89,98 @@ SANITY_LOCATION_TABLE: dict[str, LocationInfo] = {
     **_build_table(GROTTO_LOCATIONS),
 }
 
+# Starting-town adapted aliases for Bianca's starter gift (flag 2802) and intro Hugh battle (flags 1681..1683)
+# Registered in ALL_LOCATION_TABLE so every starting town has its own datapackage entry,
+# while only the active starting town's location is placed in create_regions
+STARTING_TOWN_BIANCA_LOCATIONS: dict[str, LocationInfo] = {
+    f"{town} - Gift from Bianca": LocationInfo(
+        id=300500 + i,
+        flag_id=2802,
+        region=town,
+    )
+    for i, town in enumerate(TOWN_LIST)
+    if town != DEFAULT_STARTING_TOWN
+}
+
+
+def _starting_town_hugh_name(town: str) -> str:
+    if town == "Undella Town":
+        return "Undella Town - PkMn Trainer Hugh (Starting House)"
+    return f"{town} - PkMn Trainer Hugh"
+
+
+STARTING_TOWN_HUGH_LOCATIONS: dict[str, LocationInfo] = {
+    _starting_town_hugh_name(town): LocationInfo(
+        id=817100 + i,
+        flag_id=1681,
+        region=town,
+        alt_flags=(1682, 1683),
+    )
+    for i, town in enumerate(TOWN_LIST)
+    if town != DEFAULT_STARTING_TOWN
+}
+
+
+DRIFTVEIL_CHATEAU_ASPERTIA_LOCATIONS: dict[str, LocationInfo] = {
+    "Aspertia City - Gift from gentleman on 25F of Driftveil Chateau Hotel": LocationInfo(
+        id=300599,
+        flag_id=318,
+        region="Aspertia City",
+    ),
+}
+
+CASTELIA_STREET_11F_ASPERTIA_LOCATIONS: dict[str, LocationInfo] = {
+    "Aspertia City - Gift from guitarist in Castelia Street building 11F": LocationInfo(
+        id=500599,
+        flag_id=209,
+        region="Aspertia City",
+    ),
+}
+
+
+def get_driftveil_chateau_location(town: str) -> tuple[str, LocationInfo]:
+    if town == "Driftveil City":
+        name = "Aspertia City - Gift from gentleman on 25F of Driftveil Chateau Hotel"
+        return name, DRIFTVEIL_CHATEAU_ASPERTIA_LOCATIONS[name]
+    name = "Driftveil City - Gift from gentleman on 25F of Driftveil Chateau Hotel"
+    return name, BASE_LOCATION_TABLE[name]
+
+
+def get_castelia_street_11f_location(town: str) -> tuple[str, LocationInfo]:
+    if town == "Castelia City":
+        name = "Aspertia City - Gift from guitarist in Castelia Street building 11F"
+        return name, CASTELIA_STREET_11F_ASPERTIA_LOCATIONS[name]
+    name = "Castelia City - Castelia Street - Gift from guitarist in building on left 11F"
+    return name, BASE_LOCATION_TABLE[name]
+
+
+def get_starting_town_bianca_location(town: str) -> tuple[str, LocationInfo]:
+    if town != DEFAULT_STARTING_TOWN:
+        name = f"{town} - Gift from Bianca"
+        info = STARTING_TOWN_BIANCA_LOCATIONS.get(name)
+        if info is not None:
+            return name, info
+    return "Aspertia City - Gift from Bianca", BASE_LOCATION_TABLE["Aspertia City - Gift from Bianca"]
+
+
+def get_starting_town_hugh_location(town: str) -> tuple[str, LocationInfo]:
+    if town != DEFAULT_STARTING_TOWN:
+        name = _starting_town_hugh_name(town)
+        info = STARTING_TOWN_HUGH_LOCATIONS.get(name)
+        if info is not None:
+            return name, info
+    return "Aspertia City - PkMn Trainer Hugh", TRAINER_LOCATION_TABLE["Aspertia City - PkMn Trainer Hugh"]
+
+
 ALL_LOCATION_TABLE: dict[str, LocationInfo] = {
     **BASE_LOCATION_TABLE,
     **TRAINER_LOCATION_TABLE,
+    **WORLD_LEADER_LOCATION_TABLE,
+    **WORLD_LEADER_TRAINER_LOCATION_TABLE,
+    **STARTING_TOWN_BIANCA_LOCATIONS,
+    **STARTING_TOWN_HUGH_LOCATIONS,
+    **DRIFTVEIL_CHATEAU_ASPERTIA_LOCATIONS,
+    **CASTELIA_STREET_11F_ASPERTIA_LOCATIONS,
     **SANITY_LOCATION_TABLE,
 }
 
@@ -93,6 +205,16 @@ __all__ = [
     "PokemonB2W2Location",
     "BASE_LOCATION_TABLE",
     "TRAINER_LOCATION_TABLE",
+    "WORLD_LEADER_LOCATION_TABLE",
+    "WORLD_LEADER_TRAINER_LOCATION_TABLE",
+    "STARTING_TOWN_BIANCA_LOCATIONS",
+    "STARTING_TOWN_HUGH_LOCATIONS",
+    "DRIFTVEIL_CHATEAU_ASPERTIA_LOCATIONS",
+    "CASTELIA_STREET_11F_ASPERTIA_LOCATIONS",
+    "get_starting_town_bianca_location",
+    "get_starting_town_hugh_location",
+    "get_driftveil_chateau_location",
+    "get_castelia_street_11f_location",
     "SANITY_LOCATION_TABLE",
     "ALL_LOCATION_TABLE",
     "LOCATION_NAME_TO_ID",

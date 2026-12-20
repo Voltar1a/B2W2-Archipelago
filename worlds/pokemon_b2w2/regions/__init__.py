@@ -286,9 +286,9 @@ _RULE_PARAM_COUNTS: dict[Any, int] = {}
 
 HABITAT_LIST_LOCATIONS: frozenset[str] = frozenset({
     "Pinwheel Forest Inside - Gift from scientist after Habitat List south",
-    "Route 3 - Gift from school Kid after completing Habitat List in the north",
+    "Route 3 - Gift from school Kid after Habitat List in the north",
     "Virbank Complex - Gift from girl at southernmost end after filling Habitat List",
-    "Reversal Mountain 1F - Gift from scientist after completing Habitat List in northeast of main cavern",
+    "Reversal Mountain 1F - Gift from scientist after Habitat List in northeast of main cavern",
 })
 
 
@@ -297,6 +297,12 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
         PokemonB2W2Location,
         BASE_LOCATION_TABLE,
         TRAINER_LOCATION_TABLE,
+        WORLD_LEADER_LOCATION_TABLE,
+        WORLD_LEADER_TRAINER_LOCATION_TABLE,
+        get_starting_town_bianca_location,
+        get_starting_town_hugh_location,
+        get_driftveil_chateau_location,
+        get_castelia_street_11f_location,
         SANITY_LOCATION_TABLE,
     )
     from ..locations.items import HIDDEN_ITEM_LOCATIONS
@@ -311,21 +317,104 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
         for name in REGION_LIST
     }
 
-    # Connect regions
+    # Connect regions (reroute Menu -> starting_town when Starting Town Randomisation is active)
+    starting_town = getattr(world, "starting_town", "Aspertia City")
+    if starting_town not in regions:
+        starting_town = "Aspertia City"
+
+    from .roadblocks import (
+        extra_logic_tier,
+        can_use_rock_smash,
+        can_enter_pwt,
+        can_pass_chargestone_bridge,
+        can_fly_to_lentimas,
+        can_enter_marine_tube,
+        can_pass_route_4_colress,
+        can_pass_village_bridge,
+        can_pass_striaton_route_3,
+        can_pass_nacrene_pinwheel,
+        can_access_pinwheel_east,
+        can_enter_liberty_garden,
+        can_use_main_boulder_link,
+        can_use_extra_cave_link,
+        can_board_plasma_frigate,
+        can_pass_giant_chasm_to_route_23,
+        can_access_spring,
+        can_access_summer,
+        can_access_autumn,
+        can_access_winter,
+    )
+    el_tier = extra_logic_tier(world)
+    el_main = (el_tier & 1) != 0
+    el_post = (el_tier & 2) != 0
+    el_caves = el_tier >= 3
+    flash_opt = getattr(world.options, "flash_logic", None)
+    flash_req = True if flash_opt is None else bool(flash_opt.value)
+    sf_for_lib = bool(getattr(getattr(world.options, "world_leaders", None), "value", False)) or (
+        "living_legend" in world._get_active_goals()
+    )
+    _always_false = lambda _s: False
+    _fast_rules: dict[Any, Any] = {
+        can_use_cut: (lambda s, p=player: s.has("HM01 Cut", p)),
+        can_use_fly: (lambda s, p=player: s.has("HM02 Fly", p)),
+        can_use_surf: (lambda s, p=player: s.has("HM03 Surf", p)),
+        can_use_strength: (lambda s, p=player: s.has("HM04 Strength", p)),
+        can_use_flash: (lambda s, p=player: s.has("TM70 Flash", p)) if flash_req else None,
+        has_basic_badge: (lambda s, p=player: s.has("Basic Badge", p)),
+        has_toxic_badge: (lambda s, p=player: s.has("Toxic Badge", p)),
+        has_insect_badge: (lambda s, p=player: s.has("Insect Badge", p)),
+        has_bolt_badge: (lambda s, p=player: s.has("Bolt Badge", p)),
+        has_quake_badge: (lambda s, p=player: s.has("Quake Badge", p)),
+        has_jet_badge: (lambda s, p=player: s.has("Jet Badge", p)),
+        has_legend_badge: (lambda s, p=player: s.has("Legend Badge", p)),
+        has_wave_badge: (lambda s, p=player: s.has("Wave Badge", p)),
+        can_pass_chargestone_bridge: (lambda s, p=player: s.has("Quake Badge", p)),
+        can_fly_to_lentimas: (lambda s, p=player: s.has("Jet Badge", p)),
+        can_enter_marine_tube: (lambda s, p=player: s.has("Legend Badge", p)),
+        can_travel_by_ship: (lambda s, p=player: s.has("Toxic Badge", p)),
+        can_travel_by_plane: (lambda s, p=player: s.has("Jet Badge", p)),
+        can_enter_giant_chasm: (lambda s, p=player: s.has("Plasma Card", p)),
+        can_pass_giant_chasm_to_route_23: (lambda s, p=player: s.has("DNA Splicers", p)),
+        can_pass_route_4_colress: (lambda s, p=player: s.has("Insect Badge", p)),
+        can_access_spring: (lambda s, p=player: s.has("Spring", p)),
+        can_access_summer: (lambda s, p=player: s.has("Summer", p)),
+        can_access_autumn: (lambda s, p=player: s.has("Autumn", p)),
+        can_access_winter: (lambda s, p=player: s.has("Winter", p)),
+        can_board_plasma_frigate: None,
+        can_use_rock_smash: (lambda s, p=player: s.has("TM94 Rock Smash", p)) if el_main else None,
+        can_enter_pwt: (lambda s, p=player: s.has("Member Card", p)) if el_main else None,
+        can_pass_village_bridge: (lambda s, p=player: s.has("HM03 Surf", p) or s.has("Vs. Recorder", p)) if el_main else None,
+        can_enter_liberty_garden: (lambda s, p=player: s.has("Liberty Pass", p)) if (el_main and sf_for_lib) else None,
+        can_use_main_boulder_link: None if el_main else _always_false,
+        can_use_extra_cave_link: None if el_caves else _always_false,
+        can_pass_striaton_route_3: (lambda s, p=player: s.has("Parcel", p)) if el_post else None,
+        can_pass_nacrene_pinwheel: (lambda s, p=player: s.has("HM01 Cut", p)) if el_post else None,
+        can_access_pinwheel_east: (lambda s, p=player: s.has("Spring", p)) if el_post else None,
+    }
+    _sentinel = object()
+
     for conn in REGION_CONNECTIONS:
         src = regions[conn.source]
-        dst = regions[conn.destination]
-        conn_name = conn.name or f"{conn.source} -> {conn.destination}"
+        dst_name = starting_town if (conn.source == "Menu" and conn.destination == "Aspertia City") else conn.destination
+        dst = regions[dst_name]
+        conn_name = conn.name or f"{conn.source} -> {dst_name}"
         if conn.rule is not None:
             rule_fn = conn.rule
-            param_count = _RULE_PARAM_COUNTS.get(rule_fn)
-            if param_count is None:
-                param_count = len(inspect.signature(rule_fn).parameters)
-                _RULE_PARAM_COUNTS[rule_fn] = param_count
-            if param_count >= 3:
-                src.connect(dst, conn_name, lambda state, fn=rule_fn, p=player, w=world: fn(state, p, w))
+            fast = _fast_rules.get(rule_fn, _sentinel)
+            if fast is not _sentinel:
+                if fast is None:
+                    src.connect(dst, conn_name)
+                else:
+                    src.connect(dst, conn_name, fast)
             else:
-                src.connect(dst, conn_name, lambda state, fn=rule_fn, p=player: fn(state, p))
+                param_count = _RULE_PARAM_COUNTS.get(rule_fn)
+                if param_count is None:
+                    param_count = len(inspect.signature(rule_fn).parameters)
+                    _RULE_PARAM_COUNTS[rule_fn] = param_count
+                if param_count >= 3:
+                    src.connect(dst, conn_name, lambda state, fn=rule_fn, p=player, w=world: fn(state, p, w))
+                else:
+                    src.connect(dst, conn_name, lambda state, fn=rule_fn, p=player: fn(state, p))
         else:
             src.connect(dst, conn_name)
 
@@ -333,30 +422,36 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
 
     dowsing_opt = getattr(world.options, "dowsing_machine_logic", None)
     dowsing_required = dowsing_opt is None or int(getattr(dowsing_opt, "value", dowsing_opt)) != 2
+    dowsing_single_rule = (lambda state, p=player: state.has("Dowsing Machine", p)) if dowsing_required else None
+    dowsing_pair_fn = (lambda state, p: state.has("Dowsing Machine", p)) if dowsing_required else None
     rule_cache: dict[str, Callable[[Any], bool] | None] = {}
 
     def make_access_rule(loc_name: str, base_rule):
         if loc_name in rule_cache:
             return rule_cache[loc_name]
-        tags = []
-        if base_rule is not None:
-            tags.append(base_rule)
-        if dowsing_required and loc_name in HIDDEN_ITEM_LOCATIONS:
-            tags.append(lambda state, p: state.has("Dowsing Machine", p))
-        if loc_name in LOCATION_RULES:
-            rule_cb = LOCATION_RULES[loc_name]
-            tags.append(lambda state, p, cb=rule_cb, w=world: cb(state, p, w))
-        if not tags:
-            compiled = None
-        elif len(tags) == 1:
-            t0 = tags[0]
-            compiled = lambda state, fn0=t0, p=player: fn0(state, p)
-        elif len(tags) == 2:
-            t0, t1 = tags
-            compiled = lambda state, fn0=t0, fn1=t1, p=player: fn0(state, p) and fn1(state, p)
+        is_hidden = dowsing_required and (loc_name in HIDDEN_ITEM_LOCATIONS)
+        rule_cb = LOCATION_RULES.get(loc_name)
+        if base_rule is None and rule_cb is None:
+            compiled = dowsing_single_rule if is_hidden else None
+        elif base_rule is None and not is_hidden:
+            compiled = lambda state, cb=rule_cb, p=player, w=world: cb(state, p, w)
         else:
-            tag_tuple = tuple(tags)
-            compiled = lambda state, fns=tag_tuple, p=player: all(fn(state, p) for fn in fns)
+            tags = []
+            if base_rule is not None:
+                tags.append(base_rule)
+            if is_hidden:
+                tags.append(dowsing_pair_fn)
+            if rule_cb is not None:
+                tags.append(lambda state, p, cb=rule_cb, w=world: cb(state, p, w))
+            if len(tags) == 1:
+                t0 = tags[0]
+                compiled = lambda state, fn0=t0, p=player: fn0(state, p)
+            elif len(tags) == 2:
+                t0, t1 = tags
+                compiled = lambda state, fn0=t0, fn1=t1, p=player: fn0(state, p) and fn1(state, p)
+            else:
+                tag_tuple = tuple(tags)
+                compiled = lambda state, fns=tag_tuple, p=player: all(fn(state, p) for fn in fns)
         rule_cache[loc_name] = compiled
         return compiled
 
@@ -364,45 +459,107 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
     is_w2 = v_key in ("white2", "white_2", "w2")
     excluded_by_version = WHITE2_EXCLUSIVE_LOCATIONS if is_b2 else (BLACK2_EXCLUSIVE_LOCATIONS if is_w2 else frozenset())
 
-    rem_opt = getattr(world.options, "exclude_postgame_checks", None)
-    remove_postgame = rem_opt is not None and bool(rem_opt.value)
+    goal_opt_pre = getattr(world.options, "goal", None)
+    if hasattr(goal_opt_pre, "value") and isinstance(goal_opt_pre.value, set):
+        pre_goals = set(goal_opt_pre.value)
+    elif hasattr(goal_opt_pre, "current_key"):
+        pre_goals = {goal_opt_pre.current_key}
+    elif isinstance(goal_opt_pre, (list, set, tuple)):
+        pre_goals = set(goal_opt_pre)
+    else:
+        pre_goals = {"champion"}
+    extra_logic_full = int(getattr(getattr(world.options, "extra_logic", None), "value", 0)) >= 2
+    remove_postgame = bool(pre_goals) and pre_goals.issubset({"champion", "iris"}) and not extra_logic_full
+
+    from ..locations.items import OVERWORLD_ITEM_LOCATIONS
+    from ..locations.gifts import NPC_GIFT_LOCATIONS, TM_REWARD_LOCATIONS
+    overworld_enabled = getattr(world.options, "shuffle_overworld_items", None) is None or bool(world.options.shuffle_overworld_items.value)
+    gifts_enabled = getattr(world.options, "shuffle_npc_gifts", None) is None or bool(world.options.shuffle_npc_gifts.value)
+    hidden_enabled = getattr(world.options, "hidden_items", None) is None or bool(world.options.hidden_items.value)
+    habitat_enabled = getattr(world.options, "habitat_list_checks", None) is None or bool(world.options.habitat_list_checks.value)
+    sf_opt = getattr(world.options, "world_leaders", None)
+    sf_enabled = bool(getattr(sf_opt, "value", False)) or ("living_legend" in pre_goals)
+    trainers_enabled = bool(getattr(getattr(world.options, "trainersanity", None), "value", 0))
+
     excluded_postgame_locations: set[str] = set()
 
     if remove_postgame:
         # Determine locations that are logically only accessible after the goal is completed
         world._evaluating_pre_goal = True
         try:
+            from collections import deque
             from BaseClasses import CollectionState
             from ..items import PROGRESSION_ITEM_TABLE, TM_ITEM_TABLE
             test_state = CollectionState(world.multiworld)
             for item_name in PROGRESSION_ITEM_TABLE:
                 test_state.collect(world.create_item(item_name))
+            # Collect enough Level Cap Upgrades to reach max level cap when level_cap_type is item-based
+            for _ in range(100):
+                test_state.collect(world.create_item("Level Cap Upgrade"))
             for item_name in TM_ITEM_TABLE:
                 test_state.collect(world.create_item(item_name))
             test_state.collect(world.create_item("Prop Case"))
 
-            # BFS reachability of regions starting from Aspertia city
+            # BFS reachability of regions starting from the player's starting town
             reachable_regions: set[str] = set()
-            start_reg = regions.get("Aspertia City")
+            start_reg = regions.get(starting_town) or regions.get("Aspertia City")
             if start_reg:
-                queue = [start_reg]
+                queue = deque([start_reg])
                 reachable_regions.add(start_reg.name)
                 while queue:
-                    curr = queue.pop(0)
+                    curr = queue.popleft()
                     for exit_conn in curr.exits:
                         if exit_conn.connected_region and exit_conn.connected_region.name not in reachable_regions:
                             if exit_conn.access_rule(test_state):
                                 reachable_regions.add(exit_conn.connected_region.name)
                                 queue.append(exit_conn.connected_region)
 
-            for loc_name, loc_info in chain(BASE_LOCATION_TABLE.items(), TRAINER_LOCATION_TABLE.items()):
+            from ..patch.world_leaders_data import WORLD_LEADERS, CHAMPION_TO_REGION
+            from .roadblocks import can_access_regional_champion, can_access_living_legend_red
+            sf_key_by_loc = {
+                **{wl.gift_location_name: wl.key for wl in WORLD_LEADERS},
+                **{wl.location_name: wl.key for wl in WORLD_LEADERS},
+            }
+
+            def _sf_rule_fn(loc_name: str, base_rule):
+                sf_key = sf_key_by_loc.get(loc_name)
+                if sf_key in CHAMPION_TO_REGION:
+                    reg_k = CHAMPION_TO_REGION[sf_key]
+                    return lambda s, rk=reg_k, br=base_rule: (br is None or br(s)) and can_access_regional_champion(rk, s, world.player, world)
+                if sf_key == "red":
+                    return lambda s, br=base_rule: (br is None or br(s)) and can_access_living_legend_red(s, world.player, world)
+                return base_rule
+
+            tables_to_check = [BASE_LOCATION_TABLE.items()]
+            if trainers_enabled:
+                tables_to_check.append(TRAINER_LOCATION_TABLE.items())
+            if sf_enabled:
+                if gifts_enabled:
+                    tables_to_check.append(WORLD_LEADER_LOCATION_TABLE.items())
+                if trainers_enabled:
+                    tables_to_check.append(WORLD_LEADER_TRAINER_LOCATION_TABLE.items())
+
+            living_room_reloc = (
+                bool(getattr(getattr(world.options, "living_room_starter", None), "value", True))
+                or starting_town != "Aspertia City"
+            )
+            _living_room_locs = {
+                "Aspertia City - Gift from Bianca",
+                "Aspertia City - PkMn Trainer Hugh",
+                "Aspertia City - Gift from Cedric after entering Hall of Fame",
+                "Aspertia City - Gift from Mom after entering Hall of Fame",
+            }
+            for loc_name, loc_info in chain(*tables_to_check):
                 if loc_name in excluded_by_version:
                     continue
-                reg_name = loc_info.region or infer_region_from_name(loc_name)
+                if living_room_reloc and loc_name in _living_room_locs:
+                    reg_name = starting_town
+                else:
+                    reg_name = loc_info.region or infer_region_from_name(loc_name)
                 if reg_name not in reachable_regions:
                     excluded_postgame_locations.add(loc_name)
-                else:
-                    rule_fn = make_access_rule(loc_name, loc_info.rule)
+                elif loc_info.rule is not None or loc_name in LOCATION_RULES or loc_name in sf_key_by_loc:
+                    rule_fn = _sf_rule_fn(loc_name, make_access_rule(loc_name, loc_info.rule))
                     if rule_fn and not rule_fn(test_state):
                         excluded_postgame_locations.add(loc_name)
         finally:
@@ -412,24 +569,79 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
         return name not in excluded_postgame_locations and name not in excluded_by_version
 
     # Place base item/gift/badge/tm locations
-    hidden_enabled = getattr(world.options, "hidden_items", None) is None or bool(world.options.hidden_items.value)
-    habitat_enabled = getattr(world.options, "habitat_list_checks", None) is None or bool(world.options.habitat_list_checks.value)
+    living_room_active = (
+        bool(getattr(getattr(world.options, "living_room_starter", None), "value", True))
+        or starting_town != "Aspertia City"
+    )
     for loc_name, loc_info in BASE_LOCATION_TABLE.items():
         if not is_loc_allowed(loc_name):
+            continue
+        if loc_name in OVERWORLD_ITEM_LOCATIONS and not overworld_enabled:
+            continue
+        if (loc_name in NPC_GIFT_LOCATIONS or loc_name in TM_REWARD_LOCATIONS) and not gifts_enabled:
             continue
         if loc_name in HIDDEN_ITEM_LOCATIONS and not hidden_enabled:
             continue
         if loc_name in HABITAT_LIST_LOCATIONS and not habitat_enabled:
             continue
-        reg_name = loc_info.region or infer_region_from_name(loc_name)
+        place_name, place_info = loc_name, loc_info
+        if living_room_active and loc_name in (
+            "Aspertia City - Gift from Bianca",
+            "Aspertia City - Gift from Cedric after entering Hall of Fame",
+            "Aspertia City - Gift from Mom after entering Hall of Fame",
+        ):
+            reg_name = starting_town
+            if loc_name == "Aspertia City - Gift from Bianca":
+                place_name, place_info = get_starting_town_bianca_location(starting_town)
+        elif starting_town == "Driftveil City" and loc_name == "Driftveil City - Gift from gentleman on 25F of Driftveil Chateau Hotel":
+            reg_name = "Aspertia City"
+            place_name, place_info = get_driftveil_chateau_location(starting_town)
+        elif starting_town == "Castelia City" and loc_name == "Castelia City - Castelia Street - Gift from guitarist in building on left 11F":
+            reg_name = "Aspertia City"
+            place_name, place_info = get_castelia_street_11f_location(starting_town)
+        else:
+            reg_name = loc_info.region or infer_region_from_name(loc_name)
         region = regions.get(reg_name, regions["Aspertia City"])
-        loc = PokemonB2W2Location(world.player, loc_name, loc_info.id, region)
-        rule_fn = make_access_rule(loc_name, loc_info.rule)
+        loc = PokemonB2W2Location(world.player, place_name, place_info.id, region)
+        rule_fn = make_access_rule(loc_name, place_info.rule)
         if rule_fn is not None:
             loc.access_rule = rule_fn
         region.locations.append(loc)
 
-    # Place trainer locations if Trainersanity is enabled (full/partial)
+    from ..patch.world_leaders_data import WORLD_LEADERS, CHAMPION_TO_REGION
+    from .roadblocks import can_access_regional_champion, can_access_living_legend_red
+    _sf_key_by_loc = {
+        **{wl.gift_location_name: wl.key for wl in WORLD_LEADERS},
+        **{wl.location_name: wl.key for wl in WORLD_LEADERS},
+    }
+
+    def _attach_sf_rule(loc_name: str, base_rule):
+        sf_key = _sf_key_by_loc.get(loc_name)
+        if sf_key in CHAMPION_TO_REGION:
+            reg_k = CHAMPION_TO_REGION[sf_key]
+            return lambda s, rk=reg_k, br=base_rule: (br is None or br(s)) and can_access_regional_champion(rk, s, world.player, world)
+        if sf_key == "red":
+            return lambda s, br=base_rule: (br is None or br(s)) and can_access_living_legend_red(s, world.player, world)
+        return base_rule
+
+    # Place World Leader post-battle Gift checks when both World Leaders and Shuffle NPC Gifts are enabled
+    # (placed before Trainersanity so loc_check_info maps each sf.flag_id to its Gift check)
+    if sf_enabled and gifts_enabled:
+        extra_on = int(getattr(getattr(world.options, "extra_logic", None), "value", 0)) >= 2
+        for loc_name, loc_info in WORLD_LEADER_LOCATION_TABLE.items():
+            if not is_loc_allowed(loc_name):
+                continue
+            reg_name = loc_info.region or infer_region_from_name(loc_name)
+            if extra_on and _sf_key_by_loc.get(loc_name) == "bugsy":
+                reg_name = "Pinwheel Forest - East"
+            region = regions.get(reg_name, regions["Aspertia City"])
+            loc = PokemonB2W2Location(world.player, loc_name, loc_info.id, region)
+            rule_fn = _attach_sf_rule(loc_name, make_access_rule(loc_name, loc_info.rule))
+            if rule_fn is not None:
+                loc.access_rule = rule_fn
+            region.locations.append(loc)
+
+    # Place trainer locations (including World Leaders when both World Leaders and Trainersanity are enabled)
     trainersanity_val = getattr(world.options, "trainersanity", None)
     if trainersanity_val is not None and trainersanity_val.value:
         count = int(trainersanity_val.value)
@@ -438,21 +650,64 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
             for loc_name, loc_info in TRAINER_LOCATION_TABLE.items()
             if is_loc_allowed(loc_name)
         ]
+        if sf_enabled:
+            for loc_name, loc_info in WORLD_LEADER_TRAINER_LOCATION_TABLE.items():
+                if is_loc_allowed(loc_name):
+                    allowed_trainers.append((loc_name, loc_info))
         allowed_trainers.sort(key=lambda t: t[0])
         passthrough = getattr(world.multiworld, "re_gen_passthrough", {}).get(world.game)
         if isinstance(passthrough, dict) and "trainer_checks" in passthrough:
             trainer_id_set = set(passthrough["trainer_checks"])
-            chosen_trainers = [t for t in allowed_trainers if t[1].id in trainer_id_set]
+            st_hugh_id = get_starting_town_hugh_location(starting_town)[1].id if living_room_active else None
+            chosen_trainers = [
+                t for t in allowed_trainers
+                if (st_hugh_id if (st_hugh_id is not None and t[0] == "Aspertia City - PkMn Trainer Hugh") else t[1].id) in trainer_id_set
+            ]
         elif count < len(allowed_trainers):
-            chosen_trainers = world.random.sample(allowed_trainers, count)
+            prio_bosses = bool(getattr(getattr(world.options, "trainersanity_prioritise_bosses", None), "value", True))
+            if prio_bosses:
+                _story_boss_tokens = (
+                    "PkMn Trainer Hugh", "Colress", "Ghetsis", "Zinzolin", "Team Plasma Shadow",
+                    "Subway Boss", "PkMn Trainer Alder", "Trainer Cynthia", "Benga",
+                    "Morimoto", "Nishino", "PkMn Trainer N", "Trainer N",
+                )
+                tiers: list[list[tuple[str, Any]]] = [[], [], [], [], []]
+                for item in allowed_trainers:
+                    ln = item[0]
+                    if ln in WORLD_LEADER_TRAINER_LOCATION_TABLE:
+                        tiers[0].append(item)
+                    elif any(tok in ln for tok in _story_boss_tokens):
+                        tiers[1].append(item)
+                    elif "Gym Leader " in ln:
+                        tiers[2].append(item)
+                    elif "Elite Four " in ln or "Champion Iris" in ln:
+                        tiers[3].append(item)
+                    else:
+                        tiers[4].append(item)
+                chosen_trainers = []
+                for bucket in tiers:
+                    if len(chosen_trainers) >= count:
+                        break
+                    need = count - len(chosen_trainers)
+                    if len(bucket) <= need:
+                        chosen_trainers.extend(bucket)
+                    else:
+                        chosen_trainers.extend(world.random.sample(bucket, need))
+            else:
+                chosen_trainers = world.random.sample(allowed_trainers, count)
         else:
             chosen_trainers = allowed_trainers
 
         for loc_name, loc_info in chosen_trainers:
-            reg_name = loc_info.region or infer_region_from_name(loc_name)
-            region = regions.get(reg_name, regions["Aspertia City"])
-            loc = PokemonB2W2Location(world.player, loc_name, loc_info.id, region)
-            rule_fn = make_access_rule(loc_name, loc_info.rule)
+            place_name, place_info = loc_name, loc_info
+            if living_room_active and loc_name == "Aspertia City - PkMn Trainer Hugh":
+                reg_name = starting_town
+                place_name, place_info = get_starting_town_hugh_location(starting_town)
+            else:
+                reg_name = loc_info.region or infer_region_from_name(loc_name)
+            region = regions.get(reg_name, regions[starting_town])
+            loc = PokemonB2W2Location(world.player, place_name, place_info.id, region)
+            rule_fn = _attach_sf_rule(loc_name, make_access_rule(loc_name, place_info.rule))
             if rule_fn is not None:
                 loc.access_rule = rule_fn
             region.locations.append(loc)
@@ -483,14 +738,16 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
     if active_goals.issubset({"champion", "iris"}):
         try:
             from BaseClasses import LocationProgressType
-            post_game_regions = {
-                "Route 1", "Route 2", "Route 3", "Nuvema Town", "Accumula Town", "Striaton City",
-                "Dreamyard", "Pinwheel Forest", "Pinwheel Forest Outside", "Nacrene City",
-                "Wellspring Cave", "Wellspring Cave - Clay Tunnel Side", "Wellspring Cave - B1F",
-                "Clay Tunnel", "Clay Tunnel - Driftveil Side", "Clay Tunnel - Surf", "Clay Tunnel - Strength",
-                "Route 17", "Route 18", "P2 Laboratory", "Nature Preserve",
-                "N's Castle",
-            }
+            extra_logic_on = int(getattr(getattr(world.options, "extra_logic", None), "value", 0)) >= 2
+            if extra_logic_on:
+                post_game_regions = {"Nature Preserve", "N's Castle"}
+            else:
+                post_game_regions = {
+                    "Route 1", "Route 2", "Route 3", "Nuvema Town", "Accumula Town", "Striaton City",
+                    "Dreamyard", "Pinwheel Forest", "Pinwheel Forest Outside", "Nacrene City",
+                    "Route 17", "Route 18", "P2 Laboratory", "Nature Preserve",
+                    "N's Castle",
+                }
             post_game_locs = {
                 "Floccesy Town - PkMn Trainer Alder",
                 "Undella Town - Trainer Cynthia",
@@ -506,12 +763,127 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
     return regions
 
 
+# Evaluate actual region reachability from Menu using REGION_CONNECTIONS and current items
+def compute_reachable_regions(
+    slot_data: dict[str, Any],
+    received_item_counts: dict[str, int],
+) -> set[str]:
+    opts_raw: dict[str, Any] = {}
+    if isinstance(slot_data, dict):
+        # Support both top-level slot_data keys and nested slot_data["options"]
+        for k, v in slot_data.items():
+            if k not in ("options", "region_caps", "region_distances", "sphere_cap_milestones", "pokemon_locations", "trainer_checks", "world_leader_info"):
+                opts_raw[k] = v
+        if isinstance(slot_data.get("options"), dict):
+            opts_raw.update(slot_data["options"])
+
+    class _LiveOpt:
+        def __init__(self, val: Any) -> None:
+            self.value = set(val) if isinstance(val, list) else val
+            self.current_key = str(val) if isinstance(val, str) else ""
+
+        def __bool__(self) -> bool:
+            return bool(self.value)
+
+        def __int__(self) -> int:
+            return int(self.value)
+
+    class _LiveOptions:
+        pass
+
+    live_opts = _LiveOptions()
+    for k, v in opts_raw.items():
+        setattr(live_opts, k, _LiveOpt(v))
+    if not hasattr(live_opts, "version"):
+        setattr(live_opts, "version", _LiveOpt(slot_data.get("version", "black2")))
+
+    class _LiveWorld:
+        def __init__(self) -> None:
+            self.options = live_opts
+            self.starting_town = str(slot_data.get("starting_town", "Aspertia City"))
+            self._evaluating_pre_goal = False
+
+    live_world = _LiveWorld()
+
+    # Include starting season/day in case they aren't explicitly in received_item_counts
+    counts = dict(received_item_counts)
+    seasons = ("Spring", "Summer", "Autumn", "Winter")
+    days = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+    st_season = slot_data.get("starting_season")
+    if isinstance(st_season, int) and 0 <= st_season < len(seasons):
+        counts.setdefault(seasons[st_season], 1)
+    elif isinstance(st_season, str) and st_season:
+        counts.setdefault(st_season, 1)
+    st_day = slot_data.get("starting_day")
+    if isinstance(st_day, int) and 0 <= st_day < len(days):
+        counts.setdefault(days[st_day], 1)
+    elif isinstance(st_day, str) and st_day:
+        counts.setdefault(st_day, 1)
+
+    starting_town = live_world.starting_town
+    if starting_town not in REGION_LIST:
+        starting_town = "Aspertia City"
+
+    adj: dict[str, list[tuple[str, Any]]] = {}
+    for conn in REGION_CONNECTIONS:
+        dst_name = starting_town if (conn.source == "Menu" and conn.destination == "Aspertia City") else conn.destination
+        adj.setdefault(conn.source, []).append((dst_name, conn.rule))
+
+    reachable: set[str] = {"Menu"}
+
+    class _LiveState:
+        def has(self, item: str, player: int = 1, count: int = 1) -> bool:
+            return counts.get(item, 0) >= count
+
+        def has_all(self, items: Any, player: int = 1) -> bool:
+            return all(counts.get(it, 0) >= 1 for it in items)
+
+        def has_any(self, items: Any, player: int = 1) -> bool:
+            return any(counts.get(it, 0) >= 1 for it in items)
+
+        def count(self, item: str, player: int = 1) -> int:
+            return counts.get(item, 0)
+
+        def can_reach(self, spot: str, resolution_hint: str = "Location", player: int = 1) -> bool:
+            return spot in reachable
+
+    state = _LiveState()
+
+    # Fixed-point BFS so rules that check state.can_reach(other_region) also converge
+    changed = True
+    while changed:
+        changed = False
+        queue = list(reachable)
+        while queue:
+            curr = queue.pop(0)
+            for dst_name, rule_fn in adj.get(curr, ()):
+                if dst_name in reachable:
+                    continue
+                if rule_fn is None:
+                    allowed = True
+                else:
+                    param_count = _RULE_PARAM_COUNTS.get(rule_fn)
+                    if param_count is None:
+                        param_count = len(inspect.signature(rule_fn).parameters)
+                        _RULE_PARAM_COUNTS[rule_fn] = param_count
+                    allowed = bool(
+                        rule_fn(state, 1, live_world) if param_count >= 3 else rule_fn(state, 1)
+                    )
+                if allowed:
+                    reachable.add(dst_name)
+                    queue.append(dst_name)
+                    changed = True
+
+    return reachable
+
+
 __all__ = [
     "ConnectionInfo",
     "REGION_LIST",
     "REGION_CONNECTIONS",
     "infer_region_from_name",
     "create_regions_and_locations",
+    "compute_reachable_regions",
     "has_basic_badge",
     "has_toxic_badge",
     "has_insect_badge",

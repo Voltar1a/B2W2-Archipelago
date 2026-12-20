@@ -4868,17 +4868,32 @@ STATIC_ENCOUNTERS_W2: dict[str, list[int]] = {
 }
 
 
+_VANILLA_POKEMON_LOCS_CACHE: dict[bool, dict[str, list[int]]] = {}
+
+
 def get_pokemon_locations(
     is_white2: bool = False,
     randomise_wild: bool = False,
     randomise_statics: bool = False,
     seed: int = 0,
 ) -> dict[str, list[int]]:
+    if not randomise_wild and not randomise_statics:
+        cached = _VANILLA_POKEMON_LOCS_CACHE.get(is_white2)
+        if cached is not None:
+            return cached
+        base_wild = WHITE2_WILD_LOCATIONS if is_white2 else BLACK2_WILD_LOCATIONS
+        base_statics = STATIC_ENCOUNTERS_W2 if is_white2 else STATIC_ENCOUNTERS_B2
+        locs: dict[str, list[int]] = {k: list(v) for k, v in base_wild.items()}
+        for s_name, s_pokes in base_statics.items():
+            locs[s_name] = list(s_pokes)
+        _VANILLA_POKEMON_LOCS_CACHE[is_white2] = locs
+        return locs
+
     import random
     base_wild = WHITE2_WILD_LOCATIONS if is_white2 else BLACK2_WILD_LOCATIONS
     base_statics = STATIC_ENCOUNTERS_W2 if is_white2 else STATIC_ENCOUNTERS_B2
 
-    locs: dict[str, list[int]] = {}
+    locs = {}
 
     if not randomise_wild:
         for loc_name, species_list in base_wild.items():

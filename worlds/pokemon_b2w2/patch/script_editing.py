@@ -1,4 +1,5 @@
 from enum import Enum
+import struct
 from typing import Literal
 from dataclasses import dataclass
 
@@ -14,6 +15,45 @@ class ByteType(Enum):
     COMMAND_TAIL = 4
     ACTION_HEADER = 5
     ACTION_TAIL = 6
+
+
+_BT_UNKNOWN = 0
+_BT_IGNORE = 1
+_BT_RAW = 2
+_BT_CMD_HDR = 3
+_BT_CMD_TAIL = 4
+_BT_ACT_HDR = 5
+_BT_ACT_TAIL = 6
+
+_UNPACK_U16 = struct.Struct("<H").unpack_from
+_UNPACK_U32 = struct.Struct("<I").unpack_from
+
+_CMD_NAMES: dict[int, str] = {num: names[0] for num, names in commands_table.items()}
+_CMD_PARAM_LENS: dict[int, tuple[int, ...]] = {
+    num: tuple(int(par[0]) for par in names[1:]) for num, names in commands_table.items()
+}
+_CMD_PARAM_SIZES: dict[int, int] = {num: sum(lens) for num, lens in _CMD_PARAM_LENS.items()}
+
+_ASM_COMMANDS: dict[str, tuple[tuple[str, ...], int]] = {
+    names[0]: (names[1:], num) for num, names in commands_table.items()
+}
+for _num, _names in commands_table.items():
+    for _prefix in (f"CMD_{_num:03x}", f"CMD_{_num:x}", f"CMD_{_num:03X}", f"CMD_{_num:X}"):
+        _ASM_COMMANDS.setdefault(_prefix, (_names[1:], _num))
+_ASM_COMMANDS["Store0xD3"] = (('2a',), 0xd3)
+_ASM_COMMANDS["FieldGetZoneID"] = (('2r',), 0xd3)
+_ASM_COMMANDS["SetTextScriptMessage"] = (('2a', '2a', '2a'), 0xaf)
+_ASM_COMMANDS["ListMenuAdd"] = (('2c', '2c', '2a'), 0xaf)
+_ASM_COMMANDS["CloseMulti"] = ((), 0xb0)
+_ASM_COMMANDS["ListMenuShow"] = ((), 0xb0)
+_ASM_COMMANDS["ListMenuShow2"] = ((), 0xb1)
+_ASM_COMMANDS["Multi2"] = (('1b', '1b', '2a', '1b', '2v'), 0xb2)
+_ASM_COMMANDS["ListMenuInitTR"] = (('1b', '1b', '2a', '1b', '2v'), 0xb2)
+_ASM_COMMANDS["ListMenuInitCommon"] = (('1b', '1b', '2a', '1b', '2v'), 0xad)
+_ASM_COMMANDS["ListMenuInitTL"] = (('1b', '1b', '2a', '1b', '2v'), 0xae)
+_ASM_COMMANDS["HealPokemon"] = ((), 0x104)
+_ASM_COMMANDS["GivePokemon"] = (('2a', '2a', '2a', '2a'), 0x10c)
+_ASM_ACTIONS: dict[str, int] = {name: num for num, name in actions_table.items()}
 
 
 @dataclass
@@ -37,161 +77,168 @@ class ScriptFile:
 
 def disassemble(data: bytes | bytearray) -> ScriptFile:
     script_file = ScriptFile({}, True, [])
+    data_len = len(data)
+    unpack_u16 = _UNPACK_U16
+    unpack_u32 = _UNPACK_U32
+    cmd_sizes = _CMD_PARAM_SIZES
+    cmd_names = _CMD_NAMES
+    cmd_lens = _CMD_PARAM_LENS
+
     pointer = 0
-    scripts = []
-    while data[pointer:pointer+2] != b'\x13\xfd':
+    scripts: list[int] = []
+    while data[pointer:pointer + 2] != b'\x13\xfd':
         if pointer in scripts:
             break
-        scr_addr = 4 + pointer + int.from_bytes(data[pointer:pointer+4], "little")
-
+        scr_addr = 4 + pointer + (unpack_u32(data, pointer)[0] if pointer + 4 <= data_len else int.from_bytes(data[pointer:pointer + 4], "little"))
         scripts.append(scr_addr)
         pointer += 4
 
-    # Structure analysis
-    structure: list[ByteType] = [ByteType.UNKNOWN] * len(data)
+    # Structure analysis using a compact bytearray instead of a list of Enum objects
+    structure = bytearray(data_len)
     links: dict[int, str] = {}
 
+    def _u16_safe(off: int) -> int:
+        return unpack_u16(data, off)[0] if off + 2 <= data_len else int.from_bytes(data[off:off + 2], "little")
+
+    def _u32_safe(off: int) -> int:
+        return unpack_u32(data, off)[0] if off + 4 <= data_len else int.from_bytes(data[off:off + 4], "little")
+
     def fill_raw_action(addr: int):
-        match structure[addr]:
-            case ByteType.COMMAND_HEADER:
-                structure[addr : addr + 4] = [ByteType.RAW] * 4
-                down_command = int.from_bytes(data[addr:addr+2], "little")
-                down_params_len = sum(int(par[0]) for par in commands_table.get(down_command, (f"CMD_{down_command:03x}", ))[1:])
-                structure[addr : addr + down_params_len + 2] = [ByteType.RAW] * (down_params_len+2)
-            case ByteType.COMMAND_TAIL:
-                down_addr = addr - 1
-                while structure[down_addr] == ByteType.COMMAND_TAIL:
-                    down_addr -= 1
-                down_command = int.from_bytes(data[down_addr:down_addr+2], "little")
-                down_params_len = sum(int(par[0]) for par in commands_table.get(down_command, (f"CMD_{down_command:03x}", ))[1:])
-                structure[down_addr : down_addr + down_params_len + 2] = [ByteType.RAW] * (down_params_len+2)
-            case ByteType.ACTION_TAIL:
-                down_addr = addr - 1
-                while structure[down_addr] == ByteType.ACTION_TAIL:
-                    down_addr -= 1
-                structure[down_addr : down_addr + 4] = [ByteType.RAW] * 4
-        structure[addr] = ByteType.RAW
+        st = structure[addr]
+        if st == _BT_CMD_HDR:
+            structure[addr : addr + 4] = b"\x02\x02\x02\x02"
+            down_params_len = cmd_sizes.get(_u16_safe(addr), 0)
+            end = addr + down_params_len + 2
+            structure[addr:end] = bytes([_BT_RAW]) * (end - addr)
+        elif st == _BT_CMD_TAIL:
+            down_addr = addr - 1
+            while structure[down_addr] == _BT_CMD_TAIL:
+                down_addr -= 1
+            down_params_len = cmd_sizes.get(_u16_safe(down_addr), 0)
+            end = down_addr + down_params_len + 2
+            structure[down_addr:end] = bytes([_BT_RAW]) * (end - down_addr)
+        elif st == _BT_ACT_TAIL:
+            down_addr = addr - 1
+            while structure[down_addr] == _BT_ACT_TAIL:
+                down_addr -= 1
+            structure[down_addr : down_addr + 4] = b"\x02\x02\x02\x02"
+        structure[addr] = _BT_RAW
         for next_addr in range(1, 4):
-            match structure[next_addr]:
-                case ByteType.COMMAND_HEADER:
-                    down_command = int.from_bytes(data[next_addr:next_addr+2], "little")
-                    down_params_len = sum(int(par[0]) for par in commands_table.get(down_command, (f"CMD_{down_command:03x}", ))[1:])
-                    structure[next_addr : next_addr + down_params_len + 2] = [ByteType.RAW] * (down_params_len+2)
-                case ByteType.ACTION_HEADER:
-                    structure[next_addr: next_addr + 4] = [ByteType.RAW] * 4
-            structure[next_addr] = ByteType.RAW
+            nst = structure[next_addr]
+            if nst == _BT_CMD_HDR:
+                down_params_len = cmd_sizes.get(_u16_safe(next_addr), 0)
+                end = next_addr + down_params_len + 2
+                structure[next_addr:end] = bytes([_BT_RAW]) * (end - next_addr)
+            elif nst == _BT_ACT_HDR:
+                structure[next_addr : next_addr + 4] = b"\x02\x02\x02\x02"
+            structure[next_addr] = _BT_RAW
 
     def fill_raw_command(addr: int, params_len: int):
-        match structure[addr]:
-            case ByteType.COMMAND_TAIL:
-                down_addr = addr - 1
-                while structure[down_addr] == ByteType.COMMAND_TAIL:
-                    down_addr -= 1
-                down_command = int.from_bytes(data[down_addr:down_addr+2], "little")
-                down_params_len = sum(int(par[0]) for par in commands_table.get(down_command, (f"CMD_{down_command:03x}", ))[1:])
-                structure[down_addr:down_addr+down_params_len+2] = [ByteType.RAW] * (down_params_len+2)
-            case ByteType.ACTION_HEADER:
-                structure[addr:addr+4] = [ByteType.RAW] * 4
-            case ByteType.ACTION_TAIL:
-                down_addr = addr - 1
-                while structure[down_addr] == ByteType.ACTION_TAIL:
-                    down_addr -= 1
-                structure[down_addr:down_addr+4] = [ByteType.RAW] * 4
-        structure[addr] = ByteType.RAW
-        for next_addr in range(addr+1, min(addr+params_len+2, len(structure))):
-            match structure[next_addr]:
-                case ByteType.COMMAND_HEADER:
-                    down_command = int.from_bytes(data[next_addr:next_addr+2], "little")
-                    down_params_len = sum(int(par[0]) for par in commands_table.get(down_command, (f"CMD_{down_command:03x}", ))[1:])
-                    structure[next_addr:next_addr+down_params_len+2] = [ByteType.RAW] * (down_params_len+2)
-                case ByteType.ACTION_HEADER:
-                    structure[next_addr:next_addr+4] = [ByteType.RAW] * 4
-            structure[next_addr] = ByteType.RAW
+        st = structure[addr]
+        if st == _BT_CMD_TAIL:
+            down_addr = addr - 1
+            while structure[down_addr] == _BT_CMD_TAIL:
+                down_addr -= 1
+            down_params_len = cmd_sizes.get(_u16_safe(down_addr), 0)
+            end = down_addr + down_params_len + 2
+            structure[down_addr:end] = bytes([_BT_RAW]) * (end - down_addr)
+        elif st == _BT_ACT_HDR:
+            structure[addr : addr + 4] = b"\x02\x02\x02\x02"
+        elif st == _BT_ACT_TAIL:
+            down_addr = addr - 1
+            while structure[down_addr] == _BT_ACT_TAIL:
+                down_addr -= 1
+            structure[down_addr : down_addr + 4] = b"\x02\x02\x02\x02"
+        structure[addr] = _BT_RAW
+        limit = addr + params_len + 2
+        if limit > data_len:
+            limit = data_len
+        for next_addr in range(addr + 1, limit):
+            nst = structure[next_addr]
+            if nst == _BT_CMD_HDR:
+                down_params_len = cmd_sizes.get(_u16_safe(next_addr), 0)
+                end = next_addr + down_params_len + 2
+                structure[next_addr:end] = bytes([_BT_RAW]) * (end - next_addr)
+            elif nst == _BT_ACT_HDR:
+                structure[next_addr : next_addr + 4] = b"\x02\x02\x02\x02"
+            structure[next_addr] = _BT_RAW
 
     def walk_action(addr: int):
-        while addr < len(data):
-            if structure[addr] == ByteType.ACTION_HEADER:
+        while addr < data_len:
+            st = structure[addr]
+            if st == _BT_ACT_HDR:
                 return
-            action = int.from_bytes(data[addr:addr+2], "little")
-            if structure[addr] in (ByteType.RAW, ByteType.COMMAND_HEADER, ByteType.COMMAND_TAIL, ByteType.ACTION_TAIL):
+            action = unpack_u16(data, addr)[0] if addr + 2 <= data_len else data[addr]
+            if st != _BT_UNKNOWN:
                 fill_raw_action(addr)
-            else:  # Only unknown at this point
-                for param_addr in range(addr+1, addr+4):
-                    if structure[param_addr] in (ByteType.RAW, ByteType.COMMAND_HEADER, ByteType.ACTION_HEADER):
+            else:
+                for param_addr in range(addr + 1, addr + 4):
+                    if structure[param_addr] in (_BT_RAW, _BT_CMD_HDR, _BT_ACT_HDR):
                         fill_raw_action(addr)
                         break
-            if structure[addr] == ByteType.UNKNOWN:
-                structure[addr] = ByteType.ACTION_HEADER
-                structure[addr+1:addr+4] = [ByteType.ACTION_TAIL] * 3
+            if structure[addr] == _BT_UNKNOWN:
+                structure[addr] = _BT_ACT_HDR
+                structure[addr + 1 : addr + 4] = b"\x06\x06\x06"
             if action == 0xfe:
                 return
             addr += 4
 
     def walk_command(addr: int):
         try:
-            while addr < len(data):
-                if structure[addr] == ByteType.COMMAND_HEADER:
+            while addr < data_len:
+                st = structure[addr]
+                if st == _BT_CMD_HDR:
                     return
-                command = int.from_bytes(data[addr:addr+2], "little")
-                params = commands_table.get(command, (f"CMD_{command:03x}", ))[1:]
-                params_len = sum(int(par[0]) for par in params)
-                if structure[addr] in (ByteType.RAW, ByteType.COMMAND_TAIL, ByteType.ACTION_HEADER, ByteType.ACTION_TAIL):
+                command = unpack_u16(data, addr)[0] if addr + 2 <= data_len else data[addr]
+                params_len = cmd_sizes.get(command, 0)
+                if st != _BT_UNKNOWN:
                     fill_raw_command(addr, params_len)
-                else:  # Only unknown at this point
-                    for param_addr in range(addr+1, min(addr+params_len+2, len(structure))):
-                        if structure[param_addr] in (ByteType.RAW, ByteType.COMMAND_HEADER, ByteType.ACTION_HEADER):
+                else:
+                    limit = addr + params_len + 2
+                    if limit > data_len:
+                        limit = data_len
+                    for param_addr in range(addr + 1, limit):
+                        pst = structure[param_addr]
+                        if pst == _BT_RAW or pst == _BT_CMD_HDR or pst == _BT_ACT_HDR:
                             fill_raw_command(addr, params_len)
                             break
-                if structure[addr] == ByteType.UNKNOWN:
-                    structure[addr] = ByteType.COMMAND_HEADER
-                    structure[addr+1:addr+params_len+2] = [ByteType.COMMAND_TAIL] * (params_len+1)
-                match command:
-                    case 2:  # if vmhalt, return
-                        return
-                    case 4:  # if vmcall, branch and add link
-                        link_addr = addr + 2 + params_len + int.from_bytes(data[addr+2:addr+6], "little")
-                        link_addr %= 0x100000000
-                        if 0 <= link_addr < len(data):
-                            if link_addr not in links:
-                                links[link_addr] = f"sub{len(links)}"
-                            walk_command(link_addr)
-                    case 5:  # if vmreturn, return
-                        return
-                    case 0x1e:  # if vmjump, jump and add link
-                        link_addr = addr + 2 + params_len + int.from_bytes(data[addr+2:addr+6], "little")
-                        link_addr %= 0x100000000
-                        if 0 <= link_addr < len(data):
-                            if link_addr not in links:
-                                links[link_addr] = f"lbl{script_num}_{len(links)}"
-                            addr = link_addr
-                            continue
-                        else:
-                            return
-                    case 0x1f:  # if vmjumpif, branch and add link
-                        link_addr = addr + 2 + params_len + int.from_bytes(data[addr+3:addr+7], "little")
-                        link_addr %= 0x100000000
-                        if 0 <= link_addr < len(data):
-                            if link_addr not in links:
-                                links[link_addr] = f"lbl{script_num}_{len(links)}"
-                            walk_command(link_addr)
-                    case 0x20:  # if vmcallif, branch and add link
-                        link_addr = addr + 2 + params_len + int.from_bytes(data[addr+3:addr+7], "little")
-                        link_addr %= 0x100000000
-                        if 0 <= link_addr < len(data):
-                            if link_addr not in links:
-                                links[link_addr] = f"sub{len(links)}"
-                            walk_command(link_addr)
-                    case 0x64:  # if actorcmdexec, branch action and add link
-                        link_addr = addr + 2 + params_len + int.from_bytes(data[addr+4:addr+8], "little")
-                        link_addr %= 0x100000000
-                        if 0 <= link_addr < len(data):
-                            if link_addr not in links:
-                                links[link_addr] = f"act{script_num}_{len(links)}"
-                            walk_action(link_addr)
-                    case 0x8c:  # if CallTrainerLose, return
-                        return
-                    case 0x17a:  # if CallWildLose, return
-                        return
+                if structure[addr] == _BT_UNKNOWN:
+                    structure[addr] = _BT_CMD_HDR
+                    structure[addr + 1 : addr + params_len + 2] = bytes([_BT_CMD_TAIL]) * (params_len + 1)
+                if command == 2 or command == 5 or command == 0x8c or command == 0x17a:
+                    return
+                if command == 4:
+                    link_addr = (addr + 2 + params_len + _u32_safe(addr + 2)) & 0xFFFFFFFF
+                    if 0 <= link_addr < data_len:
+                        if link_addr not in links:
+                            links[link_addr] = f"sub{len(links)}"
+                        walk_command(link_addr)
+                elif command == 0x1e:
+                    link_addr = (addr + 2 + params_len + _u32_safe(addr + 2)) & 0xFFFFFFFF
+                    if 0 <= link_addr < data_len:
+                        if link_addr not in links:
+                            links[link_addr] = f"lbl{script_num}_{len(links)}"
+                        addr = link_addr
+                        continue
+                    return
+                elif command == 0x1f:
+                    link_addr = (addr + 2 + params_len + _u32_safe(addr + 3)) & 0xFFFFFFFF
+                    if 0 <= link_addr < data_len:
+                        if link_addr not in links:
+                            links[link_addr] = f"lbl{script_num}_{len(links)}"
+                        walk_command(link_addr)
+                elif command == 0x20:
+                    link_addr = (addr + 2 + params_len + _u32_safe(addr + 3)) & 0xFFFFFFFF
+                    if 0 <= link_addr < data_len:
+                        if link_addr not in links:
+                            links[link_addr] = f"sub{len(links)}"
+                        walk_command(link_addr)
+                elif command == 0x64:
+                    link_addr = (addr + 2 + params_len + _u32_safe(addr + 4)) & 0xFFFFFFFF
+                    if 0 <= link_addr < data_len:
+                        if link_addr not in links:
+                            links[link_addr] = f"act{script_num}_{len(links)}"
+                        walk_action(link_addr)
                 addr += params_len + 2
         except OverflowError as e:
             raise Exception(e.args, f"Address {addr}")
@@ -204,105 +251,91 @@ def disassemble(data: bytes | bytearray) -> ScriptFile:
         walk_command(script_addr)
 
     pointer = len(scripts) * 4 + 2
-    while pointer < len(data):
-        if structure[pointer] != ByteType.UNKNOWN:
+    while pointer < data_len:
+        if structure[pointer] != _BT_UNKNOWN:
             pointer += 1
             continue
         search = pointer + 1
         zero = data[pointer] == 0
-        while search < len(data) and structure[search] == ByteType.UNKNOWN:
+        while search < data_len and structure[search] == _BT_UNKNOWN:
             if data[search] != 0:
                 zero = False
             search += 1
-        if search >= len(data):
-            if zero and len(data) - pointer < 4:
-                structure[pointer:] = [ByteType.IGNORE] * (len(data) - pointer)
-            else:
-                structure[pointer:] = [ByteType.RAW] * (len(data) - pointer)
-        elif structure[search] == ByteType.ACTION_HEADER and zero and search - pointer < 4:
-            structure[pointer:search] = [ByteType.IGNORE] * (search - pointer)
+        if search >= data_len:
+            fill_byte = _BT_IGNORE if (zero and data_len - pointer < 4) else _BT_RAW
+            structure[pointer:] = bytes([fill_byte]) * (data_len - pointer)
+        elif structure[search] == _BT_ACT_HDR and zero and search - pointer < 4:
+            structure[pointer:search] = bytes([_BT_IGNORE]) * (search - pointer)
         else:
-            structure[pointer:search] = [ByteType.RAW] * (search - pointer)
-        pointer = search+1
+            structure[pointer:search] = bytes([_BT_RAW]) * (search - pointer)
+        pointer = search + 1
 
     for script_num in range(len(scripts)):
         script_file.script_links[script_num] = links[scripts[script_num]]
     pointer = len(scripts) * 4
-    if data[pointer:pointer+2] == b'\x13\xfd':
+    if data[pointer:pointer + 2] == b'\x13\xfd':
         pointer += 2
     else:
         script_file.stop_bytes = False
-    while pointer < len(data):
+    out_lines = script_file.lines
+    append_line = out_lines.append
+    while pointer < data_len:
         if pointer in links:
-            script_file.lines.append(Line("label", [links[pointer]]))
-        match structure[pointer]:
-            case x if x in (ByteType.COMMAND_TAIL, ByteType.ACTION_TAIL):
-                script_file.lines.append(Line("raw", [data[pointer]]))
-                pointer += 1
-            case ByteType.UNKNOWN:
-                script_file.lines.append(Line("raw", [data[pointer]]))
-                pointer += 1
-            case ByteType.RAW:
-                script_file.lines.append(Line("raw", [data[pointer]]))
-                pointer += 1
-            case ByteType.IGNORE:
-                pointer += 1
-            case ByteType.COMMAND_HEADER:
-                comm_num = int.from_bytes(data[pointer:pointer+2], "little")
-                comm_def = commands_table.get(comm_num, (f"CMD_{comm_num:03x}", ))
-                line = Line("command", [comm_def[0]])
-                pointer += 2
-                if comm_num in (4, 0x1e):
-                    value = int.from_bytes(data[pointer:pointer + 4], 'little')
-                    dest = (value+pointer+4)%0x100000000
-                    line.parts.append(links.get(dest, f"sub_{dest:04x}"))
-                    pointer += 4
-                elif comm_num in (0x1f, 0x20):
-                    cond = data[pointer]
-                    value = int.from_bytes(data[pointer+1:pointer + 5], 'little')
-                    dest = (value+pointer+5)%0x100000000
-                    line.parts.extend((cond, links.get(dest, f"sub_{dest:04x}")))
-                    pointer += 5
-                elif comm_num == 0x64:
-                    actor = int.from_bytes(data[pointer:pointer+2], 'little')
-                    value = int.from_bytes(data[pointer+2:pointer+6], 'little')
-                    dest = (value+pointer+6)%0x100000000
-                    line.parts.extend((actor, links.get(dest, f"act_{dest:04x}")))
-                    pointer += 6
-                else:
-                    for param in comm_def[1:]:
-                        length = int(param[0])
-                        value = int.from_bytes(data[pointer:pointer+length], "little")
-                        line.parts.append(value)
-                        pointer += length
-                script_file.lines.append(line)
-            case ByteType.ACTION_HEADER:
-                act_num = int.from_bytes(data[pointer:pointer+2], "little")
-                value = int.from_bytes(data[pointer+2:pointer+4], "little")
-                script_file.lines.append(Line("action", [actions_table[act_num], value]))
+            append_line(Line("label", [links[pointer]]))
+        st = structure[pointer]
+        if st == _BT_IGNORE:
+            pointer += 1
+        elif st == _BT_CMD_HDR:
+            comm_num = _u16_safe(pointer)
+            parts: list[str | int] = [cmd_names.get(comm_num, f"CMD_{comm_num:03x}")]
+            pointer += 2
+            if comm_num == 4 or comm_num == 0x1e:
+                value = _u32_safe(pointer)
+                dest = (value + pointer + 4) & 0xFFFFFFFF
+                parts.append(links.get(dest, f"sub_{dest:04x}"))
                 pointer += 4
+            elif comm_num == 0x1f or comm_num == 0x20:
+                cond = data[pointer]
+                value = _u32_safe(pointer + 1)
+                dest = (value + pointer + 5) & 0xFFFFFFFF
+                parts.append(cond)
+                parts.append(links.get(dest, f"sub_{dest:04x}"))
+                pointer += 5
+            elif comm_num == 0x64:
+                actor = _u16_safe(pointer)
+                value = _u32_safe(pointer + 2)
+                dest = (value + pointer + 6) & 0xFFFFFFFF
+                parts.append(actor)
+                parts.append(links.get(dest, f"act_{dest:04x}"))
+                pointer += 6
+            else:
+                lens = cmd_lens.get(comm_num)
+                if lens:
+                    for length in lens:
+                        if length == 2:
+                            parts.append(_u16_safe(pointer))
+                        elif length == 1:
+                            parts.append(data[pointer])
+                        elif length == 4:
+                            parts.append(_u32_safe(pointer))
+                        else:
+                            parts.append(int.from_bytes(data[pointer:pointer + length], "little"))
+                        pointer += length
+            append_line(Line("command", parts))
+        elif st == _BT_ACT_HDR:
+            act_num = _u16_safe(pointer)
+            value = _u16_safe(pointer + 2)
+            append_line(Line("action", [actions_table[act_num], value]))
+            pointer += 4
+        else:
+            append_line(Line("raw", [data[pointer]]))
+            pointer += 1
     return script_file
 
 
 def assemble(script_file: ScriptFile) -> bytearray:
-    commands: dict[str, tuple[tuple[str, ...], int]] = {names[0]: (names[1:], num) for num, names in commands_table.items()}
-    for num, names in commands_table.items():
-        for prefix in (f"CMD_{num:03x}", f"CMD_{num:x}", f"CMD_{num:03X}", f"CMD_{num:X}"):
-            commands.setdefault(prefix, (names[1:], num))
-    commands["Store0xD3"] = (('2a',), 0xd3)
-    commands["FieldGetZoneID"] = (('2r',), 0xd3)
-    commands["SetTextScriptMessage"] = (('2a', '2a', '2a'), 0xaf)
-    commands["ListMenuAdd"] = (('2c', '2c', '2a'), 0xaf)
-    commands["CloseMulti"] = ((), 0xb0)
-    commands["ListMenuShow"] = ((), 0xb0)
-    commands["ListMenuShow2"] = ((), 0xb1)
-    commands["Multi2"] = (('1b', '1b', '2a', '1b', '2v'), 0xb2)
-    commands["ListMenuInitTR"] = (('1b', '1b', '2a', '1b', '2v'), 0xb2)
-    commands["ListMenuInitCommon"] = (('1b', '1b', '2a', '1b', '2v'), 0xad)
-    commands["ListMenuInitTL"] = (('1b', '1b', '2a', '1b', '2v'), 0xae)
-    commands["HealPokemon"] = ((), 0x104)
-    commands["GivePokemon"] = (('2a', '2a', '2a', '2a'), 0x10c)
-    actions: dict[str, int] = {name: num for num, name in actions_table.items()}
+    commands = _ASM_COMMANDS
+    actions = _ASM_ACTIONS
     links: dict[str, int] = {}
     assembly: bytearray = bytearray()
     # {calling address: label name}

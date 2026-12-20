@@ -11,8 +11,6 @@ except (ImportError, ValueError):
     except (ImportError, ValueError):
         from nds_compat import NARC
 
-from .lz11 import decomp as _lz11_decompress
-
 if TYPE_CHECKING:
     from ..nds_compat import NintendoDSRom
 
@@ -30,218 +28,8 @@ _HILBERT_BACK = 11
 _HILDA_BACK = 12
 
 
-def _lz10_decompress(data: bytes | bytearray) -> bytes:
-    if not data or data[0] != 0x10:
-        raise ValueError("Not LZ10-compressed data")
-    size = data[1] | (data[2] << 8) | (data[3] << 16)
-    out = bytearray()
-    pos = 4
-    n = len(data)
-    while len(out) < size and pos < n:
-        flags = data[pos]
-        pos += 1
-        for bit in range(7, -1, -1):
-            if len(out) >= size or pos >= n:
-                break
-            if not (flags & (1 << bit)):
-                out.append(data[pos])
-                pos += 1
-            else:
-                b1 = data[pos]
-                b2 = data[pos + 1]
-                pos += 2
-                length = (b1 >> 4) + 3
-                disp = (((b1 & 0xF) << 8) | b2) + 1
-                for _ in range(length):
-                    out.append(out[-disp])
-    return bytes(out)
-
-
-def _lz10_compress(data: bytes) -> bytes:
-    n = len(data)
-    out = bytearray(struct.pack("<I", 0x10 | (n << 8)))
-    heads: dict[bytes, list[int]] = {}
-    pos = 0
-    while pos < n:
-        flag_pos = len(out)
-        out.append(0)
-        flags = 0
-        for bit in range(7, -1, -1):
-            if pos >= n:
-                break
-            best_len = 0
-            best_disp = 0
-            if pos + 3 <= n:
-                key = data[pos : pos + 3]
-                cand = heads.get(key)
-                if cand:
-                    min_pos = max(0, pos - 4096)
-                    max_len = min(18, n - pos)
-                    for prev in reversed(cand):
-                        if prev < min_pos:
-                            break
-                        if pos - prev < 2:
-                            continue
-                        mlen = 3
-                        while mlen < max_len and data[prev + mlen] == data[pos + mlen]:
-                            mlen += 1
-                        if mlen > best_len:
-                            best_len = mlen
-                            best_disp = pos - prev
-                            if best_len == max_len:
-                                break
-            if best_len >= 3:
-                flags |= 1 << bit
-                disp = best_disp - 1
-                out.append(((best_len - 3) << 4) | (disp >> 8))
-                out.append(disp & 0xFF)
-                for p in range(pos, min(pos + best_len, n - 2)):
-                    k = data[p : p + 3]
-                    lst = heads.get(k)
-                    if lst is None:
-                        heads[k] = [p]
-                    else:
-                        lst.append(p)
-                        if len(lst) > 32:
-                            del lst[:-16]
-                pos += best_len
-            else:
-                out.append(data[pos])
-                if pos + 3 <= n:
-                    k = data[pos : pos + 3]
-                    lst = heads.get(k)
-                    if lst is None:
-                        heads[k] = [pos]
-                    else:
-                        lst.append(pos)
-                        if len(lst) > 32:
-                            del lst[:-16]
-                pos += 1
-        out[flag_pos] = flags
-    return bytes(out)
-
-
-def _decode_a071_80x80(rgcn: bytes) -> list[list[int]]:
-    # Decode Gen 5 80x80 4bpp trainer battle front sprite (4 OAM blocks in 1D tile order)
-    data = rgcn[0x30:]
-    img = [[0] * 80 for _ in range(80)]
-    t = 0
-    for bx, by, bw, bh in ((0, 0, 8, 8), (8, 0, 2, 8), (0, 8, 8, 2), (8, 8, 2, 2)):
-        for ty in range(bh):
-            for tx in range(bw):
-                base = t * 32
-                t += 1
-                for py in range(8):
-                    row = img[(by + ty) * 8 + py]
-                    off = base + py * 4
-                    for px in range(0, 8, 2):
-                        b = data[off + (px >> 1)]
-                        row[(bx + tx) * 8 + px] = b & 0xF
-                        row[(bx + tx) * 8 + px + 1] = (b >> 4) & 0xF
-    return img
-
-
-def _encode_4bpp_128x128(pixels: list[list[int]], template_rgcn: bytes) -> bytes:
-    # Pack  128x128 4bpp pixel grid into RGCN matching template_rgcn's header + trailing SOPN
-    out = bytearray(template_rgcn[:0x30])
-    tile_buf = bytearray(16 * 16 * 32)
-    for ty in range(16):
-        for tx in range(16):
-            base = (ty * 16 + tx) * 32
-            for py in range(8):
-                row = pixels[ty * 8 + py]
-                off = base + py * 4
-                for px in range(0, 8, 2):
-                    lo = row[tx * 8 + px] & 0xF
-                    hi = row[tx * 8 + px + 1] & 0xF
-                    tile_buf[off + (px >> 1)] = lo | (hi << 4)
-    out.extend(tile_buf)
-    out.extend(template_rgcn[0x30 + len(tile_buf) :])
-    return bytes(out)
-
-
-def _build_pal_to_sprite_map(n071: NARC) -> dict[bytes, int]:
-    # Map 32-byte RGB555 palette payloads to their first matching sprite index in a/0/7/1
-    out: dict[bytes, int] = {}
-    for s in range(len(n071.files) // 8):
-        pal_bytes = bytes(n071.files[s * 8 + 7][0x28:0x48])
-        out.setdefault(pal_bytes, s)
-    return out
-
-
-def _build_mugshot_pixels_single(
-    n071: NARC,
-    n291: NARC,
-    pal_to_sprite: dict[bytes, int],
-    tc: int,
-    flip_x: bool = False,
-    y_offset: int = 0,
-) -> tuple[list[list[int]], bytes]:
-    rlcn = bytes(n291.files[2 * tc + 1])
-    pal_key = rlcn[0x28:0x48]
-    sprite_idx = pal_to_sprite[pal_key]
-    src = _decode_a071_80x80(_lz11_decompress(n071.files[sprite_idx * 8], 0))
-
-    top_y = next((y for y in range(80) if any(src[y][x] != 0 for x in range(80))), 0)
-    top_y = max(0, min(48, top_y))
-    xs = [x for y in range(top_y, min(80, top_y + 32)) for x in range(80) if src[y][x] != 0]
-    dst = [[0] * 128 for _ in range(128)]
-    if not xs:
-        return dst, rlcn
-    min_x, max_x = min(xs), max(xs)
-    w_src = max_x - min_x + 1
-    x_off = (128 - w_src * 2) // 2
-
-    for y in range(32):
-        sy = top_y + y
-        if sy >= 80:
-            break
-        dy = y_offset + y * 2
-        if not (0 <= dy < 127):
-            continue
-        row0 = dst[dy]
-        row1 = dst[dy + 1]
-        for x in range(min_x, max_x + 1):
-            val = src[sy][x]
-            if val:
-                sx = (max_x - x) if flip_x else (x - min_x)
-                dx = x_off + sx * 2
-                if 0 <= dx < 127:
-                    row0[dx] = val
-                    row0[dx + 1] = val
-                    row1[dx] = val
-                    row1[dx + 1] = val
-    return dst, rlcn
-
-
-def apply_bw1_protag_cutin(rom: "NintendoDSRom", is_hilda: bool) -> None:
-    # Replace Nate/Rosa's player VS-bar cut-in in a/2/6/7 with flipped Hilbert (tc=182) or Hilda (tc=183)
-    n071 = NARC(rom.getFileByName("a/0/7/1"))
-    n291 = NARC(rom.getFileByName("a/2/9/1"))
-    n267 = NARC(rom.getFileByName("a/2/6/7"))
-    pal_to_sprite = _build_pal_to_sprite_map(n071)
-
-    tc = 183 if is_hilda else 182
-    rgcn_vs_idx, rgcn_full_idx, rgcn_legs_idx = (50, 51, 52) if is_hilda else (47, 48, 49)
-    rlcn_vs_idx, rlcn_full_idx = (74, 75) if is_hilda else (72, 73)
-
-    rgcn_template = _lz10_decompress(n267.files[rgcn_vs_idx])
-    pixels_vs, rlcn = _build_mugshot_pixels_single(n071, n291, pal_to_sprite, tc, flip_x=True, y_offset=0)
-    n267.files[rgcn_vs_idx] = _lz10_compress(_encode_4bpp_128x128(pixels_vs, rgcn_template))
-    n267.files[rlcn_vs_idx] = rlcn
-
-    full_template = _lz10_decompress(n267.files[rgcn_full_idx])
-    pixels_full, _ = _build_mugshot_pixels_single(n071, n291, pal_to_sprite, tc, flip_x=True, y_offset=24)
-    n267.files[rgcn_full_idx] = _lz10_compress(_encode_4bpp_128x128(pixels_full, full_template))
-    legs_template = _lz10_decompress(n267.files[rgcn_legs_idx])
-    n267.files[rgcn_legs_idx] = _lz10_compress(_encode_4bpp_128x128([[0] * 128 for _ in range(128)], legs_template))
-    n267.files[rlcn_full_idx] = rlcn
-
-    rom.setFileByName("a/2/6/7", n267.save())
-
-
+# Swap Nate/Rosa overworld and battle back sprites to Hilbert/Hilda when skip_intro_gender sel
 def apply_player_sprite(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
-    # Swap Nate/Rosa overworld, battle back, and VS-bar cut-in sprites to Hilbert/Hilda when selected
     if not options.get("skip_intro", True):
         return
 
@@ -269,6 +57,7 @@ def apply_player_sprite(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
             a072.files[dst_back * 8 + k] = src_files[src_back * 8 + k]
         rom.setFileByName("a/0/7/2", a072.save())
 
+    from .world_leader_cutins import apply_bw1_protag_cutin
     apply_bw1_protag_cutin(rom, is_hilda=mode in ("hilda", "3"))
 
 
@@ -287,58 +76,50 @@ def _decode_bl(site_addr: int, bl_bytes: bytes) -> int:
     return site_addr + 4 + off
 
 
-# Pokéstar Studios + default battle back sprite pairs in a/0/7/2
+# Pokéstar Studios + default battle back sprite pairs in a/0/7/2: key -> (Nate idx, Rosa idx)
 _BACK_SPRITE_MAP: dict[str, tuple[int, int]] = {
     "default": (0, 1),
-    "hero": (17, 18),
-    "ninja": (19, 20),
-    "udf": (21, 22),
-    "scientist": (23, 24),
-    "casual": (25, 26),
-    "royalty": (27, 28),
+    "hero": (17, 18),       # Brycen-Man (Riolu Kid / Riolu Girl)
+    "ninja": (19, 20),      # Ghost Eraser
+    "udf": (21, 22),        # Invaders (UDF Trooper)
+    "scientist": (23, 24),  # Timegate Traveler
+    "casual": (25, 26),     # Guy in Suit (Nate) / Casual Giant Woman (Rosa)
+    "royalty": (27, 28),    # Prince / Princess
 }
 
 
-def _resolve_back_sprite_pools(raw_opt: Any) -> tuple[list[int], list[int]]:
-    # Resolve randomise_back_sprite option into (nate_pool, rosa_pool)
-    if not raw_opt:
-        return [], []
-    if isinstance(raw_opt, bool):
-        keys = [k for k in _BACK_SPRITE_MAP if k != "default"]
-    elif isinstance(raw_opt, str):
-        low = raw_opt.strip().casefold()
-        if low in ("false", "0", "off", ""):
-            return [], []
-        if low in ("true", "1", "on"):
-            keys = [k for k in _BACK_SPRITE_MAP if k != "default"]
-        else:
-            keys = [low]
-    else:
-        keys = [str(x).strip().casefold() for x in raw_opt]
-
-    nate_pool: list[int] = []
-    rosa_pool: list[int] = []
-    seen: set[str] = set()
-    for k in keys:
-        if k in _BACK_SPRITE_MAP and k not in seen:
-            seen.add(k)
-            n_idx, r_idx = _BACK_SPRITE_MAP[k]
-            nate_pool.append(n_idx)
-            rosa_pool.append(r_idx)
-    if not nate_pool or (len(nate_pool) == 1 and nate_pool[0] == 0):
-        return [], []
-    return nate_pool, rosa_pool
+_BACK_SPRITE_BIT_MAP: dict[str, int] = {
+    "default": 1,
+    "hero": 2,
+    "ninja": 3,
+    "scientist": 4,
+    "royalty": 5,
+    "udf": 6,
+    "casual": 7,
+}
 
 
+# Resolve `randomise_back_sprite` option into a var 16777 bitmask
+def resolve_back_sprite_default_mask(raw_val: Any) -> int:
+    if isinstance(raw_val, bool):
+        return 0x01FE if raw_val else 0x0100
+    if isinstance(raw_val, (list, set, tuple, frozenset)):
+        bits = 0
+        for entry in raw_val:
+            b = _BACK_SPRITE_BIT_MAP.get(str(entry).strip().casefold())
+            if b is not None:
+                bits |= (1 << b)
+        return 0x0100 | bits
+    return 0x0100
+
+
+# Thumb hook replacing GetTrainerSpriteARCID call in GetTrainerSpriteResIDs
 def _build_back_sprite_hook(
+    hook_addr: int,
     orig_arcid_addr: int,
     random_mt_addr: int,
-    nate_pool: list[int],
-    rosa_pool: list[int],
+    default_mask: int,
 ) -> bytes:
-    pool_len = len(nate_pool)
-    assert 1 <= pool_len <= 8 and len(rosa_pool) == pool_len
-
     def imm8_pc(from_off: int, target_off: int) -> int:
         pc_aligned = (from_off + 4) & ~3
         diff = target_off - pc_aligned
@@ -350,51 +131,105 @@ def _build_back_sprite_hook(
         assert -128 <= diff <= 127
         return struct.pack("<bB", diff, 0xD0 | cond)
 
+    def br_uncond(from_off: int, target_off: int) -> bytes:
+        diff = (target_off - (from_off + 4)) // 2
+        assert -1024 <= diff <= 1023
+        return (0xE000 | (diff & 0x7FF)).to_bytes(2, "little")
+
+    use_def_off = 0x28
+    have_mask_off = 0x2A
+    cnt_loop_off = 0x38
+    cnt_next_off = 0x3E
+    pick_loop_off = 0x52
+    pick_next_off = 0x5A
+    pick_done_off = 0x5E
+    normal_pop_off = 0x90
+    normal_fast_off = 0x98
+    lit_rand_off = 0x9C
+    lit_arcid_off = 0xA0
+    costume_tbl_off = 0xA4
+
     code = bytearray()
-    code += b"\x00\x2e"                        # 0x00: cmp r6, #0
-    code += br_cond(0x02, 0x44, 0)             # 0x02: beq normal
-    code += b"\x01\x2d"                        # 0x04: cmp r5, #1
-    code += br_cond(0x06, 0x44, 8)             # 0x06: bhi normal
-    code += bytes([imm8_pc(0x08, 0x48), 0x4B]) # 0x08: ldr r3, [pc, #pool_rand]
-    code += b"\x98\x47"                        # 0x0A: blx r3 (GFL_RandomMT)
-    code += b"\x00\x0c"                        # 0x0C: lsr r0, r0, #16
-    code += bytes([pool_len, 0x21])            # 0x0E: mov r1, #pool_len (1..8)
-    code += b"\x48\x43"                        # 0x10: mul r0, r1
-    code += b"\x00\x0c"                        # 0x12: lsr r0, r0, #16 (0..N-1)
-    code += b"\xe9\x00"                        # 0x14: lsl r1, r5, #3 (Nate=0, Rosa=8)
-    code += b"\x40\x18"                        # 0x16: add r0, r0, r1
-    code += bytes([imm8_pc(0x18, 0x50), 0xA1]) # 0x18: adr r1, pool_table (0x50)
-    code += b"\x08\x5c"                        # 0x1A: ldrb r0, [r1, r0]
-    code += b"\x48\x21"                        # 0x1C: mov r1, #72 (ARCID_TRSPRITE_BACK)
-    code += b"\x21\x60"                        # 0x1E: str r1, [r4, #0]
-    code += b"\xc0\x00"                        # 0x20: lsl r0, r0, #3
-    code += b"\x41\x1c\x61\x60"                # 0x22: add r1, r0, #1; str r1, [r4, #4]
-    code += b"\xc1\x1d\xa1\x60"                # 0x26: add r1, r0, #7; str r1, [r4, #8]
-    code += b"\x81\x1c\xe1\x60"                # 0x2A: add r1, r0, #2; str r1, [r4, #12]
-    code += b"\xc1\x1c\x21\x61"                # 0x2E: add r1, r0, #3; str r1, [r4, #16]
-    code += b"\x01\x1d\x61\x61"                # 0x32: add r1, r0, #4; str r1, [r4, #20]
-    code += b"\x41\x1d\xa1\x61"                # 0x36: add r1, r0, #5; str r1, [r4, #24]
-    code += b"\x81\x1d\xe1\x61"                # 0x3A: add r1, r0, #6; str r1, [r4, #28]
-    code += b"\x01\x21\x21\x62"                # 0x3E: mov r1, #1; str r1, [r4, #32]
-    code += b"\x70\xbd"                        # 0x42: pop {r4, r5, r6, pc}
-    code += bytes([imm8_pc(0x44, 0x4C), 0x4B]) # 0x44: normal: ldr r3, [pc, #pool_arcid]
-    code += b"\x18\x47"                        # 0x46: bx r3
+    code += b"\x00\x2e"
+    code += br_cond(len(code), normal_fast_off, 0)
+    code += b"\x01\x2d"
+    code += br_cond(len(code), normal_fast_off, 8)
+    code += b"\x00\xb5"
+    code += _make_bl(hook_addr + len(code), 0x020072FC)
+    code += b"\x00\x28"
+    code += br_cond(len(code), use_def_off, 0)
+    code += b"\x2d\x21"
+    code += _make_bl(hook_addr + len(code), 0x02017A5C)
+    code += b"\x00\x28"
+    code += br_cond(len(code), use_def_off, 0)
+    code += b"\xc4\x21\x89\x00\x02\x31\x40\x5a"
+    code += b"\x00\x28"
+    code += br_cond(len(code), have_mask_off, 1)
+    assert len(code) == use_def_off
+    code += bytes([default_mask & 0xFF, 0x20])
+    assert len(code) == have_mask_off
+    code += b"\x41\x08"
+    code += b"\xc0\x46"
+    code += b"\x7f\x22\x11\x40"
+    code += br_cond(len(code), normal_pop_off, 0)
+    code += b"\x00\x22\x0b\x1c"
+    assert len(code) == cnt_loop_off
+    code += b"\x5b\x08"
+    code += br_cond(len(code), cnt_next_off, 3)
+    code += b"\x52\x1c"
+    assert len(code) == cnt_next_off
+    code += b"\x00\x2b"
+    code += br_cond(len(code), cnt_loop_off, 1)
+    code += b"\x06\xb4"
+    code += bytes([imm8_pc(len(code), lit_rand_off), 0x4B])
+    code += b"\x98\x47"
+    code += b"\x06\xbc"
+    code += b"\x00\x0c\x50\x43\x00\x0c"
+    code += b"\x00\x22"
+    assert len(code) == pick_loop_off
+    code += b"\x49\x08"
+    code += br_cond(len(code), pick_next_off, 3)
+    code += b"\x40\x1e"
+    code += br_cond(len(code), pick_done_off, 4)
+    assert len(code) == pick_next_off
+    code += b"\x52\x1c"
+    code += br_uncond(len(code), pick_loop_off)
+    assert len(code) == pick_done_off
+    code += b"\x52\x00\x50\x19"
+    code += bytes([imm8_pc(len(code), costume_tbl_off), 0xA1])
+    code += b"\x08\x5c"
+    code += b"\x48\x21\x21\x60\xc0\x00"
+    code += b"\x41\x1c\x61\x60"
+    code += b"\xc1\x1d\xa1\x60"
+    code += b"\x81\x1c\xe1\x60"
+    code += b"\xc1\x1c\x21\x61"
+    code += b"\x01\x1d\x61\x61"
+    code += b"\x41\x1d\xa1\x61"
+    code += b"\x81\x1d\xe1\x61"
+    code += b"\x01\x21\x21\x62\x01\xb0\x70\xbd"
+    assert len(code) == normal_pop_off
+    code += b"\x30\x1c"
+    code += bytes([imm8_pc(len(code), lit_arcid_off), 0x4B])
+    code += b"\x98\x47\x00\xbd"
+    assert len(code) == normal_fast_off
+    code += bytes([imm8_pc(len(code), lit_arcid_off), 0x4B])
+    code += b"\x18\x47"
+    assert len(code) == lit_rand_off
     code += struct.pack("<2I", random_mt_addr | 1, orig_arcid_addr | 1)
-    code += bytes(nate_pool + [0] * (8 - pool_len))
-    code += bytes(rosa_pool + [1] * (8 - pool_len))
-    assert len(code) == 0x60
+    assert len(code) == costume_tbl_off
+    code += bytes([0, 1, 17, 18, 19, 20, 23, 24, 27, 28, 21, 22, 25, 26, 0, 0])
+    assert len(code) == 0xB4
     return bytes(code)
 
 
+# Install per-battle Pokéstar back sprite / costume pool ARM9 hook for Nate/Rosa
 def apply_randomise_back_sprite(rom: "NintendoDSRom", options: dict[str, Any], seed: int = 0x12345678) -> None:
-    #Random Pokestar back sprite ARM9 hook when enabled for Nate/Rosa
-    nate_pool, rosa_pool = _resolve_back_sprite_pools(options.get("randomise_back_sprite", False))
-    if not nate_pool:
-        return
     if options.get("skip_intro", True):
         mode = str(options.get("skip_intro_gender", "nate")).casefold()
         if mode in ("hilbert", "hilda", "2", "3"):
             return
+
+    default_mask = resolve_back_sprite_default_mask(options.get("randomise_back_sprite", False))
 
     arm9 = getattr(rom, "_decompressed_arm9", None)
     if arm9 is None:
@@ -423,6 +258,59 @@ def apply_randomise_back_sprite(rom: "NintendoDSRom", options: dict[str, Any], s
     site_addr = arm9_base + site_off
     orig_arcid_addr = _decode_bl(site_addr, bytes(arm9[site_off : site_off + 4]))
 
-    hook_bytes = _build_back_sprite_hook(orig_arcid_addr, random_mt_addr, nate_pool, rosa_pool)
+    hook_bytes = _build_back_sprite_hook(hook_addr, orig_arcid_addr, random_mt_addr, default_mask)
     arm9[hook_off : hook_off + len(hook_bytes)] = hook_bytes
     arm9[site_off : site_off + 4] = _make_bl(site_addr, hook_addr)
+
+    _align_pokestar_back_sprites(rom, list(range(17, 29)))
+
+
+_OAM_DIMS: dict[tuple[int, int], tuple[int, int]] = {
+    (0, 0): (8, 8), (0, 1): (16, 16), (0, 2): (32, 32), (0, 3): (64, 64),
+    (1, 0): (16, 8), (1, 1): (32, 8), (1, 2): (32, 16), (1, 3): (64, 32),
+    (2, 0): (8, 16), (2, 1): (8, 32), (2, 2): (16, 32), (2, 3): (32, 64),
+}
+
+
+def _align_pokestar_back_sprites(rom: "NintendoDSRom", indices: list[int], target_bottom_y: int = 8) -> None:
+    a072 = NARC(rom.getFileByName("a/0/7/2"))
+    modified = False
+    for idx in indices:
+        ncer_id = idx * 8 + 2
+        nmcr_id = idx * 8 + 4
+        if nmcr_id >= len(a072.files):
+            continue
+        ncer = a072.files[ncer_id]
+        nmcr = bytearray(a072.files[nmcr_id])
+        if len(nmcr) < 60 or nmcr[:4] != b"RCMN":
+            continue
+        cebk = ncer.find(b"KBEC")
+        if cebk == -1:
+            continue
+        num_cells, bank_type, data_off = struct.unpack_from("<HHI", ncer, cebk + 8)
+        if num_cells < 1:
+            continue
+        base = cebk + 8 + data_off
+        entry_sz = 16 if bank_type == 1 else 8
+        oam_base = base + num_cells * entry_sz
+        n_oam, _ro, oam_off = struct.unpack_from("<HHI", ncer, base)
+        if n_oam < 1:
+            continue
+        oam_max_y = -999
+        for oi in range(n_oam):
+            a0, a1, _a2 = struct.unpack_from("<HHH", ncer, oam_base + oam_off + oi * 6)
+            y = a0 & 0xFF
+            if y >= 128:
+                y -= 256
+            h = _OAM_DIMS.get(((a0 >> 14) & 3, (a1 >> 14) & 3), (8, 8))[1]
+            if y + h > oam_max_y:
+                oam_max_y = y + h
+        cur_nmcr_y = struct.unpack_from("<h", nmcr, 56)[0]
+        eff_bottom = oam_max_y + cur_nmcr_y
+        if eff_bottom < target_bottom_y:
+            new_nmcr_y = cur_nmcr_y + (target_bottom_y - eff_bottom)
+            struct.pack_into("<h", nmcr, 56, new_nmcr_y)
+            a072.files[nmcr_id] = bytes(nmcr)
+            modified = True
+    if modified:
+        rom.setFileByName("a/0/7/2", a072.save())

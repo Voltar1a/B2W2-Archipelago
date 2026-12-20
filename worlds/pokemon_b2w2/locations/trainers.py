@@ -233,7 +233,7 @@ TRAINER_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int] 
     'Pinwheel Forest Inside - Veteran Sinan northwest inner forest on right': (810643, 2163, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Veteran Rosaline northwest inner forest on left': (810644, 2164, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Youngster Keita southwest inner forest': (810645, 2165, 'Pinwheel Forest', None),
-    'Pinwheel Forest Inside - Youngster Nicholas east near Rumination Field': (810646, 2166, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Youngster Nicholas east near Rumination Field': (810646, 2166, 'Pinwheel Forest - East', None),
     'Pinwheel Forest Inside - Nursery Aide Ethel centre along road': (810647, 2167, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Preschooler Jojo north along road': (810648, 2168, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Preschooler José south along road': (810649, 2169, 'Pinwheel Forest', None),
@@ -667,15 +667,15 @@ TRAINER_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int] 
     'Victory Road - PkMn Trainer Hugh at the very end': (810684, 2204, 'Victory Road - Strength', None, (2205, 2206)),
 
     # Village Bridge
-    'Village Bridge - Gentleman Stonewall on bridge': (810177, 1697, 'Village Bridge', None),
-    'Village Bridge - Baker Chris in second house from the left': (810335, 1855, 'Village Bridge', None),
-    'Village Bridge - Youngster Karl southwest': (810336, 1856, 'Village Bridge', None),
-    'Village Bridge - Artist Gough northeast': (810338, 1858, 'Village Bridge', None),
-    'Village Bridge - Fisherman Dean on the central island below the bridge': (810349, 1869, 'Village Bridge', None),
-    'Village Bridge - Hoopster Derrick northwest on basketball court': (810726, 2246, 'Village Bridge', None),
-    'Village Bridge - Smasher Lizzy on the tennis court in the southeast on the right of the net': (810727, 2247, 'Village Bridge', None),
-    'Village Bridge - Smasher Amy on the tennis court in the southeast on the left of the net': (810728, 2248, 'Village Bridge', None),
-    'Village Bridge - Hoopster Nicolas northwest on basketball court': (810729, 2249, 'Village Bridge', None),
+    'Village Bridge - Gentleman Stonewall on bridge': (810177, 1697, 'Village Bridge - East', None),
+    'Village Bridge - Baker Chris in second house from the left': (810335, 1855, 'Village Bridge - West', None),
+    'Village Bridge - Youngster Karl southwest': (810336, 1856, 'Village Bridge - West', None),
+    'Village Bridge - Artist Gough northeast': (810338, 1858, 'Village Bridge - East', None),
+    'Village Bridge - Fisherman Dean on the central island below the bridge': (810349, 1869, 'Village Bridge - East', None),
+    'Village Bridge - Hoopster Derrick northwest on basketball court': (810726, 2246, 'Village Bridge - West', None),
+    'Village Bridge - Smasher Lizzy on the tennis court in the southeast on the right of the net': (810727, 2247, 'Village Bridge - East', None),
+    'Village Bridge - Smasher Amy on the tennis court in the southeast on the left of the net': (810728, 2248, 'Village Bridge - East', None),
+    'Village Bridge - Hoopster Nicolas northwest on basketball court': (810729, 2249, 'Village Bridge - West', None),
 
     # Virbank City
     'Virbank City - Team Plasma Grunt at harbour': (810690, 2210, 'Virbank City', None),

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, Iterable, Self
-from Options import OptionDict, OptionSet, OptionError, Toggle
+from typing import Any, Self
+from Options import OptionDict, OptionSet, OptionError
 
 
 class ExtendedOptionCounter(OptionDict):

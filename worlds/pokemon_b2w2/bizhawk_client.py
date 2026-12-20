@@ -20,20 +20,6 @@ class PokemonB2W2Client(BizHawkClient):
     pointer_address = 0x000024  # Fallback pointer slot
 
     # All offsets below are relative to save_data_address:
-    # - Block 25 (save_block_bag):               raw + 0x18400 (BagSave size = 0x9ec)
-    #   - Main items:                            raw + 0x18400 (310 slots * 4 bytes = 1240 bytes)
-    #   - Key items:                             raw + 0x188d8 (83 slots * 4 bytes = 332 bytes)
-    #   - TM & HM:                               raw + 0x18a24 (109 slots * 4 bytes = 436 bytes)
-    #   - Medicine:                              raw + 0x18bd8 (48 slots * 4 bytes = 192 bytes)
-    #   - Berries:                               raw + 0x18c98 (64 slots * 4 bytes = 256 bytes)
-    # - Block 26 (save_block_party):             raw + 0x18e00
-    # - Block 27 (save_block_trainer_data):      raw + 0x19400
-    # - Block 28 (save_block_player):            raw + 0x19500 (location.zoneid at +0x80 -> 0x19580)
-    # - Block 45 (save_block_event_work / vars): raw + 0x1ff00 (431 u16 variables = 862 bytes)
-    # - Block 45 (event flags):                  raw + 0x2025e (3088 bit flags = 386 bytes)
-    # - Block 52 (save_block_trainer_game_info): raw + 0x21100 (badges at +0x04 -> 0x21104)
-    # - Block 54 (save_block_pokedex):           raw + 0x21400 (caught at +0x08 -> 0x21408)
-    # - Block 66 (save_block_misc / rivaldata):  raw + 0x23b00 (rivalname at +0xa4 -> 0x23ba4)
 
     main_items_bag_offset = 0x18400
     key_items_bag_offset = 0x188D8
@@ -83,6 +69,7 @@ class PokemonB2W2Client(BizHawkClient):
         self.data_address_confirmed = False
         self.save_data_address = 0
         self.ctrl_inner_address = 0
+        self.player_state_address = 0
         self.bag_valid = False
         self.is_field = False
         self.is_battle = False
@@ -179,7 +166,7 @@ class PokemonB2W2Client(BizHawkClient):
             check_save_address, check_Dynamic_addresses, late_setup,
         )
         from .client.locations import check_flag_locations, check_goal
-        from .client.items import receive_items, ensure_infinite_rare_candies, ensure_infinite_repels
+        from .client.items import receive_items, ensure_infinite_rare_candies
         from .client.tracker import sync_datastorage
 
         try:
@@ -198,18 +185,203 @@ class PokemonB2W2Client(BizHawkClient):
             await sync_datastorage(self, ctx)
 
             opts = ctx.slot_data.get("options", {})
-            inf_flags = self.get_var(16814)
-            want_candies = bool((inf_flags & 1) or ctx.slot_data.get("infinite_rare_candies", opts.get("infinite_rare_candies", 0)))
-            want_repels = bool((inf_flags & 2) or ctx.slot_data.get("infinite_repels", opts.get("infinite_repels", 0)))
+            want_candies = bool(ctx.slot_data.get("infinite_rare_candies", opts.get("infinite_rare_candies", 0)))
 
-            if not getattr(self, "is_battle", False) and getattr(self, "bag_valid", False) and (want_candies or want_repels):
+            # Sync dynamic Level Cap (sphere / badges / items / items_badge_gated) to EventWork var 16797
+            lc_type = int(ctx.slot_data.get("level_cap_type", opts.get("level_cap_type", 0)))
+            if lc_type != 0:
+                try:
+                    if self.flag_cached(2400):
+                        target_cap = 100
+                    elif lc_type == 4:
+                        region_caps = ctx.slot_data.get("region_caps")
+                        item_count = len(ctx.items_received)
+                        if isinstance(region_caps, dict) and region_caps:
+                            if item_count != getattr(self, "_last_cap_item_count", -1):
+                                if not hasattr(self, "_item_id_to_name"):
+                                    from .items import AP_ID_TO_NAME
+                                    self._item_id_to_name = dict(AP_ID_TO_NAME)
+                                from .regions import compute_reachable_regions
+                                rec_name_counts: Dict[str, int] = {}
+                                for ni in ctx.items_received:
+                                    nm = self._item_id_to_name.get(int(ni.item))
+                                    if nm:
+                                        rec_name_counts[nm] = rec_name_counts.get(nm, 0) + 1
+                                reachable = compute_reachable_regions(ctx.slot_data, rec_name_counts)
+                                self._cached_reach_cap = max(
+                                    (
+                                        int(region_caps[r][1])
+                                        for r in reachable
+                                        if r in region_caps and isinstance(region_caps[r], (list, tuple)) and len(region_caps[r]) >= 2
+                                    ),
+                                    default=int(ctx.slot_data.get("sphere_0_cap", 13)),
+                                )
+                                self._last_cap_item_count = item_count
+                            target_cap = int(getattr(self, "_cached_reach_cap", ctx.slot_data.get("sphere_0_cap", 13)))
+                        else:
+                            milestones = ctx.slot_data.get("sphere_cap_milestones", [])
+                            if milestones:
+                                rec_counts: Dict[str, int] = {}
+                                for ni in ctx.items_received:
+                                    k_id = str(ni.item)
+                                    rec_counts[k_id] = rec_counts.get(k_id, 0) + 1
+                                target_cap = int(milestones[0].get("cap", 13))
+                                for m in milestones:
+                                    req = m.get("req", {})
+                                    if all(rec_counts.get(str(k), 0) >= int(v) for k, v in req.items()):
+                                        target_cap = max(target_cap, int(m.get("cap", target_cap)))
+                            else:
+                                target_cap = int(ctx.slot_data.get("sphere_0_cap", 13))
+                    else:
+                        prog_caps = ctx.slot_data.get("progressive_level_cap", opts.get("progressive_level_cap"))
+                        if not isinstance(prog_caps, (list, tuple)) or len(prog_caps) != 9:
+                            prog_caps = [13, 18, 24, 30, 33, 39, 48, 51, 59]
+                        prog_caps = [int(x) for x in prog_caps]
+                        item_val = max(1, int(ctx.slot_data.get("level_cap_item_value", opts.get("level_cap_item_value", 2))))
+                        badges_received = len({int(ni.item) for ni in ctx.items_received if 400001 <= int(ni.item) <= 400008})
+                        badge_byte = getattr(self, "_last_badges_byte", 0)
+                        badge_count = min(8, max(badges_received, int(badge_byte).bit_count()))
+                        upgrades = sum(1 for ni in ctx.items_received if int(ni.item) == 400100)
+                        if lc_type == 1:  # badges
+                            target_cap = prog_caps[badge_count]
+                        elif lc_type == 2:  # items
+                            target_cap = min(prog_caps[-1], prog_caps[0] + upgrades * item_val)
+                        else:  # 3: items_badge_gated
+                            target_cap = min(prog_caps[badge_count], prog_caps[0] + upgrades * item_val)
+                    if target_cap != getattr(self, "_last_sphere_level_cap", -1):
+                        await self.write_var(ctx, 16797, target_cap)
+                        self._last_sphere_level_cap = target_cap
+                except Exception as exc:
+                    self.logger.warning(f"Level cap sync error: {exc}")
+
+            if not getattr(self, "is_battle", False) and getattr(self, "bag_valid", False) and want_candies:
                 now = time.time()
-                if getattr(self, "_last_bag_check", 0.0) + 10.0 < now:
+                if getattr(self, "_last_bag_check", 0.0) + 3.0 < now:
                     self._last_bag_check = now
-                    if want_candies:
-                        await ensure_infinite_rare_candies(self, ctx)
-                    if want_repels:
-                        await ensure_infinite_repels(self, ctx)
+                    await ensure_infinite_rare_candies(self, ctx)
+
+            # Mark all 649 Pokémon as seen in Pokédex when all_pokemon_seen is enabled
+            if (
+                not getattr(self, "is_battle", False)
+                and self.data_address_confirmed
+                and not getattr(self, "_all_seen_applied", False)
+                and bool(ctx.slot_data.get("all_pokemon_seen", opts.get("all_pokemon_seen", False)))
+            ):
+                try:
+                    # Female-only species (gender ratio 254); all others use seen[male] (male + genderless)
+                    female_only = {
+                        29, 30, 31, 113, 115, 124, 238, 241, 242, 314,
+                        380, 413, 416, 440, 478, 488, 548, 549, 629, 630,
+                    }
+                    # (bit_offset, form_count) in PokeDexSave::seenForms / shownForms (POKEDEX_FORM_BYTES = 11)
+                    form_spans = (
+                        (0, 28), (28, 4), (32, 2), (34, 2), (36, 6), (42, 2), (44, 2),
+                        (46, 3), (49, 3), (52, 4), (56, 2), (58, 4), (62, 4), (66, 2),
+                        (68, 2), (70, 2), (72, 3), (75, 2), (77, 2), (79, 2), (81, 2),
+                    )
+                    dex_base = self.save_data_address + self.dex_offset
+                    seen_male_addr = dex_base + 0x5C
+                    seen_female_addr = dex_base + 0xB0
+                    shown_base_addr = dex_base + 0x1AC
+                    seen_forms_addr = dex_base + 0x2FC
+                    shown_forms_addr = dex_base + 0x312
+                    cur = await bizhawk.read(
+                        ctx.bizhawk_ctx,
+                        [
+                            (seen_male_addr, 84, self.ram_Segment),
+                            (seen_female_addr, 84, self.ram_Segment),
+                            (shown_base_addr, 84 * 4, self.ram_Segment),
+                            (seen_forms_addr, 11, self.ram_Segment),
+                            (shown_forms_addr, 22, self.ram_Segment),
+                        ],
+                    )
+                    if cur and len(cur) == 5:
+                        seen_m = bytearray(cur[0])
+                        seen_f = bytearray(cur[1])
+                        shown_all = bytearray(cur[2])
+                        seen_forms = bytearray(cur[3])
+                        shown_forms = bytearray(cur[4])
+                        for sp in range(1, 650):
+                            b_idx = (sp - 1) >> 3
+                            b_bit = 1 << ((sp - 1) & 7)
+                            if sp in female_only:
+                                seen_f[b_idx] |= b_bit
+                            else:
+                                seen_m[b_idx] |= b_bit
+                            has_shown = any(shown_all[k * 84 + b_idx] & b_bit for k in range(4))
+                            if not has_shown:
+                                target_k = 1 if sp in female_only else 0
+                                shown_all[target_k * 84 + b_idx] |= b_bit
+                        for f_off, f_cnt in form_spans:
+                            seen_forms[f_off >> 3] |= 1 << (f_off & 7)
+                            has_form = any(
+                                (shown_forms[bank * 11 + ((f_off + j) >> 3)] & (1 << ((f_off + j) & 7)))
+                                for bank in range(2)
+                                for j in range(f_cnt)
+                            )
+                            if not has_form:
+                                shown_forms[f_off >> 3] |= 1 << (f_off & 7)
+                        writes = []
+                        if bytes(seen_m) != cur[0]:
+                            writes.append((seen_male_addr, bytes(seen_m), self.ram_Segment))
+                        if bytes(seen_f) != cur[1]:
+                            writes.append((seen_female_addr, bytes(seen_f), self.ram_Segment))
+                        if bytes(shown_all[:168]) != cur[2][:168]:
+                            writes.append((shown_base_addr, bytes(shown_all[:168]), self.ram_Segment))
+                        if bytes(seen_forms) != cur[3]:
+                            writes.append((seen_forms_addr, bytes(seen_forms), self.ram_Segment))
+                        if bytes(shown_forms[:11]) != cur[4][:11]:
+                            writes.append((shown_forms_addr, bytes(shown_forms[:11]), self.ram_Segment))
+                        if writes:
+                            await bizhawk.write(ctx.bizhawk_ctx, writes)
+                        self._all_seen_applied = True
+                except Exception:
+                    pass
+
+            # Apply custom starting_money once on a fresh save (tracked via var 16787 bit 14)
+            if (
+                not getattr(self, "is_battle", False)
+                and self.data_address_confirmed
+                and not getattr(self, "_starting_money_checked", False)
+            ):
+                target_money = int(ctx.slot_data.get("starting_money", opts.get("starting_money", 3000)))
+                if target_money == 3000:
+                    self._starting_money_checked = True
+                else:
+                    try:
+                        qol_val = await self.read_var(ctx, 16787)
+                        if qol_val is not None:
+                            if not (qol_val & 0x4000):
+                                clamped = max(0, min(999999, target_money))
+                                money_addr = self.save_data_address + 0x21100
+                                await bizhawk.write(
+                                    ctx.bizhawk_ctx,
+                                    [(money_addr, clamped.to_bytes(4, "little"), self.ram_Segment)],
+                                )
+                                # Mark bit 14 set (preserve existing QoL bits, or initialize with bit 15 if 0)
+                                new_qol = qol_val | 0x4000
+                                if not (new_qol & 0x8000):
+                                    # Build default QoL bitmask matching rom.py so bit 15 is valid
+                                    default_bits = 0
+                                    if bool(opts.get("instant_text", True)): default_bits |= 0x0001
+                                    if bool(opts.get("remove_surf_bike_music", True)): default_bits |= 0x0002
+                                    if bool(opts.get("tmhm_fully_compatible", False)): default_bits |= 0x0004
+                                    if bool(opts.get("max_friendship", True)): default_bits |= 0x0008
+                                    if bool(opts.get("fast_eggs", opts.get("fast_hatch", True))): default_bits |= 0x0010
+                                    if bool(opts.get("low_hp_music", True)): default_bits |= 0x0020
+                                    if bool(opts.get("gym_final_mon_music", True)): default_bits |= 0x0040
+                                    if bool(opts.get("skip_nicknames", False)): default_bits |= 0x0080
+                                    if bool(opts.get("skip_dex_registration", False)): default_bits |= 0x0100
+                                    if bool(opts.get("fast_hp_bars", False)): default_bits |= 0x0200
+                                    if bool(opts.get("more_uncaught_encounters", False)): default_bits |= 0x0400
+                                    if bool(opts.get("catch_exp", False)): default_bits |= 0x0800
+                                    if bool(opts.get("short_fanfares", False)): default_bits |= 0x1000
+                                    if bool(opts.get("fast_level_up", False)): default_bits |= 0x4000
+                                    new_qol = 0x8000 | default_bits
+                                await self.write_var(ctx, 16787, new_qol)
+                            self._starting_money_checked = True
+                    except Exception:
+                        pass
 
         except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, Exception):
             pass

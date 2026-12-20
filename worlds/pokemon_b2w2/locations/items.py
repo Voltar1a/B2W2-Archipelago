@@ -241,11 +241,11 @@ OVERWORLD_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int
     'PWT - Item at the end of the western pier': (100071, 1171, 'PWT', None),
 
     # Pinwheel Forest
-    'Pinwheel Forest Inside - Item centre inner forest accessed with Surf from the east': (100258, 1358, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Item centre inner forest accessed with Surf from the east': (100258, 1358, 'Pinwheel Forest - East', None),
     'Pinwheel Forest Inside - Item north inner forest northeast of Veterans': (100259, 1359, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Item south inner forest': (100260, 1360, 'Pinwheel Forest', None),
-    'Pinwheel Forest Inside - Item eastern edge of area': (100262, 1362, 'Pinwheel Forest', None),
-    'Pinwheel Forest Inside - Item northeast west of Rumination Field': (100263, 1363, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Item eastern edge of area': (100262, 1362, 'Pinwheel Forest - East', None),
+    'Pinwheel Forest Inside - Item northeast west of Rumination Field': (100263, 1363, 'Pinwheel Forest - East', None),
     'Pinwheel Forest Inside - Item northeast inner forest next to leaf pile': (100264, 1364, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Item southwest inner forest': (100265, 1365, 'Pinwheel Forest', None),
     'Pinwheel Forest Inside - Item west inner forest northwest of Youngster': (100266, 1366, 'Pinwheel Forest', None),
@@ -275,7 +275,7 @@ OVERWORLD_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int
     # Relic Passage
     'Relic Passage - Item Castelia section west of female Scientist accessed from the east': (100040, 1140, 'Relic Passage (Castelia)', None),
     'Relic Passage - Item Castelia section north of male Scientist in the middle': (100383, 1483, 'Relic Passage (Castelia)', None),
-    'Relic Passage - Item Castelia section near ledges (from Driftveil)': (100041, 1141, 'Relic Passage', None),
+    'Relic Passage - Item Castelia section near ledges from the northwest': (100041, 1141, 'Relic Passage', None),
     'Relic Passage - Item middle section eastern separate room upper item': (100042, 1142, 'Relic Passage - Strength', None),
     'Relic Passage - Item middle section eastern separate room middle item': (100043, 1143, 'Relic Passage - Strength', None),
     'Relic Passage - Item middle section eastern separate room lower item': (100044, 1144, 'Relic Passage - Strength', None),
@@ -525,12 +525,12 @@ OVERWORLD_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int
     'Victory Road Approach to N\'s Castle - Item centre': (100322, 1422, 'Victory Road - Strength', None),
 
     # Village Bridge
-    'Village Bridge - Item in the southwest grass': (100148, 1248, 'Village Bridge', None),
-    'Village Bridge - Item on the central island below the bridge': (100149, 1249, 'Village Bridge', None),
-    'Village Bridge - Item on the isle on the north part of the river': (100150, 1250, 'Village Bridge', None),
-    'Village Bridge - Item on the tennis court in the southeast': (100151, 1251, 'Village Bridge', None),
-    'Village Bridge - Item in the northeast corner': (100152, 1252, 'Village Bridge', None),
-    'Village Bridge - Item east of the basketball court in the northwest': (100153, 1253, 'Village Bridge', None),
+    'Village Bridge - Item in the southwest grass': (100148, 1248, 'Village Bridge - West', None),
+    'Village Bridge - Item on the central island below the bridge': (100149, 1249, 'Village Bridge - East', None),
+    'Village Bridge - Item on the isle on the north part of the river': (100150, 1250, 'Village Bridge - East', None),
+    'Village Bridge - Item on the tennis court in the southeast': (100151, 1251, 'Village Bridge - East', None),
+    'Village Bridge - Item in the northeast corner': (100152, 1252, 'Village Bridge - East', None),
+    'Village Bridge - Item east of the basketball court in the northwest': (100153, 1253, 'Village Bridge - West', None),
 
     # Virbank City
     'Virbank City - Item inside house near Pokéstar Studios entrance': (100022, 1122, 'Virbank City', None),
@@ -664,10 +664,10 @@ HIDDEN_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, i
     'Pinwheel Forest Outside - Hidden item in a puddle in the south': (200043, 2863, 'Pinwheel Forest Outside', None),
     'Pinwheel Forest Outside - Hidden item northeast behind northern fence': (200044, 2864, 'Pinwheel Forest Outside', None),
     'Pinwheel Forest Outside - Hidden item on the eastern part of ledge in southeast': (200045, 2865, 'Pinwheel Forest Outside', None),
-    'Pinwheel Forest Inside - Hidden item in northeast east of Rumination Field': (200046, 2866, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Hidden item in northeast east of Rumination Field': (200046, 2866, 'Pinwheel Forest - East', None),
     'Pinwheel Forest Inside - Hidden item in centre west of Lass and Youngster': (200047, 2867, 'Pinwheel Forest', None),
-    'Pinwheel Forest Inside - Hidden item east of the bridge near Surf section': (200048, 2868, 'Pinwheel Forest', None),
-    'Pinwheel Forest Inside - Hidden item east near the bridge in southwest of dark grass': (200049, 2869, 'Pinwheel Forest', None),
+    'Pinwheel Forest Inside - Hidden item east of the bridge near Surf section': (200048, 2868, 'Pinwheel Forest - East', None),
+    'Pinwheel Forest Inside - Hidden item east near the bridge in southwest of dark grass': (200049, 2869, 'Pinwheel Forest - East', None),
     'Pinwheel Forest Inside - Hidden item southwest west of Youngster': (200050, 2870, 'Pinwheel Forest', None),
 
     # Relic Castle
@@ -841,9 +841,9 @@ HIDDEN_ITEM_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, i
     'Victory Road Section 4 (Mountain) - Hidden item southeast of League gate in rock': (200216, 2929, 'Victory Road - Strength', None),
 
     # Village Bridge
-    'Village Bridge - Hidden item in the trash can in the northwest corner': (200125, 2945, 'Village Bridge', None),
-    'Village Bridge - Hidden item in the southwest grass': (200126, 2946, 'Village Bridge', None),
-    'Village Bridge - Hidden item in the northwest of the dark grass in the northeast': (200127, 2947, 'Village Bridge', None),
+    'Village Bridge - Hidden item in the trash can in the northwest corner': (200125, 2945, 'Village Bridge - West', None),
+    'Village Bridge - Hidden item in the southwest grass': (200126, 2946, 'Village Bridge - West', None),
+    'Village Bridge - Hidden item in the northwest of the dark grass in the northeast': (200127, 2947, 'Village Bridge - East', None),
 
     # Virbank City
     'Virbank City - Hidden item in trash can west of nursery': (200040, 2860, 'Virbank City', None),

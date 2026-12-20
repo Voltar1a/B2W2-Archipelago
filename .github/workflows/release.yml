@@ -1,12 +1,16 @@
 name: Release
 on:
   push:
-    branches: [main]
+    branches: [main, v0.2.0]
   workflow_dispatch:
     inputs:
       version:
         required: false
         default: ""
+      prerelease:
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -22,13 +26,32 @@ jobs:
           python-version: "3.11"
       - id: v
         shell: python
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          INPUT_PRERELEASE: ${{ github.event.inputs.prerelease }}
+          REPO: ${{ github.repository }}
         run: |
-          import json, os, pathlib, re, zipfile
+          import json, os, pathlib, re, subprocess, zipfile
           mp = "worlds/pokemon_b2w2/archipelago.json"
           m = json.load(open(mp, encoding="utf-8"))
           cur = m["world_version"].strip().lstrip("v")
-          ovr = "${{ github.event.inputs.version }}".strip().lstrip("v")
-          ver = ovr or cur
+          ovr = os.environ.get("INPUT_VERSION", "").strip().lstrip("v")
+          ref_name = os.environ.get("GITHUB_REF_NAME", "")
+          pre_input = os.environ.get("INPUT_PRERELEASE", "").lower() == "true"
+          is_pre = pre_input or (ref_name != "main") or ("-" in ovr)
+          if ovr:
+              tag = f"v{ovr}"
+              changelog_ver = ovr.split("-", 1)[0]
+          elif is_pre:
+              out = subprocess.check_output(["git", "tag", "-l", f"v{cur}-pre.*"], text=True)
+              pat = re.compile(rf"^v{re.escape(cur)}-pre\.(\d+)$")
+              nums = [int(mt.group(1)) for line in out.splitlines() if (mt := pat.match(line.strip()))]
+              next_n = max(nums, default=0) + 1
+              tag = f"v{cur}-pre.{next_n}"
+              changelog_ver = cur
+          else:
+              tag = f"v{cur}"
+              changelog_ver = cur
           wd = pathlib.Path("worlds/pokemon_b2w2")
           ex_d, ex_e, ex_f = {"__pycache__", ".pytest_cache", ".git", ".idea", ".vscode", "scratch"}, {".pyc", ".pyo", ".nds", ".apb2w2", ".zip"}, {".gitignore", "essay.txt"}
           with zipfile.ZipFile("pokemon_b2w2.apworld", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
@@ -39,21 +62,35 @@ jobs:
                           fp = pathlib.Path(r) / fn
                           zf.write(fp, f"pokemon_b2w2/{fp.relative_to(wd).as_posix()}")
           cl = open("worlds/pokemon_b2w2/docs/changelog.md", encoding="utf-8").read()
-          rx = re.search(rf"^##\s+v?{re.escape(ver)}\b.*?\n(.*?)(?=\n##\s+|\Z)", cl, re.M | re.S)
-          notes = rx.group(1).strip() if rx else f"See [changelog.md](https://github.com/${{ github.repository }}/blob/main/worlds/pokemon_b2w2/docs/changelog.md)."
+          rx = re.search(rf"^##\s+v?{re.escape(changelog_ver)}\b.*?\n(.*?)(?=\n##\s+|\Z)", cl, re.M | re.S)
+          repo = os.environ.get("REPO", "")
+          fallback_ref = ref_name or "main"
+          notes = rx.group(1).strip() if rx else f"See [changelog.md](https://github.com/{repo}/blob/{fallback_ref}/worlds/pokemon_b2w2/docs/changelog.md)."
           open("release_notes.md", "w", encoding="utf-8").write(notes + "\n")
-          open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8").write(f"tag=v{ver}\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as gho:
+              gho.write(f"tag={tag}\n")
+              gho.write(f"prerelease={'true' if is_pre else 'false'}\n")
       - env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          T: ${{ steps.v.outputs.tag }}
+          IS_PRE: ${{ steps.v.outputs.prerelease }}
         run: |
-          T="${{ steps.v.outputs.tag }}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -f "$T"
           git push origin "$T" --force
+          if [ "$IS_PRE" = "true" ]; then
+            TITLE="Pokemon B2W2 Archipelago $T (Pre-release)"
+          else
+            TITLE="Pokemon B2W2 Archipelago $T"
+          fi
           if gh release view "$T" >/dev/null 2>&1; then
-            gh release edit "$T" --draft=false --title "Pokemon B2W2 Archipelago $T" --notes-file release_notes.md
+            gh release edit "$T" --draft=false --prerelease="$IS_PRE" --title "$TITLE" --notes-file release_notes.md
             gh release upload "$T" pokemon_b2w2.apworld --clobber
           else
-            gh release create "$T" pokemon_b2w2.apworld --title "Pokemon B2W2 Archipelago $T" --notes-file release_notes.md
+            if [ "$IS_PRE" = "true" ]; then
+              gh release create "$T" pokemon_b2w2.apworld --prerelease --title "$TITLE" --notes-file release_notes.md
+            else
+              gh release create "$T" pokemon_b2w2.apworld --title "$TITLE" --notes-file release_notes.md
+            fi
           fi

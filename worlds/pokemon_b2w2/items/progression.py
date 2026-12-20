@@ -47,6 +47,10 @@ PROGRESSION_ITEM_TABLE: dict[str, ItemInfo] = {
     "Friday":            ItemInfo(400125, 5, "special", ItemClassification.progression),
     "Saturday":          ItemInfo(400126, 6, "special", ItemClassification.progression),
 
+    # Unova Link Regi Chamber Keys (Rock Peak is unlocked by default)
+    "Iron Key":          ItemInfo(400130, 0, "special", ItemClassification.progression),
+    "Iceberg Key":       ItemInfo(400131, 1, "special", ItemClassification.progression),
+
     # Progression and travel items
     "Town Map":         ItemInfo(100442, 0x01BA, "key_items", ItemClassification.useful),
     "Super Rod":        ItemInfo(100447, 0x01BF, "key_items", ItemClassification.progression),
@@ -69,4 +73,13 @@ PROGRESSION_ITEM_TABLE: dict[str, ItemInfo] = {
     "Grubby Hanky":     ItemInfo(100634, 0x027A, "key_items", ItemClassification.progression),
     "Colress MCHN":     ItemInfo(100635, 0x027B, "key_items", ItemClassification.progression),
     "Permit":           ItemInfo(100630, 0x0276, "key_items", ItemClassification.progression),
+    "Explorer Kit":     ItemInfo(100428, 0x01AC, "key_items", ItemClassification.progression),
+    "Storage Key":      ItemInfo(100463, 0x01CF, "key_items", ItemClassification.progression),
+    "Enigma Stone":     ItemInfo(100536, 0x0218, "key_items", ItemClassification.progression),
+    "Parcel":           ItemInfo(100459, 0x01CB, "key_items", ItemClassification.progression),
+    "Rule Book":        ItemInfo(100430, 0x01AE, "key_items", ItemClassification.progression),
+    "GB Sounds":        ItemInfo(100502, 0x01F6, "key_items", ItemClassification.progression),
+    "Vs. Recorder":     ItemInfo(100465, 0x01D1, "key_items", ItemClassification.progression),
+    "Machine Part":     ItemInfo(100481, 0x01E1, "key_items", ItemClassification.progression),
+    "Journal":          ItemInfo(100433, 0x01B1, "key_items", ItemClassification.progression),
 }

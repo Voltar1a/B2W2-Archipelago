@@ -34,6 +34,8 @@ def get_method(client: "PokemonB2W2Client", ctx: "BizHawkClientContext") -> Call
                 all_goals.append(check_legendary_hunt)
             case "tmhm_hunt":
                 all_goals.append(tmhm_hunt)
+            case "living_legend":
+                all_goals.append(check_living_legend)
             case _:
                 all_goals.append(become_champion)
 
@@ -74,13 +76,6 @@ def is_trainer_defeated(trainer: str, client: "PokemonB2W2Client") -> bool:
             return bool(client.get_flag(2056) or client.get_flag(2301))
         case "gamefreak_morimoto":
             return bool(client.get_flag(1660))
-        case "gamefreak_nishino":
-            return bool(client.get_flag(2111))
-        case "hugh":
-            return any(
-                client.get_flag(f)
-                for f in (2213, 2214, 2215, 2216, 2217, 2218)
-            )
         case "ghetsis":
             return bool(client.get_flag(1865) or client.get_flag(885))
         case _:
@@ -91,53 +86,71 @@ async def check_top_trainers(client: "PokemonB2W2Client", ctx: "BizHawkClientCon
     # Defeat of required count of selected top trainers
     required = _get_opt(ctx, "top_trainers_required", 5)
     allowed = _get_opt(ctx, "top_trainers_allowed", [
-        "ghetsis", "cynthia", "hugh", "alder", "gamefreak_morimoto",
-        "gamefreak_nishino", "n", "colress", "league_rematch", "benga"
+        "ghetsis", "cynthia", "alder", "gamefreak_morimoto",
+        "n", "colress", "league_rematch", "benga"
     ])
     defeated_count = sum(1 for t in allowed if is_trainer_defeated(t, client))
     return defeated_count >= required
 
 
-def is_legendary_defeated(loc: str, client: "PokemonB2W2Client") -> bool:
+async def check_living_legend(client: "PokemonB2W2Client", ctx: "BizHawkClientContext") -> bool:
+    if not client.get_flag(2635):  # Red (Nature Preserve)
+        return False
+    champ_flags = {
+        "kanto": 2633,   # Blue
+        "johto": 2625,   # Lance
+        "hoenn": 2634,   # Steven
+        "sinnoh": 1976,  # Cynthia
+    }
+    required = min(int(_get_opt(ctx, "living_legend_champions_required", 4)), 4)
+    defeated = sum(1 for f in champ_flags.values() if client.get_flag(f))
+    return defeated >= required
+
+
+def is_legendary_defeated(loc: str, client: "PokemonB2W2Client", is_white2: bool | None = None) -> bool:
     # Stationary encounter at the specified location was defeated or captured
     get_var = getattr(client, "get_var", lambda _v: 0)
     match loc:
         case "volcarona":
-            return bool(client.get_flag(928) or client.get_flag(404) or client.get_flag(403))
+            return bool(client.get_flag(2690) or client.get_flag(403))
         case "haxorus":
-            return bool(client.get_flag(946) or client.get_flag(420))
+            return bool(client.get_flag(2691) or client.get_flag(420))
         case "cobalion":
-            return bool(client.get_flag(802) or client.get_flag(302) or client.get_flag(303))
+            return bool(client.get_flag(2692) or client.get_flag(303))
         case "virizion":
-            return bool(client.get_flag(801) or client.get_flag(300) or client.get_flag(301))
+            return bool(client.get_flag(2693) or client.get_flag(301))
         case "terrakion":
-            return bool(client.get_flag(330) or (get_var(16611) == 2 and client.get_flag(810)))
-        case "zekrom_reshiram":
-            return bool(client.get_flag(234) or (get_var(16667) == 2 and client.get_flag(667)))
+            return bool(client.get_flag(2694) or client.get_flag(330))
         case "kyurem":
-            return bool(client.get_flag(249) or client.get_flag(481) or (client.get_flag(480) and client.get_flag(1004)))
-        case "latios_latias":
-            return bool(client.get_flag(374) or (get_var(16652) == 6 and client.get_flag(853)))
-        case "uxie":
-            return bool(client.get_flag(396) or (get_var(16662) == 3 and client.get_flag(918)))
+            return bool(client.get_flag(2695) or client.get_flag(249) or client.get_flag(481))
+        case "zekrom":
+            return bool(client.get_flag(2696) or client.get_flag(2420))
+        case "reshiram":
+            return bool(client.get_flag(2697) or client.get_flag(2421))
+        case "zekrom_reshiram":
+            return bool(client.get_flag(2696) or client.get_flag(2697) or client.get_flag(2420) or client.get_flag(2421) or client.get_flag(234))
         case "mesprit":
-            return bool(client.get_flag(397) or (get_var(16663) == 3 and client.get_flag(919)))
+            return bool(client.get_flag(2698) or client.get_flag(397))
         case "azelf":
-            return bool(client.get_flag(398) or (get_var(16664) == 3 and client.get_flag(920)))
+            return bool(client.get_flag(2699) or client.get_flag(398))
+        case "uxie":
+            return bool(client.get_flag(2700) or client.get_flag(396))
         case "heatran":
-            return bool(client.get_flag(380) or (get_var(16500) == 3 and client.get_flag(900)))
+            return bool(client.get_flag(2701) or client.get_flag(380))
         case "cresselia":
-            return bool(client.get_flag(379) or (get_var(16499) == 3 and client.get_flag(897)))
+            return bool(client.get_flag(2702) or client.get_flag(379))
         case "regirock":
-            return bool(client.get_flag(922) or client.get_flag(400))
+            return bool(client.get_flag(2703) or client.get_flag(400))
         case "registeel_regice":
-            return bool(client.get_flag(921) or client.get_flag(399) or client.get_flag(923) or client.get_flag(401))
-        case "regice":
-            return bool(client.get_flag(921) or client.get_flag(399))
+            return bool(client.get_flag(2704) or client.get_flag(2705) or client.get_flag(399) or client.get_flag(401))
         case "registeel":
-            return bool(client.get_flag(923) or client.get_flag(401))
+            return bool(client.get_flag(2704) or client.get_flag(401))
+        case "regice":
+            return bool(client.get_flag(2705) or client.get_flag(399))
         case "regigigas":
-            return bool(client.get_flag(924) or client.get_flag(402))
+            return bool(client.get_flag(2706) or client.get_flag(402))
+        case "latios_latias":
+            return bool(client.get_flag(2707) or client.get_flag(374))
         case _:
             return False
 
@@ -146,14 +159,16 @@ async def check_legendary_hunt(client: "PokemonB2W2Client", ctx: "BizHawkClientC
     # Defeat or capture of required count of stationary legendaries across Unova
     required = _get_opt(ctx, "legendary_hunt_required", 3)
     allowed = _get_opt(ctx, "legendary_hunt_allowed", [
-        "volcarona", "haxorus", "cobalion", "virizion", "terrakion", "kyurem", "zekrom_reshiram",
+        "volcarona", "haxorus", "cobalion", "virizion", "terrakion", "kyurem", "zekrom", "reshiram",
         "mesprit", "azelf", "uxie", "heatran", "cresselia",
-        "regirock", "registeel_regice", "latios_latias"
+        "regirock", "registeel", "regice", "regigigas", "latios_latias"
     ])
+    ver_opt = str(_get_opt(ctx, "version", "")).strip().lower()
+    is_white2 = True if ver_opt in ("white2", "white_2", "w2", "1") else (False if ver_opt in ("black2", "black_2", "b2", "0") else None)
     cleared = getattr(client, "_cleared_legendaries", None)
     defeated_count = 0
     for loc in allowed:
-        if (cleared is not None and loc in cleared) or is_legendary_defeated(loc, client):
+        if (cleared is not None and loc in cleared) or is_legendary_defeated(loc, client, is_white2=is_white2):
             if cleared is not None:
                 cleared.add(loc)
             defeated_count += 1

@@ -12,17 +12,17 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("Client")
 
-# Tracked events bitmap
+# Tracked events bitmap (bits 0..59 preserved in-place for backwards compatibility; new events appended)
 TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
-    # Gym leaders (1-8)
-    ("event_defeat_cheren", lambda c: bool((getattr(c, "_last_badges_byte", 0) & 1) or c.get_flag(2284) or c.get_flag(1676) or c.get_flag(1891))),
-    ("event_defeat_roxie", lambda c: bool((getattr(c, "_last_badges_byte", 0) & 2) or c.get_flag(2287))),
-    ("event_defeat_burgh", lambda c: bool((getattr(c, "_last_badges_byte", 0) & 4) or c.get_flag(2286) or c.get_flag(1674))),
-    ("event_defeat_elesa", lambda c: bool((getattr(c, "_last_badges_byte", 0) & 8) or c.get_flag(2288))),
-    ("event_defeat_clay", lambda c: bool((getattr(c, "_last_badges_byte", 0) & 16) or c.get_flag(2289))),
-    ("event_defeat_skyla", lambda c: bool((getattr(c, "_last_badges_byte", 0) & 32) or c.get_flag(2290))),
-    ("event_defeat_drayden", lambda c: bool((getattr(c, "_last_badges_byte", 0) & 64) or c.get_flag(2292))),
-    ("event_defeat_marlon", lambda c: bool((getattr(c, "_last_badges_byte", 0) & 128) or c.get_flag(2293))),
+    # Gym leaders (1-8) - check actual defeat/clear flags (not badge bitmask, which includes received AP badges)
+    ("event_defeat_cheren", lambda c: bool(c.get_flag(2414) or c.get_flag(1676) or c.get_flag(2284))),
+    ("event_defeat_roxie", lambda c: bool(c.get_flag(2415) or c.get_flag(1677) or c.get_flag(2285))),
+    ("event_defeat_burgh", lambda c: bool(c.get_flag(2416) or c.get_flag(1674) or c.get_flag(2286))),
+    ("event_defeat_elesa", lambda c: bool(c.get_flag(2417) or c.get_flag(1673) or c.get_flag(2287))),
+    ("event_defeat_clay", lambda c: bool(c.get_flag(2418) or c.get_flag(1678) or c.get_flag(2288))),
+    ("event_defeat_skyla", lambda c: bool(c.get_flag(2419) or c.get_flag(1675) or c.get_flag(2289))),
+    ("event_defeat_drayden", lambda c: bool(c.get_flag(2420) or c.get_flag(1679) or c.get_flag(2290))),
+    ("event_defeat_marlon", lambda c: bool(c.get_flag(2421) or c.get_flag(1680) or c.get_flag(2291))),
 
     # Elite Four & Champion
     ("event_defeat_shauntal", lambda c: bool(c.get_flag(1558) or c.get_flag(2292) or c.get_flag(1663) or c.get_flag(2297))),
@@ -77,6 +77,36 @@ TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
     ("event_catch_regice", lambda c: is_legendary_defeated("regice", c)),
     ("event_catch_registeel", lambda c: is_legendary_defeated("registeel", c)),
     ("event_catch_regigigas", lambda c: is_legendary_defeated("regigigas", c)),
+
+    # Extended story, quest & postgame unlock chains (bits 60+) - only events that gate checks/areas
+    ("event_floccesy_ranch_cleared", lambda c: bool(c.get_var(16549) >= 3 or c.get_flag(2371))),          # unlocks Alder's House, Mr. Medal, Route 19 Alder gift
+    ("event_pokestar_studios_cleared", lambda c: bool(c.get_var(16557) >= 2 or c.get_var(16650) >= 3 or c.get_flag(2440))),  # unlocks Virbank Harbour Grunt
+    ("event_virbank_harbour_grunt", lambda c: bool(c.get_var(16556) >= 5 or c.get_flag(724))),            # unlocks Route 20 Plasma Grunt
+    ("event_driftveil_rood", lambda c: bool(c.get_var(16579) >= 3 or c.get_flag(719))),                   # unlocks N's Zorua gift
+    ("event_pwt_tournament_cleared", lambda c: bool(c.get_var(16582) >= 2)),                              # docks PWT Plasma Frigate
+    ("event_pwt_frigate_cleared", lambda c: bool(c.get_var(16582) >= 5 or c.get_flag(962) or c.get_var(16585) >= 1)),  # unlocks Route 6 Cheren gift
+    ("event_opelucid_frozen", lambda c: bool(c.get_var(16599) >= 1 or c.get_flag(800))),                  # spawns 3 Frozen Opelucid Grunts & Shadow Triad
+    ("event_opelucid_grunts_cleared", lambda c: bool(c.get_flag(2105) and c.get_flag(2106) and c.get_flag(2107))),  # unlocks Frozen Opelucid Zinzolin
+    ("event_giant_chasm_frigate_cleared", lambda c: bool(c.get_flag(885) or c.get_flag(1864))),           # unlocks Giant Chasm Post-Frigate crater
+    ("event_hall_of_fame", lambda c: bool(c.get_flag(0x1D4))),                                            # unlocks Postgame & N's Castle
+    ("event_n_castle_cleared", lambda c: bool(c.get_flag(1708) or c.get_var(16712) >= 1)),                # unlocks N's Dark/Light Stone gift
+    ("event_dragonspiral_dragon_awakened", lambda c: bool(c.get_flag(667) or c.get_flag(234) or is_legendary_defeated("zekrom_reshiram", c))),  # unlocks Kyurem & DNA Splicers
+    ("event_defeat_hugh_undella_postgame", lambda c: bool(c.get_flag(2213) or c.get_flag(2214) or c.get_flag(2215) or c.get_flag(414))),  # unlocks Driftveil Hugh rematch & Undella Zinzolin gift
+    ("event_pinwheel_gorm", lambda c: bool(c.get_flag(908) or c.get_flag(999))),                          # unlocks Pinwheel Cheren gift (and East Pinwheel when extra_logic=off)
+    ("event_cave_of_being_opened", lambda c: bool(c.get_var(16662) >= 1)),                                # releases Uxie, Mesprit & Azelf
+    ("event_regis_unlocked", lambda c: bool(c.get_flag(922) and c.get_flag(921) and c.get_flag(923))),    # unlocks Regigigas in Twist Mountain
+]
+
+# World Leaders bitmap (37 bits: 32 Gym Leaders + 4 Regional Champions + Red, flags 2600..2635 & Cynthia 1976)
+WORLD_LEADER_EVENTS: list[tuple[str, int]] = [
+    ("wl_flag_" + str(f), f) for f in range(2600, 2636)
+] + [("wl_cynthia", 1976)]
+
+# Town Fly unlock flags bitmap (matching TOWN_FLY_DATA order in patch/aptransceiver.py)
+FLY_UNLOCK_FLAGS: list[int] = [
+    2488, 2491, 2489, 2469, 2476, 2477, 2478, 2471,
+    2479, 2492, 2485, 2482, 2481, 2490, 2530, 2483,
+    2484, 2480, 2475, 2474, 2473, 2472, 2486,
 ]
 
 
@@ -221,6 +251,39 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
             "operations": [{"operation": "replace", "value": local_tracked_events & 0xFFFFFFFF}],
         })
         client.local_tracked_events = local_tracked_events
+
+    # Evaluate World Leaders bitmap (chunked into 32-bit ints)
+    local_wl_events = 0
+    for idx, (_, flag_id) in enumerate(WORLD_LEADER_EVENTS):
+        if client.get_flag(flag_id):
+            local_wl_events |= (1 << idx)
+    if local_wl_events != getattr(client, "local_wl_events", None):
+        wl_chunks = (len(WORLD_LEADER_EVENTS) + 31) // 32
+        for chunk in range(wl_chunks):
+            chunk_val = (local_wl_events >> (chunk * 32)) & 0xFFFFFFFF
+            packages.append({
+                "cmd": "Set",
+                "key": f"pokemon_b2w2_world_leaders_{ctx.team}_{ctx.slot}_{chunk}",
+                "default": 0,
+                "want_reply": False,
+                "operations": [{"operation": "replace", "value": chunk_val}],
+            })
+        client.local_wl_events = local_wl_events
+
+    # Evaluate Fly unlock flags bitmap
+    local_fly_flags = 0
+    for idx, flag_id in enumerate(FLY_UNLOCK_FLAGS):
+        if client.get_flag(flag_id):
+            local_fly_flags |= (1 << idx)
+    if local_fly_flags != getattr(client, "local_fly_flags", None):
+        packages.append({
+            "cmd": "Set",
+            "key": f"pokemon_b2w2_fly_flags_{ctx.team}_{ctx.slot}",
+            "default": 0,
+            "want_reply": False,
+            "operations": [{"operation": "replace", "value": local_fly_flags}],
+        })
+        client.local_fly_flags = local_fly_flags
 
     if packages:
         await ctx.send_msgs(packages)

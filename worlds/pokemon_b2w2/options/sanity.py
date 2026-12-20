@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 import random
-from typing import Any, Iterable, Self, Dict
+from typing import Any, Iterable, Self
 
-from Options import Range, Toggle, DefaultOnToggle, Choice, OptionError
+from Options import Range, Toggle, DefaultOnToggle, OptionError
 from .common import ExtendedOptionCounter
 
 dex_by_name: dict[str, int] = {}
@@ -141,12 +141,12 @@ class Trainersanity(Range):
     """
     Adds location checks for defeating individual trainers throughout Unova.
     - 0 (or false): Disabled (no trainer checks).
-    - 1 to 516: Randomly selects that exact number of trainers as location checks.
-    - 516 (or true): All trainers throughout Unova are location checks.
+    - 1 to 593: Selects that exact number of trainers as location checks (capped at eligible trainers: up to 558 without World Leaders, 594 with World Leaders).
+    - 594 (or true): All eligible trainers (and all 36 spawned World Leaders if enabled) are location checks.
     """
     display_name = "Trainersanity"
     range_start = 0
-    range_end = 516
+    range_end = 594
     default = 0
 
     @classmethod
@@ -154,6 +154,18 @@ class Trainersanity(Range):
         if isinstance(data, bool):
             return cls(cls.range_end if data else 0)
         return super().from_any(data)
+
+
+class TrainersanityPrioritiseBosses(DefaultOnToggle):
+    """
+    When Trainersanity is set to a partial count, prioritises selecting bosses first in order:
+    1. World Leaders (36 if enabled: 32 Gym Leaders + 4 Champion battles — Lance, Blue, Steven & Wallace, Red; Cynthia is counted under Story Bosses)
+    2. Story Bosses (31: Hugh, Colress, Ghetsis, Zinzolin, Shadow Triad, Subway Bosses, Alder, Cynthia, N, Game Freak; cumulative 67 with World Leaders / 31 without)
+    3. Gym Leaders (8; cumulative 75 with World Leaders / 39 without)
+    4. Elite Four & Champion Iris (10: 5 initial + 5 rematch; cumulative 85 with World Leaders / 49 without)
+    5. Normal trainers (remaining slots, up to 558 without World Leaders / 594 with World Leaders)
+    """
+    display_name = "Trainersanity Prioritise Bosses"
 
 
 class Trainercountsanity(ExtendedOptionCounter):
@@ -226,27 +238,19 @@ class PokestarStudiosChecks(Toggle):
     default = False
 
 
-class ShuffleBadgeRewards(DefaultOnToggle):
+class ShuffleOverworldItems(DefaultOnToggle):
     """
-    Shuffles the 8 Gym Badges into the multiworld item pool.
-    - true: Badges are shuffled into the general item pool.
-    - false: Badges remain on their vanilla gym leaders.
+    Shuffles overworld item balls on the ground across Unova into the multiworld pool.
+    Note: Automatically enabled during generation if too few early checks are available
+    (e.g. NPC Gifts are off without enough Trainersanity or unrestricted Hidden Items,
+    or when using a randomised non-Aspertia starting town with NPC Gifts off).
     """
-    display_name = "Shuffle Badge Rewards" 
+    display_name = "Shuffle Overworld Items"
 
 
-# class ShuffleOverworldItems(DefaultOnToggle):
-#     """
-#     shuffles overworld item balls on the ground across unova into pool
-#     """
-#     display_name = "Shuffle Overworld Items"
-#
-#
-# class ShuffleNPCGifts(DefaultOnToggle):
-#     """
-#     shuffles items and tms given as gifts by npcs throughout unova into pool
-#     """
-#     display_name = "Shuffle NPC Gifts"
+class ShuffleNPCGifts(DefaultOnToggle):
+    """Shuffles items and TMs given as gifts by NPCs throughout Unova into the pool."""
+    display_name = "Shuffle NPC Gifts"
 
 
 class HiddenItems(Toggle):
