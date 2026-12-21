@@ -141,17 +141,24 @@ def patch_roadblock_scripts(script_narc: NARC, rom: Any | None = None) -> None:
             if idx6 != -1:
                 for k in range(idx6 + 1, min(idx6 + 40, len(s892.lines))):
                     if s892.lines[k].type == "command" and s892.lines[k].parts == ["ObjInitNPCGPos", 0, 1, 160, 2, 643]:
-                        s892.lines[k:k] = [
+                        # Move Jerome aside only when beaten (Flag 1726 == 1)
+                        s892.lines[k : k + 1] = [
                             Line("command", ["StackPushFlag", 1726]),
-                            Line("command", ["StackPushConst", 0]),
+                            Line("command", ["StackPushConst", 1]),
                             Line("command", ["StackCmp", 1]),
-                            Line("command", ["VMJumpIf", 255, "lbl_jerome_init_skip"]),
+                            Line("command", ["VMJumpIf", 255, "lbl_jerome_init_done"]),
+                            Line("command", ["ObjInitNPCGPos", 0, 1, 160, 2, 643]),
+                            Line("label", ["lbl_jerome_init_done"]),
                         ]
-                        s892.lines.insert(k + 5, Line("label", ["lbl_jerome_init_skip"]))
                         break
             idx0 = s892.find_label("scr0")
             if idx0 != -1:
+                # Capture approach direction in 32805 before scr0 turns the player North/South
                 s892.lines[idx0 + 1 : idx0 + 1] = [
+                    Line("command", ["FlagGet", 1726, 32776]),
+                    Line("command", ["WorkCmpConst", 32776, 1]),
+                    Line("command", ["VMJumpIf", 1, "lbl_jerome_already_done"]),
+                    Line("command", ["PlayerGetDir", 32805]),
                     Line("command", ["StoreBadge", 32776, 0]),
                     Line("command", ["WorkCmpConst", 32776, 1]),
                     Line("command", ["VMJumpIf", 1, "scr1"]),
@@ -182,6 +189,7 @@ def patch_roadblock_scripts(script_narc: NARC, rom: Any | None = None) -> None:
                     Line("label", ["lbl_jerome_pass"]),
                     Line("command", ["RTFinishSubEvents"]),
                     Line("command", ["ActorUnlockAll"]),
+                    Line("label", ["lbl_jerome_already_done"]),
                     Line("command", ["VMHalt"]),
                 ]
             idx2 = s892.find_label("scr2")
@@ -196,28 +204,34 @@ def patch_roadblock_scripts(script_narc: NARC, rom: Any | None = None) -> None:
                     Line("command", ["FlagGet", 2363, 32776]),
                     Line("command", ["WorkCmpConst", 32776, 1]),
                     Line("command", ["VMJumpIf", 1, "lbl_scr2_skip"]),
+                    Line("command", ["WorkSetConst", 16771, 1]),
                 ]
                 s892.lines.extend([
                     Line("label", ["lbl_scr2_skip"]),
-                    Line("command", ["WorkSetConst", 16555, 6]),
-                    Line("command", ["RTFinishSubEvents"]),
-                    Line("command", ["ActorUnlockAll"]),
+                    Line("command", ["WorkSetConst", 16771, 1]),
                     Line("command", ["VMHalt"]),
                 ])
             scr1_pos = s892.find_label("scr1")
             if scr1_pos != -1:
                 act_up = None
                 act_down = None
-                for k in range(scr1_pos, min(scr1_pos + 45, len(s892.lines))):
+                # Remove vanilla hardcoded turn-East (act2_19) on the player; face player toward Jerome by actual pos
+                for k in range(scr1_pos, min(scr1_pos + 30, len(s892.lines))):
+                    if s892.lines[k].type == "command" and s892.lines[k].parts == ["ActorCmdExec", 255, "act2_19"]:
+                        s892.lines[k] = Line("command", ["VMNop"])
+                        break
+                for k in range(scr1_pos, min(scr1_pos + 50, len(s892.lines))):
                     if s892.lines[k].type == "command" and s892.lines[k].parts == ["StackPushConst", 644]:
                         for m in range(k + 1, min(k + 8, len(s892.lines))):
                             if s892.lines[m].type == "command" and s892.lines[m].parts[0] == "ActorCmdExec" and s892.lines[m].parts[1] == 0:
                                 act_up = s892.lines[m].parts[2]
+                                s892.lines.insert(m + 1, Line("command", ["ActorCmdExec", 255, "act_jerome_p_down"]))
                                 break
                     elif s892.lines[k].type == "command" and s892.lines[k].parts == ["StackPushConst", 646]:
                         for m in range(k + 1, min(k + 8, len(s892.lines))):
                             if s892.lines[m].type == "command" and s892.lines[m].parts[0] == "ActorCmdExec" and s892.lines[m].parts[1] == 0:
                                 act_down = s892.lines[m].parts[2]
+                                s892.lines.insert(m + 1, Line("command", ["ActorCmdExec", 255, "act_jerome_p_up"]))
                                 break
                 for lbl_name, turn_cmd in ((act_up, "TurnN8F"), (act_down, "TurnS8F")):
                     if lbl_name:
@@ -227,6 +241,44 @@ def patch_roadblock_scripts(script_narc: NARC, rom: Any | None = None) -> None:
                             while end_idx < len(s892.lines) and s892.lines[end_idx].type == "action" and s892.lines[end_idx].parts[0] != "EndAction":
                                 end_idx += 1
                             s892.lines[a_idx + 1 : end_idx] = [Line("action", [turn_cmd, 1])]
+                s892.lines.extend([
+                    Line("label", ["act_jerome_p_up"]),
+                    Line("action", ["LookUp", 1]),
+                    Line("action", ["EndAction", 0]),
+                    Line("label", ["act_jerome_p_down"]),
+                    Line("action", ["LookDown", 1]),
+                    Line("action", ["EndAction", 0]),
+                ])
+            # Make Jerome push-back bidirectional in scr0 using saved approach dir (32805):
+            # if approached from Virbank (dir == 2 West), push East back toward Virbank & face Jerome East; else push West
+            scr0_end = s892.find_label("scr1")
+            if idx0 != -1 and scr0_end != -1:
+                for k in range(idx0, scr0_end):
+                    if s892.lines[k].type == "command" and s892.lines[k].parts == ["ActorCmdExec", 255, "act1_4"]:
+                        s892.lines[k : k + 1] = [
+                            Line("command", ["WorkCmpConst", 32805, 2]),
+                            Line("command", ["VMJumpIf", 1, "lbl_jerome_push_east"]),
+                            Line("command", ["ActorCmdExec", 255, "act1_4"]),
+                            Line("command", ["ActorCmdExec", 0, "act_jerome_face_west"]),
+                            Line("command", ["VMJump", "lbl_jerome_push_done"]),
+                            Line("label", ["lbl_jerome_push_east"]),
+                            Line("command", ["ActorCmdExec", 255, "act_jerome_push_east"]),
+                            Line("command", ["ActorCmdExec", 0, "act_jerome_face_east"]),
+                            Line("label", ["lbl_jerome_push_done"]),
+                        ]
+                        s892.lines.extend([
+                            Line("label", ["act_jerome_push_east"]),
+                            Line("action", ["WalkE8F", 1]),
+                            Line("action", ["EndAction", 0]),
+                            Line("label", ["act_jerome_face_east"]),
+                            Line("action", ["TurnE8F", 1]),
+                            Line("action", ["EndAction", 0]),
+                            Line("label", ["act_jerome_face_west"]),
+                            Line("action", ["TurnW8F", 1]),
+                            Line("action", ["EndAction", 0]),
+                        ])
+                        break
+
             script_narc.files[892] = bytes(assemble(s892))
 
             if rom is not None:
@@ -248,15 +300,32 @@ def patch_roadblock_scripts(script_narc: NARC, rom: Any | None = None) -> None:
                         import struct
                         f560 = bytearray(a126.files[560])
                         _, nf, nn, nw, nt = struct.unpack_from("<IBBBB", f560, 0)
-                        off_trig = 8 + nf * 20 + nn * 36 + nw * 20
+                        off_npc = 8 + nf * 20
+                        off_trig = off_npc + nn * 36 + nw * 20
                         modified_560 = False
+                        # Move Hugh (N21) and Cheren (N23) staging spots out of the Virbank entrance wall (173, 648)
+                        # into the off-screen north void (150, 630); scr2 repositions them via ActorSetGPos when triggered
+                        for staging_idx in (21, 23):
+                            if staging_idx < nn:
+                                n_off = off_npc + staging_idx * 36
+                                struct.pack_into("<2H", f560, n_off + 28, 150, 630)
+                                modified_560 = True
                         for t_idx in range(nt):
                             t_off = off_trig + t_idx * 22
                             if t_off + 22 > len(f560):
                                 break
                             scr_f, val_f, var_f = struct.unpack_from("<3H", f560, t_off)
                             x_f = struct.unpack_from("<H", f560, t_off + 10)[0]
-                            if scr_f == 2 and val_f == 1 and var_f == 16555 and x_f == 158:
+                            # T0 (scr=3, Cheren cutscene): bind to persistent one-shot work var 16771 (set to 1 by scr2)
+                            # so entering from Virbank or bypassing Jerome early still triggers Cheren's gift once
+                            if scr_f == 3 and var_f == 16555:
+                                struct.pack_into("<2H", f560, t_off + 2, 0, 16771)
+                                modified_560 = True
+                            # T1 (scr=1, Jerome): fire regardless of Work 16555 (scr0 checks Flag 1726)
+                            elif scr_f == 1 and var_f == 16555:
+                                struct.pack_into("<2H", f560, t_off + 2, 0, 16384)
+                                modified_560 = True
+                            elif scr_f == 2 and val_f == 1 and var_f == 16555 and x_f == 158:
                                 f560[t_off + 10 : t_off + 12] = (159).to_bytes(2, "little")
                                 modified_560 = True
                         if modified_560:
