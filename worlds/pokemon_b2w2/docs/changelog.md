@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.0-pre.4
+- Fixed issue with Trainersanity textboxes causing fading issues
+
 ## 0.2.0-pre.3
 - Renamed `talk_to_trainers_without_battling` to `skip_battles`
 - Fixed custom multi battle framework 

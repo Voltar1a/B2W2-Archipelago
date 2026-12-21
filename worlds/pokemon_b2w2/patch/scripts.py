@@ -1602,8 +1602,40 @@ def patch_scripted_trainer_battles(
     no_battle: bool = False,
     flag_to_text_id: dict[int, int] | None = None,
 ) -> None:
-    # Injects FlagSet (1520 + tid) right after scripted trainer battles
+    # Injects FlagSet (1520 + tid) after scripted trainer battles and shows RTCallGlobal 2805 after DisableTrainer fades back in
     from .script_editing import disassemble, assemble, Line
+
+    def _sub_has_disable_trainer(scr_obj: Any, lbl: str) -> bool:
+        idx = scr_obj.find_label(lbl)
+        if idx == -1:
+            return False
+        for k in range(idx + 1, min(len(scr_obj.lines), idx + 35)):
+            ln = scr_obj.lines[k]
+            if ln.type == "command" and ln.parts:
+                if ln.parts[0] == "DisableTrainer":
+                    return True
+                if ln.parts[0] in ("VMReturn", "VMHalt"):
+                    break
+        return False
+
+    def _find_post_fade_line(scr_obj: Any, battle_idx: int) -> Line | None:
+        scan = battle_idx + 1
+        while scan < len(scr_obj.lines) and scr_obj.lines[scan].type == "label":
+            scan += 1
+        if scan < len(scr_obj.lines) and scr_obj.lines[scan].type == "command" and scr_obj.lines[scan].parts:
+            if scr_obj.lines[scan].parts[0] == "VMJump" and len(scr_obj.lines[scan].parts) > 1:
+                tgt = scr_obj.find_label(scr_obj.lines[scan].parts[1])
+                if tgt != -1:
+                    scan = tgt + 1
+        for k in range(scan, min(len(scr_obj.lines), scan + 35)):
+            ln = scr_obj.lines[k]
+            if ln.type != "command" or not ln.parts:
+                continue
+            if ln.parts[0] == "DisableTrainer":
+                return ln
+            if ln.parts[0] == "VMCall" and len(ln.parts) > 1 and _sub_has_disable_trainer(scr_obj, ln.parts[1]):
+                return ln
+        return None
 
     for s_idx in range(len(script_narc.files)):
         if s_idx in (856, 1238, 1239, 1240, 1241, 1242, 1243):
@@ -1617,6 +1649,8 @@ def patch_scripted_trainer_battles(
             i = 0
             inject_count = 0
             last_was_trainer = False
+            post_fade_var_sites: dict[int, Line] = {}
+            post_fade_multi_sites: dict[int, tuple[Line, list[int]]] = {}
             while i < len(scr.lines):
                 line = scr.lines[i]
                 if line.type == "command":
@@ -1625,10 +1659,10 @@ def patch_scripted_trainer_battles(
                     if line.parts[0] == "StartWildBattle":
                         last_was_trainer = False
                     elif no_battle and last_was_trainer and line.parts[0] == "StoreBattleResult" and len(line.parts) > 1:
-                        scr.lines[i] = Line("command", ["WorkSetConst", line.parts[1], 1])
+                        line.parts = ["WorkSetConst", line.parts[1], 1]
                         modified = True
                     elif no_battle and last_was_trainer and line.parts[0] == "DisableTrainer":
-                        scr.lines[i] = Line("command", ["VMNop"])
+                        line.parts = ["VMNop"]
                         modified = True
                     elif line.parts[0] == "SingleTrainerBattle" and len(line.parts) > 1:
                         tid = line.parts[1]
@@ -1651,8 +1685,10 @@ def patch_scripted_trainer_battles(
                         if flags == 1:
                             is_losable = True
 
+                    post_fade_line = _find_post_fade_line(scr, i) if to_inject else None
+
                     if no_battle and line.parts[0] in ("SingleTrainerBattle", "DoubleTrainerBattle", "MultiTrainerBattle"):
-                        scr.lines[i] = Line("command", ["WorkSetConst", 32784, 1])
+                        line.parts = ["WorkSetConst", 32784, 1]
                         last_was_trainer = True
                         modified = True
 
@@ -1664,46 +1700,101 @@ def patch_scripted_trainer_battles(
 
                         if not already_patched:
                             inject_count += 1
-                            skip_lbl = f"lbl_skip_win_{s_idx}_{inject_count}"
-                            injected_lines = []
-                            def _emit_flag_and_msg(fid: int, tag_idx: int) -> list[Line]:
-                                if flag_to_text_id and fid in flag_to_text_id:
-                                    done_lbl = f"lbl_ap_tr_done_{s_idx}_{inject_count}_{tag_idx}"
-                                    return [
-                                        Line("command", ["FlagGet", fid, 32784]),
-                                        Line("command", ["WorkCmpConst", 32784, 1]),
-                                        Line("command", ["VMJumpIf", 1, done_lbl]),
-                                        Line("command", ["FlagSet", fid]),
-                                        Line("command", ["StackPush", 32768]),
-                                        Line("command", ["StackPush", 32769]),
-                                        Line("command", ["WorkSetConst", 16798, flag_to_text_id[fid]]),
-                                        Line("command", ["WorkSetConst", 32768, 639]),
-                                        Line("command", ["WorkSetConst", 32769, 1]),
-                                        Line("command", ["RTCallGlobal", 2805]),
-                                        Line("command", ["StackPop", 32769]),
-                                        Line("command", ["StackPop", 32768]),
-                                        Line("label", [done_lbl]),
-                                    ]
-                                return [Line("command", ["FlagSet", fid])]
-
-                            if is_losable:
-                                for ti_idx, f_id in enumerate(to_inject):
-                                    injected_lines.extend(_emit_flag_and_msg(f_id, ti_idx))
+                            msg_fids = [f for f in to_inject if flag_to_text_id and f in flag_to_text_id]
+                            if post_fade_line is not None and len(msg_fids) >= 2:
+                                post_fade_multi_sites[id(post_fade_line)] = (post_fade_line, list(to_inject))
+                                modified = True
                             else:
-                                injected_lines.append(Line("command", ["WorkSetConst", 32784, 1] if no_battle else ["StoreBattleResult", 32784]))
-                                injected_lines.append(Line("command", ["StackPush", 32784]))
-                                injected_lines.append(Line("command", ["StackPushConst", 1]))
-                                injected_lines.append(Line("command", ["StackCmp", 1]))
-                                injected_lines.append(Line("command", ["VMJumpIf", 255, skip_lbl]))
-                                for ti_idx, f_id in enumerate(to_inject):
-                                    injected_lines.extend(_emit_flag_and_msg(f_id, ti_idx))
-                                injected_lines.append(Line("label", [skip_lbl]))
+                                skip_lbl = f"lbl_skip_win_{s_idx}_{inject_count}"
+                                injected_lines: list[Line] = []
 
-                            for offset, inj_l in enumerate(injected_lines):
-                                scr.lines.insert(i + 1 + offset, inj_l)
-                            modified = True
-                            i += len(injected_lines)
+                                def _emit_flag_only(fid: int, tag_idx: int) -> list[Line]:
+                                    if post_fade_line is not None and flag_to_text_id and fid in flag_to_text_id:
+                                        done_lbl = f"lbl_ap_tr_done_{s_idx}_{inject_count}_{tag_idx}"
+                                        post_fade_var_sites[id(post_fade_line)] = post_fade_line
+                                        return [
+                                            Line("command", ["FlagGet", fid, 32784]),
+                                            Line("command", ["WorkCmpConst", 32784, 1]),
+                                            Line("command", ["VMJumpIf", 1, done_lbl]),
+                                            Line("command", ["FlagSet", fid]),
+                                            Line("command", ["WorkSetConst", 16798, flag_to_text_id[fid]]),
+                                            Line("label", [done_lbl]),
+                                        ]
+                                    return [Line("command", ["FlagSet", fid])]
+
+                                if is_losable:
+                                    for ti_idx, f_id in enumerate(to_inject):
+                                        injected_lines.extend(_emit_flag_only(f_id, ti_idx))
+                                else:
+                                    injected_lines.append(Line("command", ["WorkSetConst", 32784, 1] if no_battle else ["StoreBattleResult", 32784]))
+                                    injected_lines.append(Line("command", ["StackPush", 32784]))
+                                    injected_lines.append(Line("command", ["StackPushConst", 1]))
+                                    injected_lines.append(Line("command", ["StackCmp", 1]))
+                                    injected_lines.append(Line("command", ["VMJumpIf", 255, skip_lbl]))
+                                    for ti_idx, f_id in enumerate(to_inject):
+                                        injected_lines.extend(_emit_flag_only(f_id, ti_idx))
+                                    injected_lines.append(Line("label", [skip_lbl]))
+
+                                for offset, inj_l in enumerate(injected_lines):
+                                    scr.lines.insert(i + 1 + offset, inj_l)
+                                modified = True
+                                i += len(injected_lines)
                 i += 1
+
+            # Emit queued trainersanity textboxes after DisableTrainer / VMCall has faded back in
+            post_idx = 0
+            for site_id, (target_line, fids) in post_fade_multi_sites.items():
+                pos = next((idx for idx, ln in enumerate(scr.lines) if ln is target_line), -1)
+                if pos == -1:
+                    continue
+                post_idx += 1
+                after_lines: list[Line] = []
+                for ti_idx, fid in enumerate(fids):
+                    if flag_to_text_id and fid in flag_to_text_id:
+                        done_lbl = f"lbl_ap_tr_m_{s_idx}_{post_idx}_{ti_idx}"
+                        after_lines.extend([
+                            Line("command", ["FlagGet", fid, 32784]),
+                            Line("command", ["WorkCmpConst", 32784, 1]),
+                            Line("command", ["VMJumpIf", 1, done_lbl]),
+                            Line("command", ["FlagSet", fid]),
+                            Line("command", ["StackPush", 32768]),
+                            Line("command", ["StackPush", 32769]),
+                            Line("command", ["WorkSetConst", 16798, flag_to_text_id[fid]]),
+                            Line("command", ["WorkSetConst", 32768, 639]),
+                            Line("command", ["WorkSetConst", 32769, 1]),
+                            Line("command", ["RTCallGlobal", 2805]),
+                            Line("command", ["StackPop", 32769]),
+                            Line("command", ["StackPop", 32768]),
+                            Line("label", [done_lbl]),
+                        ])
+                    else:
+                        after_lines.append(Line("command", ["FlagSet", fid]))
+                scr.lines[pos + 1 : pos + 1] = after_lines
+                modified = True
+
+            for site_id, target_line in post_fade_var_sites.items():
+                if site_id in post_fade_multi_sites:
+                    continue
+                pos = next((idx for idx, ln in enumerate(scr.lines) if ln is target_line), -1)
+                if pos == -1:
+                    continue
+                post_idx += 1
+                skip_msg_lbl = f"lbl_ap_tr_msg_skip_{s_idx}_{post_idx}"
+                after_lines = [
+                    Line("command", ["WorkCmpConst", 16798, 0]),
+                    Line("command", ["VMJumpIf", 1, skip_msg_lbl]),
+                    Line("command", ["StackPush", 32768]),
+                    Line("command", ["StackPush", 32769]),
+                    Line("command", ["WorkSetConst", 32768, 639]),
+                    Line("command", ["WorkSetConst", 32769, 1]),
+                    Line("command", ["RTCallGlobal", 2805]),
+                    Line("command", ["StackPop", 32769]),
+                    Line("command", ["StackPop", 32768]),
+                    Line("label", [skip_msg_lbl]),
+                ]
+                scr.lines[pos + 1 : pos + 1] = after_lines
+                modified = True
+
             if modified:
                 script_narc.files[s_idx] = bytes(assemble(scr))
         except Exception:
