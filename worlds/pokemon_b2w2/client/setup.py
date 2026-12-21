@@ -22,6 +22,7 @@ def early_return(client: "PokemonB2W2Client") -> bool:
     client.is_field = False
     client.is_battle = False
     client._cached_received_count = -1
+    client._last_sphere_level_cap = -1
     client.flags_buffer = None
     client.vars_cache = bytearray(0x35E)
     client.bag_buffers = None

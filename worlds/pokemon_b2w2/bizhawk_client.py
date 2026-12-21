@@ -248,7 +248,7 @@ class PokemonB2W2Client(BizHawkClient):
                             target_cap = min(prog_caps[-1], prog_caps[0] + upgrades * item_val)
                         else:  # 3: items_badge_gated
                             target_cap = min(prog_caps[badge_count], prog_caps[0] + upgrades * item_val)
-                    if target_cap != getattr(self, "_last_sphere_level_cap", -1):
+                    if target_cap != getattr(self, "_last_sphere_level_cap", -1) or self.get_var(16797) != target_cap:
                         await self.write_var(ctx, 16797, target_cap)
                         self._last_sphere_level_cap = target_cap
                 except Exception as exc:

@@ -1481,29 +1481,35 @@ def apply_faster_story(rom: NintendoDSRom, is_white2: bool, options: dict[str, A
 
     if skip_pwt:
         try:
-            # PWT outside (s382 scr4 = tt=2 on-load): advance PWT tournament state cleanly even if player
-            # arrived via Fly or skipped T0, hiding Clay/Hugh/Cheren and docking the Plasma Frigate
+            # PWT outside (s382 scr4 = tt=2 on-load): advance directly to post-scr1 state (16582=3, 16624=1)
+            # so scr1 never fires out-of-frame on map load, Colress waits outside PWT, and Frigate is docked
             s382 = disassemble(narc_056.files[382])
             scr4_382 = s382.find_label("scr4")
             if scr4_382 != -1 and s382.find_label("lbl_pwt_skip_done") == -1:
                 s382.lines[scr4_382 + 1 : scr4_382 + 1] = [
-                    Line("command", ["WorkCmpConst", 16582, 2]),
+                    Line("command", ["WorkCmpConst", 16582, 3]),
                     Line("command", ["VMJumpIf", 4, "lbl_pwt_skip_done"]),
                     Line("command", ["MapReplaceSetEvent", 4, 1, 1]),
                     Line("command", ["MapReplaceSetEvent", 3, 0, 0]),
                     Line("command", ["FlagSet", 711]),
+                    Line("command", ["FlagSet", 712]),
                     Line("command", ["FlagSet", 713]),
+                    Line("command", ["FlagReset", 710]),
                     Line("command", ["FlagSet", 894]),
                     Line("command", ["FlagSet", 893]),
                     Line("command", ["FlagSet", 892]),
                     Line("command", ["FlagSet", 891]),
-                    Line("command", ["FlagReset", 890]),
-                    Line("command", ["WorkSetConst", 16582, 2]),
+                    Line("command", ["FlagSet", 890]),
+                    Line("command", ["FlagReset", 830]),
+                    Line("command", ["FlagReset", 831]),
+                    Line("command", ["FlagReset", 829]),
+                    Line("command", ["WorkSetConst", 16582, 3]),
                     Line("command", ["WorkSetConst", 16452, 0]),
+                    Line("command", ["WorkSetConst", 16624, 1]),
                     Line("command", ["FlagReset", 2441]),
                     Line("command", ["FlagReset", 1001]),
-                    Line("command", ["HollowRivalSetValue", 1, 14]),
-                    Line("command", ["HollowRivalSetValue", 2, 2]),
+                    Line("command", ["HollowRivalSetValue", 1, 15]),
+                    Line("command", ["HollowRivalSetValue", 2, 3]),
                     Line("command", ["WorkSetConst", 16693, 2]),
                     Line("label", ["lbl_pwt_skip_done"]),
                 ]
@@ -1520,18 +1526,24 @@ def apply_faster_story(rom: NintendoDSRom, is_white2: bool, options: dict[str, A
                     Line("command", ["MapReplaceSetEvent", 4, 1, 1]),
                     Line("command", ["MapReplaceSetEvent", 3, 0, 0]),
                     Line("command", ["FlagSet", 711]),
+                    Line("command", ["FlagSet", 712]),
                     Line("command", ["FlagSet", 713]),
+                    Line("command", ["FlagReset", 710]),
                     Line("command", ["FlagSet", 894]),
                     Line("command", ["FlagSet", 893]),
                     Line("command", ["FlagSet", 892]),
                     Line("command", ["FlagSet", 891]),
-                    Line("command", ["FlagReset", 890]),
-                    Line("command", ["WorkSetConst", 16582, 2]),
+                    Line("command", ["FlagSet", 890]),
+                    Line("command", ["FlagReset", 830]),
+                    Line("command", ["FlagReset", 831]),
+                    Line("command", ["FlagReset", 829]),
+                    Line("command", ["WorkSetConst", 16582, 3]),
                     Line("command", ["WorkSetConst", 16452, 0]),
+                    Line("command", ["WorkSetConst", 16624, 1]),
                     Line("command", ["FlagReset", 2441]),
                     Line("command", ["FlagReset", 1001]),
-                    Line("command", ["HollowRivalSetValue", 1, 14]),
-                    Line("command", ["HollowRivalSetValue", 2, 2]),
+                    Line("command", ["HollowRivalSetValue", 1, 15]),
+                    Line("command", ["HollowRivalSetValue", 2, 3]),
                     Line("command", ["WorkSetConst", 16693, 2]),
                     Line("command", ["ActorAdd", 17]),
                     Line("command", ["RTFinishSubEvents"]),

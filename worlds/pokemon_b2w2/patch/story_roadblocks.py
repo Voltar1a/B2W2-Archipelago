@@ -4379,17 +4379,17 @@ def _apply_story_roadblocks_impl(rom: "NintendoDSRom", is_white2: bool, options:
     except Exception:
         pass
 
-    # Live-toggleable Skip Nicknames (QoL bit 7 = 0x0080 in var 16787) across all vanilla gift/starter scripts:
+    # Live-toggleable Skip Nicknames (QoL bit 7 = 0x0080 in var 16787) across all vanilla gift/starter scripts
     _skip_nick_default = bool((options or {}).get("skip_nicknames", False))
     _nick_script_targets = [
-        (526,  ["MsgSystem", 10, 2],          "lbl2_9"),
-        (664,  ["MsgSystem", 10, 0],          "lbl8_29"),
-        (854,  ["MsgActorEx", 1024, 44, 2, 1, 0], "lbl7_86"),
-        (880,  ["MsgSystem", 42, 0],          "lbl7_76"),
-        (988,  ["MsgSystem", 20, 0],          "lbl5_43"),
-        (1253, ["MsgSystem", 8, 2],           "lbl1_33"),
+        (526,  ["MsgSystem", 10, 2],              False),
+        (664,  ["MsgSystem", 10, 0],              False),
+        (854,  ["MsgActorEx", 1024, 44, 2, 1, 0], True),
+        (880,  ["MsgSystem", 42, 0],              False),
+        (988,  ["MsgSystem", 20, 0],              False),
+        (1253, ["MsgSystem", 8, 2],               False),
     ]
-    for _nsid, _anchor, _skip_lbl in _nick_script_targets:
+    for _nsid, _anchor, _use_yes_end in _nick_script_targets:
         try:
             _sf = disassemble(scripts_narc.files[_nsid])
             _pos = -1
@@ -4398,23 +4398,40 @@ def _apply_story_roadblocks_impl(rom: "NintendoDSRom", is_white2: bool, options:
                     _pos = _li
                     break
             if _pos != -1:
-                _chk_lbl = f"lbl_ap_snk_chk_{_nsid}"
-                _guard = [
-                    Line("command", ["WorkGet", 32784, 16787]),
-                    Line("command", ["WorkCmpConst", 32784, 0]),
-                    Line("command", ["VMJumpIf", 5, _chk_lbl]),
-                    *([Line("command", ["VMJump", _skip_lbl])] if _skip_nick_default else []),
-                    Line("command", ["VMJump", f"lbl_ap_snk_end_{_nsid}"]),
-                    Line("label", [_chk_lbl]),
-                    Line("command", ["WorkSetConst", 32785, 0x0080]),
-                    Line("command", ["WorkAnd", 32784, 32785]),
-                    Line("command", ["WorkCmpConst", 32784, 0]),
-                    Line("command", ["VMJumpIf", 5, _skip_lbl]),
-                    Line("label", [f"lbl_ap_snk_end_{_nsid}"]),
-                ]
-                _sf.lines[_pos:_pos] = _guard
-                scripts_narc.files[_nsid] = bytes(assemble(_sf))
-                modified_scripts = True
+                _no_idx = -1
+                _no_lbl = None
+                for _li in range(_pos + 1, min(_pos + 16, len(_sf.lines))):
+                    _ln = _sf.lines[_li]
+                    if _ln.type == "command" and _ln.parts[0] == "VMJumpIf" and _ln.parts[1] == 255:
+                        _no_idx = _li
+                        _no_lbl = _ln.parts[2]
+                        break
+                _skip_lbl = _no_lbl
+                if _use_yes_end and _no_idx != -1:
+                    _skip_lbl = None
+                    for _li in range(_no_idx + 1, min(_no_idx + 6, len(_sf.lines))):
+                        _ln = _sf.lines[_li]
+                        if _ln.type == "command" and _ln.parts[0] == "VMJump":
+                            _skip_lbl = _ln.parts[1]
+                            break
+                if _skip_lbl and _sf.find_label(_skip_lbl) > _pos:
+                    _chk_lbl = f"lbl_ap_snk_chk_{_nsid}"
+                    _guard = [
+                        Line("command", ["WorkGet", 32784, 16787]),
+                        Line("command", ["WorkCmpConst", 32784, 0]),
+                        Line("command", ["VMJumpIf", 5, _chk_lbl]),
+                        *([Line("command", ["VMJump", _skip_lbl])] if _skip_nick_default else []),
+                        Line("command", ["VMJump", f"lbl_ap_snk_end_{_nsid}"]),
+                        Line("label", [_chk_lbl]),
+                        Line("command", ["WorkSetConst", 32785, 0x0080]),
+                        Line("command", ["WorkAnd", 32784, 32785]),
+                        Line("command", ["WorkCmpConst", 32784, 0]),
+                        Line("command", ["VMJumpIf", 5, _skip_lbl]),
+                        Line("label", [f"lbl_ap_snk_end_{_nsid}"]),
+                    ]
+                    _sf.lines[_pos:_pos] = _guard
+                    scripts_narc.files[_nsid] = bytes(assemble(_sf))
+                    modified_scripts = True
         except Exception:
             pass
 

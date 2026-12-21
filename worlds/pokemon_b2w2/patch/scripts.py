@@ -496,10 +496,10 @@ def patch_roadblock_scripts(script_narc: NARC, rom: Any | None = None, extra_log
                 s892.lines[idx2 + 1 : idx2 + 1] = [
                     Line("command", ["FlagGet", 701, 32776]),
                     Line("command", ["WorkCmpConst", 32776, 1]),
-                    Line("command", ["VMJumpIf", 1, "lbl_scr2_skip"]),
+                    Line("command", ["VMJumpIf", 1, "lbl_scr2_not_ready"]),
                     Line("command", ["FlagGet", 703, 32776]),
                     Line("command", ["WorkCmpConst", 32776, 1]),
-                    Line("command", ["VMJumpIf", 1, "lbl_scr2_skip"]),
+                    Line("command", ["VMJumpIf", 1, "lbl_scr2_not_ready"]),
                     Line("command", ["FlagGet", 2363, 32776]),
                     Line("command", ["WorkCmpConst", 32776, 1]),
                     Line("command", ["VMJumpIf", 1, "lbl_scr2_skip"]),
@@ -508,6 +508,7 @@ def patch_roadblock_scripts(script_narc: NARC, rom: Any | None = None, extra_log
                 s892.lines.extend([
                     Line("label", ["lbl_scr2_skip"]),
                     Line("command", ["WorkSetConst", 16771, 1]),
+                    Line("label", ["lbl_scr2_not_ready"]),
                     Line("command", ["VMHalt"]),
                 ])
             scr1_pos = s892.find_label("scr1")
