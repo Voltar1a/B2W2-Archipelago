@@ -41,14 +41,14 @@ jobs:
           is_pre = pre_input or (ref_name != "main") or ("-" in ovr)
           if ovr:
               tag = f"v{ovr}"
-              changelog_ver = ovr.split("-", 1)[0]
+              changelog_ver = ovr
           elif is_pre:
               out = subprocess.check_output(["git", "tag", "-l", f"v{cur}-pre.*"], text=True)
               pat = re.compile(rf"^v{re.escape(cur)}-pre\.(\d+)$")
               nums = [int(mt.group(1)) for line in out.splitlines() if (mt := pat.match(line.strip()))]
               next_n = max(nums, default=0) + 1
               tag = f"v{cur}-pre.{next_n}"
-              changelog_ver = cur
+              changelog_ver = f"{cur}-pre.{next_n}"
           else:
               tag = f"v{cur}"
               changelog_ver = cur
@@ -62,7 +62,7 @@ jobs:
                           fp = pathlib.Path(r) / fn
                           zf.write(fp, f"pokemon_b2w2/{fp.relative_to(wd).as_posix()}")
           cl = open("worlds/pokemon_b2w2/docs/changelog.md", encoding="utf-8").read()
-          rx = re.search(rf"^##\s+v?{re.escape(changelog_ver)}\b.*?\n(.*?)(?=\n##\s+|\Z)", cl, re.M | re.S)
+          rx = re.search(rf"^##\s+v?{re.escape(changelog_ver)}(?=\s|$)[^\n]*\n(.*?)(?=\n##\s+|\Z)", cl, re.M | re.S)
           repo = os.environ.get("REPO", "")
           fallback_ref = ref_name or "main"
           notes = rx.group(1).strip() if rx else f"See [changelog.md](https://github.com/{repo}/blob/{fallback_ref}/worlds/pokemon_b2w2/docs/changelog.md)."

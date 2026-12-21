@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-pre.2
+- Re-sync level cap (`var 16797`) if it drifts and reset cached cap on reconnect/reset
+- Fixed `skip_pwt` state advance (`16582=3`, `16624=1`) so `scr1` doesn't fire out-of-frame on map load
+- Fixed `s892` `scr2` jump label so `16771` is only set when ready
+- Dynamically resolve `skip_nicknames` jump target labels in gift/starter scripts
+
 ## 0.2.0
 ### New Features
 - World Leaders and Living Legend goal (`world_leaders`, `living_legend`, `living_legend_champions_required`): adds 32 Gen 1-4 Gym Leaders and 5 Champions across Unova with custom dialogue with post-battle gifts
