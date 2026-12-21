@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0-pre.3
+- Renamed `talk_to_trainers_without_battling` to `skip_battles`
+- Fixed custom multi battle framework 
+
 ## 0.2.0-pre.2
 - Re-sync level cap if it drifts and reset cached cap on reconnect/reset
 - Fixed `skip_pwt` state advance

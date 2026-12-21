@@ -79,9 +79,9 @@ class BlindTrainers(Toggle):
     default = False
 
 
-class TalkToTrainerWithoutBattling(Toggle):
+class SkipBattles(Toggle):
     """Talking to trainers (including scripted battles) skips the battle and marks them defeated. Not changeable ingame."""
-    display_name = "Talk to Trainer Without Battling"
+    display_name = "Skip Battles"
     default = False
 
 

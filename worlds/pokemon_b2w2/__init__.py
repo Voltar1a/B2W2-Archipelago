@@ -1083,7 +1083,7 @@ class PokemonB2W2World(World):
                 "exp_multiplier": str(self.options.exp_multiplier.value),
                 "shiny_rate": int(getattr(getattr(self.options, "shiny_rate", None), "value", 1)),
                 "blind_trainers": bool(self.options.blind_trainers.value),
-                "talk_to_trainer_without_battling": bool(self.options.talk_to_trainer_without_battling.value),
+                "skip_battles": bool(self.options.skip_battles.value),
                 "hold_a_turbo": bool(self.options.hold_a_turbo.value),
                 "fast_eggs": bool(self.options.fast_eggs.value),
                 "fast_fishing": bool(self.options.fast_fishing.value),

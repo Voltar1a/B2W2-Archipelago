@@ -335,7 +335,7 @@ def apply_world_leaders(rom: "NintendoDSRom", is_white2: bool, options: dict[str
         tdata = bytearray(20)
         tdata[0] = 3 if use_pwt_sets else 2  # 3 = PWT moves + item, 2 = level-up + item
         tdata[1] = sf.trainer_class
-        tdata[2] = sf.battle_type
+        tdata[2] = 0 if sf.key in ("steven", "wallace", "tate_liza", "liza") else sf.battle_type
         tdata[3] = len(sf.party)
         tdata[12] = 0x87 if sf.battle_type == 1 else 7
         tdata[17] = 30  # prize money multiplier

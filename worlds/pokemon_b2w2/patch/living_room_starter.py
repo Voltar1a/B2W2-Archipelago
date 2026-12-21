@@ -565,7 +565,7 @@ def apply_living_room_starter(rom: "NintendoDSRom", options: dict) -> None:
                 [
                     Line("command", ["WorkSetConst", 32784, 1]),
                 ]
-                if bool(options.get("talk_to_trainer_without_battling", False))
+                if bool(options.get("skip_battles", False))
                 else [
                     Line("command", ["WorkCmpConst", 16432, 0]),
                     Line("command", ["VMJumpIf", 1, "lbl_fight_hugh_161"]),

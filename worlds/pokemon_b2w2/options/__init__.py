@@ -62,7 +62,7 @@ from .qol import (
     InstantText,
     # Incomplete: efficientdialogue
     BlindTrainers,
-    TalkToTrainerWithoutBattling,
+    SkipBattles,
     GuaranteedCatch,
     TMHMFullyCompatible,
     BikeEverywhere,
@@ -343,7 +343,7 @@ class PokemonB2W2Options(PerGameCommonOptions):
     bike_everywhere: BikeEverywhere
     auto_dowsing: AutoDowsing
     blind_trainers: BlindTrainers
-    talk_to_trainer_without_battling: TalkToTrainerWithoutBattling
+    skip_battles: SkipBattles
     fast_fishing: FastFishing
     more_uncaught_encounters: MoreUncaughtEncounters
     all_pokemon_seen: AllPokemonSeen
