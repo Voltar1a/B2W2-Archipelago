@@ -39,7 +39,8 @@ def patch_scripts_from_rom(
     flag_to_text_id: dict[int, int] = {f_id: 21 + i for i, f_id in enumerate(all_flags)}
 
     hard_required_dowsing = int(slot_data.get("options", {}).get("dowsing_machine_logic", 1)) == 0
-    no_trainer_battles = bool(slot_data.get("options", {}).get("skip_battles", False))
+    _opts = slot_data.get("options", {})
+    no_trainer_battles = bool(_opts.get("skip_battles", _opts.get("talk_to_trainer_without_battling", False)))
     patch_gift_flag_injections(script_narc)
     patch_gym_leader_badges(script_narc)
     patch_scripted_trainer_battles(script_narc, no_battle=no_trainer_battles, flag_to_text_id=flag_to_text_id)

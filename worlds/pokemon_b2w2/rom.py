@@ -2845,11 +2845,11 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
             return (0xE000 | (diff & 0x7FF)).to_bytes(2, "little")
 
         # Offsets of code targets and 4-byte-aligned literal pool
-        off_ret_inv = 0x30
-        off_r4 = 0x36
-        off_ret_r2 = 0x5C
-        off_ret_1 = 0x60
-        pool = 0x64
+        off_ret_inv = 0x34
+        off_r4 = 0x3A
+        off_ret_r2 = 0x64
+        off_ret_1 = 0x68
+        pool = 0x6C
         r5c = bytearray()
         r5c += bytes([_r5_imm8(len(r5c), pool + 0), 0x4A])
         r5c += b"\x8a\x1a\x03\x2a"
@@ -2866,7 +2866,8 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
         r5c += _r5_bcond(len(r5c), off_ret_r2, 0)
         r5c += b"\xdb\x69\x00\x2b"
         r5c += _r5_bcond(len(r5c), off_ret_r2, 0)
-        r5c += b"\x9b\x68\x1b\x0c"
+        # PlayerState = GameData + 0x114; X is at PlayerState + 0x04
+        r5c += b"\xff\x33\x15\x33\x5b\x68\x1b\x0c"
         r5c += bytes([_r5_imm8(len(r5c), pool + 16), 0x48])
         r5c += b"\x83\x42"
         r5c += _r5_bcond(len(r5c), off_ret_r2, 2)
@@ -2882,7 +2883,8 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
         r5c += _r5_bcond(len(r5c), off_ret_r2, 0)
         r5c += b"\xdb\x69\x00\x2b"
         r5c += _r5_bcond(len(r5c), off_ret_r2, 0)
-        r5c += b"\x1b\x69\x1b\x0c"
+        # PlayerState = GameData + 0x114; Z is at PlayerState + 0x0C
+        r5c += b"\xff\x33\x15\x33\xdb\x68\x1b\x0c"
         r5c += bytes([_r5_imm8(len(r5c), pool + 24), 0x48])
         r5c += b"\x83\x42"
         r5c += _r5_bcond(len(r5c), off_ret_r2, 2)
@@ -2893,7 +2895,7 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
         r5c += b"\x01\x20\x38\xbd"
         assert len(r5c) == pool
         r5c += struct.pack("<7I", 2656, ew_get_addr | 1, 0x03BD, gsys_ptr, 340, 0x03BC, r4_y_mid)
-        assert len(r5c) == 0x80
+        assert len(r5c) == 0x88
         assert _place_arm9_hook(r5c) == r5_addr
         # Expand GetIndexOfObjID (0x0200FE34 in B2 & W2) upper bound for 0x2000+ custom models
         obj_idx_off = 0x0200FE5A - arm9_base

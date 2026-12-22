@@ -3928,7 +3928,7 @@ def _apply_story_roadblocks_impl(rom: "NintendoDSRom", is_white2: bool, options:
         pass
 
     # Opelucid Gym (Script 242): skip badge 3D cutscene + heap free/create when skip_battles
-    if options and options.get("skip_battles", False):
+    if options and options.get("skip_battles", options.get("talk_to_trainer_without_battling", False)):
         try:
             raw_242 = scripts_narc.files[242]
             if raw_242:
