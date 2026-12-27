@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.0-pre.8
+- Added Morty to the World Leaders PopTracker bitmap and added intermediate Skyarrow Bridge runner stop events to `TRACKED_EVENTS`
+
 ## 0.2.0-pre.7
 - Fixed swapped Caitlin/Marshal tracker flags and narrowed `event_defeat_colress` to P2 Laboratory flag
 - Moved Black 2 Route 21 Plasma Frigate switches off legendary flags, Regi chamber off catch-rate decimal var, and `starting_money` marker off `fast_level_up`

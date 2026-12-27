@@ -95,11 +95,18 @@ TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
     ("event_pinwheel_gorm", lambda c: bool(c.get_flag(908) or c.get_flag(999))),                          # unlocks Pinwheel Cheren gift (and East Pinwheel when extra_logic=off)
     ("event_cave_of_being_opened", lambda c: bool(c.get_var(16662) >= 1)),                                # releases Uxie, Mesprit & Azelf
     ("event_regis_unlocked", lambda c: bool(c.get_flag(922) and c.get_flag(921) and c.get_flag(923))),    # unlocks Regigigas in Twist Mountain
+
+    # Intermediate Skyarrow Bridge marathon runner stops (var 16648: 1..5; >=6 is event_skyarrow_bridge_quest_cleared)
+    ("event_runner_skyarrow_bridge", lambda c: bool(c.get_var(16648) >= 1 or c.get_flag(2586))),
+    ("event_runner_driftveil_drawbridge", lambda c: bool(c.get_var(16648) >= 2 or c.get_flag(2586))),
+    ("event_runner_tubeline_bridge", lambda c: bool(c.get_var(16648) >= 3 or c.get_flag(2586))),
+    ("event_runner_village_bridge", lambda c: bool(c.get_var(16648) >= 4 or c.get_flag(2586))),
+    ("event_runner_marvelous_bridge", lambda c: bool(c.get_var(16648) >= 5 or c.get_flag(2586))),
 ]
 
-# World Leaders bitmap (37 bits: 32 Gym Leaders + 4 Regional Champions + Red, flags 2600..2635 & Cynthia 1976)
+# World Leaders bitmap (38 bits: 33 Gym Leaders + 4 Regional Champions + Red, flags 2600..2636 & Cynthia 1976)
 WORLD_LEADER_EVENTS: list[tuple[str, int]] = [
-    ("wl_flag_" + str(f), f) for f in range(2600, 2636)
+    ("wl_flag_" + str(f), f) for f in range(2600, 2637)
 ] + [("wl_cynthia", 1976)]
 
 # Town Fly unlock flags bitmap (matching TOWN_FLY_DATA order in patch/aptransceiver.py)
