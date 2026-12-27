@@ -1214,16 +1214,6 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             Line("command", ["VMHalt"]),
 
             Line("label", ["lbl_travel_tp"]),
-            Line("command", ["WorkSetConst", 32810, 0]),
-            Line("command", ["VMCall", "sub_check_outdoors"]),
-            Line("command", ["WorkCmpConst", 32801, 1]),
-            Line("command", ["VMJumpIf", 1, "lbl_tp_exec"]),
-            Line("command", ["MsgSystem", 133, 2]),
-            Line("command", ["InputWaitLast"]),
-            Line("command", ["MsgSystemClose"]),
-            Line("command", ["VMJump", "sub_travel"]),
-
-            Line("label", ["lbl_tp_exec"]),
             Line("command", ["ActorPauseAll"]),
             Line("command", ["PlaySound", 1350]),
             Line("command", ["VMSleep", 8]),
@@ -1488,20 +1478,20 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             Line("command", ["VMReturn"]),
         ])
 
-        # Unova Link Regi Chambers menu: Rock Peak (always), Iron (flag 3055), Iceberg (flag 3056) -> Work 16812
+        # Unova Link Regi Chambers menu: Rock Peak (always), Iron (flag 581), Iceberg (flag 582) -> Work 16812
         sub_chambers_menu: list[Line] = [
             Line("label", ["sub_chambers_menu"]),
             Line("command", ["StackPush", 32800]),
             Line("command", ["ListMenuInitTR", 31, 10, 0, 1, 32808]),
             Line("command", ["ListMenuAdd", 282, 65535, 0]),  # Rock Peak Chamber (always unlocked)
-            Line("command", ["FlagGet", 3055, 32801]),
+            Line("command", ["FlagGet", 581, 32801]),
             Line("command", ["WorkCmpConst", 32801, 1]),
             Line("command", ["VMJumpIf", 1, "lbl_add_chamber_iron"]),
             Line("command", ["VMJump", "lbl_skip_chamber_iron"]),
             Line("label", ["lbl_add_chamber_iron"]),
             Line("command", ["ListMenuAdd", 283, 65535, 1]),  # Iron Chamber
             Line("label", ["lbl_skip_chamber_iron"]),
-            Line("command", ["FlagGet", 3056, 32801]),
+            Line("command", ["FlagGet", 582, 32801]),
             Line("command", ["WorkCmpConst", 32801, 1]),
             Line("command", ["VMJumpIf", 1, "lbl_add_chamber_iceberg"]),
             Line("command", ["VMJump", "lbl_skip_chamber_iceberg"]),

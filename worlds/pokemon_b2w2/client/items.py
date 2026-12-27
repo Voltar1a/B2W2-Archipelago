@@ -141,7 +141,7 @@ async def write_item(client: "PokemonB2W2Client", ctx: "BizHawkClientContext", n
             await client.write_set_flag(ctx, 3045 + info.internal_id)
             return True
         elif info.ap_id in (400130, 400131):
-            await client.write_set_flag(ctx, 3055 + info.internal_id)
+            await client.write_set_flag(ctx, 581 + info.internal_id)
             return True
         return True
     elif info.pocket == "key_items":
@@ -394,6 +394,8 @@ async def reload_key_items(client: "PokemonB2W2Client", ctx: "BizHawkClientConte
                 await client.write_set_flag(ctx, 3041 + info.internal_id)
             elif 400120 <= info.ap_id <= 400126:
                 await client.write_set_flag(ctx, 3045 + info.internal_id)
+            elif info.ap_id in (400130, 400131):
+                await client.write_set_flag(ctx, 581 + info.internal_id)
         elif info.pocket == "key_items":
             await write_to_bag(
                 client, ctx, buffers[1],

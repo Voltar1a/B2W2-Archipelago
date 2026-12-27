@@ -124,11 +124,11 @@ def is_legendary_defeated(loc: str, client: "PokemonB2W2Client", is_white2: bool
         case "kyurem":
             return bool(client.get_flag(2695) or client.get_flag(249) or client.get_flag(481))
         case "zekrom":
-            return bool(client.get_flag(2696) or client.get_flag(2420))
+            return bool(client.get_flag(2696))
         case "reshiram":
-            return bool(client.get_flag(2697) or client.get_flag(2421))
+            return bool(client.get_flag(2697))
         case "zekrom_reshiram":
-            return bool(client.get_flag(2696) or client.get_flag(2697) or client.get_flag(2420) or client.get_flag(2421) or client.get_flag(234))
+            return bool(client.get_flag(2696) or client.get_flag(2697) or client.get_flag(234))
         case "mesprit":
             return bool(client.get_flag(2698) or client.get_flag(397))
         case "azelf":

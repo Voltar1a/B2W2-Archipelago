@@ -102,7 +102,7 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
     'Giant Chasm Crater - DNA Splicers after defeating Ghetsis': (300310, 481, 'Giant Chasm - Post-Frigate', None),
 
     # Humilau City
-    'Humilau City - Gift from couple outside Pokémon Center after ringing Celestial Tower bell': (300271, 2347, 'Humilau City', None),
+    'Humilau City - Gift from couple in central northern house after ringing Celestial Tower bell': (300271, 2347, 'Humilau City', None),
     'Humilau City - Gift from nurse in northeastern house': (300272, 342, 'Humilau City', None),
     'Humilau City - Gift from socialite in northwestern house near Route 22 after walking Mienfoo': (300274, 2768, 'Humilau City', None),
 

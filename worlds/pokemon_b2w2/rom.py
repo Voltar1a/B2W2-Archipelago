@@ -163,8 +163,11 @@ class PokemonB2W2Patch(APAutoPatchInterface):
                 name = "Player"
             gender = options.get("skip_intro_gender", "male")
             if str(gender).casefold() == "random":
-                import random
-                gender = "female" if random.random() < 0.5 else "male"
+                import hashlib, random
+                _g_p = getattr(self, "player", 0) or options.get("player", 0) or 0
+                _g_base = getattr(self, "seed_name", "") or str(options.get("seed", 0))
+                _g_seed = int.from_bytes(hashlib.sha256(f"{_g_base}_{_g_p}_gender".encode("utf-8")).digest()[:8], "little")
+                gender = "female" if random.Random(_g_seed).random() < 0.5 else "male"
             rival = (str(options.get("rival_name", "Hugh")).strip() or "Hugh")[:7]
 
             from_int = lambda num: num.to_bytes(2, byteorder="little")
@@ -1339,22 +1342,26 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
         # Patch 0x020202AC + delta (4-byte aligned): ldr r3,[pc,#0]; bx r3; .word (pp_addr|1)
         arm9[pp_site_off : pp_site_off + 8] = b"\x00\x4b\x18\x47" + (pp_addr | 1).to_bytes(4, "little")
 
-    # LowHpMusicHook (ov168 + 0x13E30: bl 0x02005EC0) & FastHpBarsHook (ov168 + 0x13326)
+    # LowHpMusicHook (ov168 + 0x13F02: bl GaugeColor(cur_hp, max_hp); cmp r0, #2; bne ...)
+    # Hook before PMSND_FadeOutBGM(8) so disabling keeps original battle music playing (no silence)
     if 168 in ov_table:
         ov168 = ov_table[168]
         ov168_data = bytearray(ov168.data)
         mod_ov168 = False
 
         # LowHpMusicHook
-        lh_off = 0x13E30
-        if ov168_data[lh_off + 4 : lh_off + 8] == b"\x00\x28\x00\xd0":
+        lh_off = 0x13F02
+        if ov168_data[lh_off + 4 : lh_off + 8] == b"\x02\x28\x00\xd1":
+            lh_orig = 0x0203373C + (0x2C if is_white2 else 0)
             lh_addr = dwc_base + qol_cursor
             c = bytearray()
-            c += b"\x00\xb5\x05\x20"
+            c += b"\x03\xb5\x05\x20"              # push {r0, r1, lr}; movs r0, #5
             c += make_bl(lh_addr + len(c), qol_bit_addr)
-            c += b"\x00\x28\x02\xd0"
-            c += make_bl(lh_addr + len(c), 0x02005EC0)
-            c += b"\x00\xbd\x01\x20\x00\xbd"
+            c += b"\x00\x28\x03\xd0"              # cmp r0, #0; beq +6 (disabled)
+            c += b"\x03\xbc"                      # pop {r0, r1}
+            c += make_bl(lh_addr + len(c), lh_orig)
+            c += b"\x00\xbd"                      # pop {pc}
+            c += b"\x02\xb0\x00\x20\x00\xbd"      # disabled: add sp, #8; movs r0, #0; pop {pc}
             _place_arm9_hook(c)
             ov168_data[lh_off : lh_off + 4] = make_bl(ov168.ramAddress + lh_off, lh_addr)
             mod_ov168 = True
@@ -1376,22 +1383,26 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
             ov168.data = bytes(ov168_data)
             dirty_ovs.add(168)
 
-    # GymFinalMusicHook (ov167 + 0x1A138), SkipDexBattleHook (ov167 + 0x15D96), ExpAllHook (ov167)
+    # GymFinalMusicHook (ov167 + 0x1A0FE: bl IsGymLeaderFinalMon(r0); cmp r0, #0; beq skip_to_state2)
+    # Hook before PMSND_FadeOutBGM(8) so disabling keeps Gym Leader BGM playing (no silence)
     if 167 in ov_table:
         ov167 = ov_table[167]
         ov167_data = bytearray(ov167.data)
         mod_ov167 = False
 
         # GymFinalMusicHook
-        gf_off = 0x1A138
-        if ov167_data[gf_off + 4 : gf_off + 8] == b"\x14\x49\x01\x20":
+        gf_off = 0x1A0FE
+        if ov167_data[gf_off + 4 : gf_off + 8] == b"\x00\x28\x10\xd0":
+            gf_orig = ov167.ramAddress + 0x23EA0
             gf_addr = dwc_base + qol_cursor
             c = bytearray()
-            c += b"\x0f\xb5\x06\x20"
+            c += b"\x01\xb5\x06\x20"              # push {r0, lr}; movs r0, #6
             c += make_bl(gf_addr + len(c), qol_bit_addr)
-            c += b"\x00\x28\x03\xd0\x0f\xbc"
-            c += make_bl(gf_addr + len(c), 0x02005DF4)
-            c += b"\x00\xbd\x0f\xbd"
+            c += b"\x00\x28\x03\xd0"              # cmp r0, #0; beq +6 (disabled)
+            c += b"\x01\xbc"                      # pop {r0}
+            c += make_bl(gf_addr + len(c), gf_orig)
+            c += b"\x00\xbd"                      # pop {pc}
+            c += b"\x01\xb0\x00\x20\x00\xbd"      # disabled: add sp, #4; movs r0, #0; pop {pc}
             _place_arm9_hook(c)
             ov167_data[gf_off : gf_off + 4] = make_bl(ov167.ramAddress + gf_off, gf_addr)
             mod_ov167 = True

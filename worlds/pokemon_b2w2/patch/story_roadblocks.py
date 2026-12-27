@@ -2796,7 +2796,10 @@ def _apply_story_roadblocks_impl(rom: "NintendoDSRom", is_white2: bool, options:
             return False
 
         def _set_mode(mode: int) -> list[Any]:
-            return [Line("command", ["FlagSet" if k == mode else "FlagReset", 2675 + k]) for k in (1, 2, 3, 4)]
+            cmds: list[Any] = [Line("command", ["FlagSet" if k == mode else "FlagReset", 2675 + k]) for k in (1, 2, 3, 4)]
+            if mode != 4:
+                cmds.append(Line("command", ["WorkSetConst", 16713, 0]))
+            return cmds
 
         def _jump_if_not_mode(mode: int, lbl: str) -> list[Any]:
             return [
@@ -3470,6 +3473,7 @@ def _apply_story_roadblocks_impl(rom: "NintendoDSRom", is_white2: bool, options:
                             Line("command", ["ObjInitWarpGPos", 1, 0, 0, 0]),
                             Line("command", ["ObjInitWarpGPos", 2, 0, 0, 0]),
                             Line("command", ["ObjInitWarpGPos", 3, 0, 0, 0]),
+                            Line("command", ["VMJump", "lbl_1104_p2_warps"]),
                         ]
                         mod_1104 = True
                         break
@@ -3983,9 +3987,9 @@ def _apply_story_roadblocks_impl(rom: "NintendoDSRom", is_white2: bool, options:
                     Line("label", ["ap_dst_spr_resh"]),
                     Line("command", ["WorkSetConst", 16416, 364]),
                     Line("command", ["VMHalt"]),
-                    # No dragon currently spawned: check Dark Stone (617) + flag 2420 == 0 -> Zekrom (23)
+                    # No dragon currently spawned: check Dark Stone (617) + flag 2696 == 0 -> Zekrom (23)
                     Line("label", ["ap_dst_check_stones"]),
-                    Line("command", ["StackPushFlag", 2420]),
+                    Line("command", ["StackPushFlag", 2696]),
                     Line("command", ["StackPushConst", 0]),
                     Line("command", ["StackCmp", 1]),
                     Line("command", ["VMJumpIf", 255, "ap_dst_check_light"]),
@@ -3997,9 +4001,9 @@ def _apply_story_roadblocks_impl(rom: "NintendoDSRom", is_white2: bool, options:
                     Line("command", ["WorkSetConst", 16789, 23]),
                     Line("command", ["WorkSetConst", 16667, 1]),
                     Line("command", ["VMHalt"]),
-                    # Check Light Stone (616) + flag 2421 == 0 -> Reshiram (22)
+                    # Check Light Stone (616) + flag 2697 == 0 -> Reshiram (22)
                     Line("label", ["ap_dst_check_light"]),
-                    Line("command", ["StackPushFlag", 2421]),
+                    Line("command", ["StackPushFlag", 2697]),
                     Line("command", ["StackPushConst", 0]),
                     Line("command", ["StackCmp", 1]),
                     Line("command", ["VMJumpIf", 255, "ap_dst_none"]),
@@ -4015,7 +4019,7 @@ def _apply_story_roadblocks_impl(rom: "NintendoDSRom", is_white2: bool, options:
                 ]
                 new_426 = new_426[:scr0_start] + stone_scr0 + new_426[scr1_start:]
 
-            # After FlagSet 234 (dragon caught), also set per-dragon caught flag (2420=Zekrom, 2421=Reshiram)
+            # After FlagSet 234 (dragon caught), also set per-dragon caught flag (2696=Zekrom, 2697=Reshiram)
             final_426: list[Line] = []
             for l in new_426:
                 final_426.append(l)
@@ -4025,10 +4029,10 @@ def _apply_story_roadblocks_impl(rom: "NintendoDSRom", is_white2: bool, options:
                         Line("command", ["StackPushConst", 23]),
                         Line("command", ["StackCmp", 1]),
                         Line("command", ["VMJumpIf", 255, "ap_dst_caught_resh"]),
-                        Line("command", ["FlagSet", 2420]),
+                        Line("command", ["FlagSet", 2696]),
                         Line("command", ["VMJump", "ap_dst_caught_done"]),
                         Line("label", ["ap_dst_caught_resh"]),
-                        Line("command", ["FlagSet", 2421]),
+                        Line("command", ["FlagSet", 2697]),
                         Line("label", ["ap_dst_caught_done"]),
                     ])
 

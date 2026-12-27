@@ -469,7 +469,8 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
     else:
         pre_goals = {"champion"}
     extra_logic_full = int(getattr(getattr(world.options, "extra_logic", None), "value", 0)) >= 2
-    remove_postgame = bool(pre_goals) and pre_goals.issubset({"champion", "iris"}) and not extra_logic_full
+    remove_postgame = bool(pre_goals) and pre_goals.issubset({"champion", "iris"})
+    remove_postgame_areas = remove_postgame and not extra_logic_full
 
     from ..locations.items import OVERWORLD_ITEM_LOCATIONS
     from ..locations.gifts import NPC_GIFT_LOCATIONS, TM_REWARD_LOCATIONS
@@ -480,6 +481,62 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
     sf_opt = getattr(world.options, "world_leaders", None)
     sf_enabled = bool(getattr(sf_opt, "value", False)) or ("living_legend" in pre_goals)
     trainers_enabled = bool(getattr(getattr(world.options, "trainersanity", None), "value", 0))
+
+    # Place AP Event locations & locked progression items for flag-dependent story/quest triggers
+    from BaseClasses import ItemClassification as _IC
+    from ..items import PokemonB2W2Item
+    from .roadblocks import has_level_cap_for_tier as _hlc_ev, can_enter_hall_of_fame as _chof_ev, has_super_rod as _hsr_ev, can_use_strength as _cus_ev
+    leg_hunt_on = "legendary_hunt" in pre_goals
+    if leg_hunt_on:
+        from .roadblocks import _DEFAULT_LEGENDARIES
+        _leg_opt = getattr(world.options, "legendary_hunt_allowed", None)
+        _allowed_legs = (
+            set(_leg_opt.value)
+            if (_leg_opt is not None and hasattr(_leg_opt, "value") and _leg_opt.value)
+            else set(_DEFAULT_LEGENDARIES)
+        )
+    else:
+        _allowed_legs = set()
+    _EVENT_DEFS: list[tuple[str, str, str, Any]] = [
+        ("Event: Defeat Cheren", "Defeat Cheren", "Aspertia Gym", None),
+        ("Event: Defeat Roxie", "Defeat Roxie", "Virbank Gym", lambda s, p=world.player, w=world: _hlc_ev(s, p, w, 1)),
+        ("Event: Defeat Virbank Harbour Grunt", "Defeat Virbank Harbour Grunt", "Virbank City", lambda s, p=world.player: s.has("Defeat Roxie", p)),
+        ("Event: Defeat Skyla", "Defeat Skyla", "Mistralton Gym", lambda s, p=world.player, w=world: _hlc_ev(s, p, w, 5)),
+        ("Event: Defeat Marlon", "Defeat Marlon", "Humilau Gym", lambda s, p=world.player, w=world: _hlc_ev(s, p, w, 7)),
+        ("Event: Clear PWT Plasma Frigate", "Clear PWT Plasma Frigate", "Plasma Frigate (PWT)", None),
+        ("Event: Defeat Ghetsis", "Defeat Ghetsis", "Giant Chasm - Post-Frigate", None),
+        ("Event: Enter Hall of Fame", "Hall of Fame", "Pokemon League", lambda s, p=world.player, w=world: not getattr(w, "_evaluating_pre_goal", False) and _hlc_ev(s, p, w, 8)),
+        ("Event: Defeat Undella Hugh (Post-Game)", "Defeat Undella Hugh (Post-Game)", "Undella Town", lambda s, p=world.player, w=world: _chof_ev(s, p, w)),
+        ("Event: Talk to Anville Girl", "Talk to Anville Girl", "Anville Town", None),
+        ("Event: Find Musical Theatre Pansage", "Find Musical Theatre Pansage", "Nimbasa City", lambda s, p=world.player: s.has("Talk to Anville Girl", p)),
+        ("Event: Start Celestial Tower Quest", "Start Celestial Tower Quest", "Humilau City", lambda s, p=world.player, w=world: _chof_ev(s, p, w)),
+        ("Event: Ring Celestial Tower Bell", "Ring Celestial Tower Bell", "Celestial Tower", lambda s, p=world.player: s.has("Start Celestial Tower Quest", p)),
+        ("Event: Open Cave of Being", "Open Cave of Being", "Route 20 - Waterfall", None),
+        ("Event: Meet Runner (Skyarrow Bridge)", "Meet Runner (Skyarrow Bridge)", "Skyarrow Bridge", None),
+        ("Event: Meet Runner (Driftveil Drawbridge)", "Meet Runner (Driftveil Drawbridge)", "Driftveil Drawbridge", lambda s, p=world.player: s.has("Meet Runner (Skyarrow Bridge)", p)),
+        ("Event: Meet Runner (Tubeline Bridge)", "Meet Runner (Tubeline Bridge)", "Tubeline Bridge", lambda s, p=world.player: s.has("Meet Runner (Driftveil Drawbridge)", p)),
+        ("Event: Meet Runner (Village Bridge)", "Meet Runner (Village Bridge)", "Village Bridge - West", lambda s, p=world.player: s.has("Meet Runner (Tubeline Bridge)", p)),
+        ("Event: Meet Runner (Marvelous Bridge)", "Meet Runner (Marvelous Bridge)", "Marvelous Bridge", lambda s, p=world.player: s.has("Meet Runner (Village Bridge)", p)),
+        ("Event: Meet Runner (Marine Tube)", "Meet Runner (Marine Tube)", "Marine Tube", lambda s, p=world.player: s.has("Meet Runner (Marvelous Bridge)", p)),
+    ]
+    if gifts_enabled and not remove_postgame_areas:
+        _EVENT_DEFS.append(("Event: Meet Route 8 Fisherman", "Meet Route 8 Fisherman", "Route 8", lambda s, p=world.player: _hsr_ev(s, p)))
+    if not remove_postgame_areas:
+        _EVENT_DEFS.append(("Event: Awaken Dragonspiral Dragon", "Awaken Dragonspiral Dragon", "Dragonspiral Tower", lambda s, p=world.player: s.has("Dark Stone", p) or s.has("Light Stone", p)))
+    if leg_hunt_on and bool(_allowed_legs & {"regirock", "registeel", "regice", "registeel_regice", "regigigas"}):
+        _EVENT_DEFS.append(("Event: Catch Regirock", "Catch Regirock", "Clay Tunnel - Surf", lambda s, p=world.player, w=world: _cus_ev(s, p, w)))
+    if leg_hunt_on and bool(_allowed_legs & {"registeel", "registeel_regice", "regigigas"}):
+        _EVENT_DEFS.append(("Event: Catch Registeel", "Catch Registeel", "Clay Tunnel - Surf", lambda s, p=world.player: s.has("Catch Regirock", p) and s.has("Iron Key", p)))
+    if leg_hunt_on and bool(_allowed_legs & {"regice", "registeel_regice", "regigigas"}):
+        _EVENT_DEFS.append(("Event: Catch Regice", "Catch Regice", "Clay Tunnel - Surf", lambda s, p=world.player: s.has("Catch Regirock", p) and s.has("Iceberg Key", p)))
+    for _ev_loc_name, _ev_item_name, _ev_reg_name, _ev_rule in _EVENT_DEFS:
+        _ev_reg = regions.get(_ev_reg_name)
+        if _ev_reg is not None:
+            _ev_loc = PokemonB2W2Location(world.player, _ev_loc_name, None, _ev_reg)
+            if _ev_rule is not None:
+                _ev_loc.access_rule = _ev_rule
+            _ev_loc.place_locked_item(PokemonB2W2Item(_ev_item_name, _IC.progression, None, world.player))
+            _ev_reg.locations.append(_ev_loc)
 
     excluded_postgame_locations: set[str] = set()
 
@@ -513,6 +570,24 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
                             if exit_conn.access_rule(test_state):
                                 reachable_regions.add(exit_conn.connected_region.name)
                                 queue.append(exit_conn.connected_region)
+                # Collect reachable pre-goal event items in fixed-point order so event-gated checks stay reachable
+                _ev_prog = True
+                while _ev_prog:
+                    _ev_prog = False
+                    for _ev_loc_name, _ev_item_name, _ev_reg_name, _ev_rule in _EVENT_DEFS:
+                        if _ev_reg_name in reachable_regions and not test_state.has(_ev_item_name, world.player):
+                            if _ev_rule is None or _ev_rule(test_state):
+                                test_state.collect(PokemonB2W2Item(_ev_item_name, _IC.progression, None, world.player))
+                                _ev_prog = True
+                    for _r_name in list(reachable_regions):
+                        _r_obj = regions.get(_r_name)
+                        if not _r_obj:
+                            continue
+                        for exit_conn in _r_obj.exits:
+                            if exit_conn.connected_region and exit_conn.connected_region.name not in reachable_regions:
+                                if exit_conn.access_rule(test_state):
+                                    reachable_regions.add(exit_conn.connected_region.name)
+                                    _ev_prog = True
 
             from ..patch.world_leaders_data import WORLD_LEADERS, CHAMPION_TO_REGION
             from .roadblocks import can_access_regional_champion, can_access_living_legend_red
@@ -802,6 +877,11 @@ def compute_reachable_regions(
             self.options = live_opts
             self.starting_town = str(slot_data.get("starting_town", "Aspertia City"))
             self._evaluating_pre_goal = False
+            g = slot_data.get("goal", ["champion"])
+            self._active_goals = {str(x).lower() for x in (g if isinstance(g, (list, set, tuple)) else [g])}
+
+        def _get_active_goals(self) -> set[str]:
+            return self._active_goals
 
     live_world = _LiveWorld()
 

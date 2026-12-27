@@ -26,6 +26,7 @@ from .roadblocks import (
     has_prop_case,
     has_tm_count,
     can_enter_hall_of_fame,
+    has_level_cap_for_tier,
     can_access_cynthia,
     is_extra_logic_main,
 )
@@ -46,13 +47,13 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     # Route 19 & Aspertia City & Virbank City
     "Route 19 - Item northwest across water": lambda s, p, w: can_use_surf(s, p, w),
     "Route 19 - Item northeast up stairs across water": lambda s, p, w: can_use_surf(s, p, w),
-    "Route 19 - Hidden item below Alder on cliff after beating Cheren": lambda s, p, w: can_use_surf(s, p, w) and s.can_reach("Aspertia Gym", "Region", p),
+    "Route 19 - Hidden item below Alder on cliff after beating Cheren": lambda s, p, w: can_use_surf(s, p, w) and s.has("Defeat Cheren", p),
     "Aspertia City - Item across pond southeast": lambda s, p, w: can_use_surf(s, p, w),
-    "Aspertia City - Gift from girl in northeast house after defeating Cheren": lambda s, p, w: True,
-    "Aspertia City - Gift from Bianca after defeating Cheren": lambda s, p, w: True,
+    "Aspertia City - Gift from girl in northeast house after defeating Cheren": lambda s, p, w: s.has("Defeat Cheren", p),
+    "Aspertia City - Gift from Bianca after defeating Cheren": lambda s, p, w: s.has("Defeat Cheren", p),
     "Aspertia City - Gift from Cedric after entering Hall of Fame": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Aspertia City - Gift from Mom after entering Hall of Fame": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
-    "Floccesy Town - Gift from Bianca after defeating Cheren": lambda s, p, w: True,
+    "Floccesy Town - Gift from Bianca after defeating Cheren": lambda s, p, w: s.has("Defeat Cheren", p),
     "Virbank City - Item west of the Pokémon Center accessed from path above the Gym": lambda s, p, w: can_use_surf(s, p, w),
     "Virbank Complex - Item end of the path behind the Cut tree near the inside entrance": lambda s, p, w: can_use_cut(s, p, w),
 
@@ -68,7 +69,11 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Mistralton City - Gift from TM collector in house east of Pokémon Center (50 TMs)": lambda s, p, w: has_tm_count(s, p, 50),
     "Mistralton City - Gift from TM collector in house east of Pokémon Center (70 TMs)": lambda s, p, w: has_tm_count(s, p, 70),
     "Mistralton City - Gift from TM collector in house east of Pokémon Center (95 TMs)": lambda s, p, w: has_tm_count(s, p, 95),
-    "Mistralton City - Item in southwest of runway after speaking to Youngster in house north of Pokemon Center after defeating Skyla": lambda s, p, w: has_jet_badge(s, p),
+    "Mistralton City - Item in southwest of runway after speaking to Youngster in house north of Pokemon Center after defeating Skyla": lambda s, p, w: s.has("Defeat Skyla", p),
+
+    # Event-gated cross-region checks
+    "Route 22 - Gift from Colress at Terrakion plateau in the northwest after beating Marlon": lambda s, p, w: s.has("Defeat Marlon", p),
+    "Anville Town - Gift from girl on platform after talking, finding Pansage outside Musical Theatre, then talking again": lambda s, p, w: s.has("Find Musical Theatre Pansage", p),
 
     # Village Bridge
     "Village Bridge - Gentleman Stonewall on bridge": lambda s, p, w: s.has("Vs. Recorder", p) if is_extra_logic_main(w) else True,
@@ -126,7 +131,7 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Route 23 - Hidden item on a lone mountaintop in the north after the Strength puzzle": lambda s, p, w: can_use_surf(s, p, w),
     "Route 23 - Battle Girl Tiffany in the north after the Strength puzzle": lambda s, p, w: can_use_surf(s, p, w),
 
-    "Giant Chasm Crater - DNA Splicers after defeating Ghetsis": lambda s, p, w: s.can_reach("Dragonspiral Tower", "Region", p) and (s.has("Dark Stone", p) or s.has("Light Stone", p)),
+    "Giant Chasm Crater - DNA Splicers after defeating Ghetsis": lambda s, p, w: s.has("Defeat Ghetsis", p) and s.has("Awaken Dragonspiral Dragon", p),
     "Pinwheel Forest Inside - Item centre inner forest accessed with Surf from the east": lambda s, p, w: can_use_surf(s, p, w),
 
     "Dragonspiral Tower - Gift from Cedric at tower entrance": lambda s, p, w: s.has("Light Stone", p) or s.has("Dark Stone", p),
@@ -158,7 +163,6 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
 
     # Route 1, Route 3, Pinwheel Forest, Striaton City, Dreamyard & Nacrene City
     "Route 3 - Gift from school Kid after Habitat List in the north": lambda s, p, w: has_super_rod(s, p),
-    "Pinwheel Forest Inside - Item centre inner forest accessed with Surf from the east": lambda s, p, w: can_use_surf(s, p, w),
     "Pinwheel Forest Inside - Gift from scientist after Habitat List south": lambda s, p, w: can_use_surf(s, p, w) and has_super_rod(s, p),
     "Striaton City - Gift from fisherman left of Route 3 gate across the water": lambda s, p, w: can_use_surf(s, p, w),
     "Striaton City - Hidden item to the right of the Route 3 entrance across the water": lambda s, p, w: can_use_surf(s, p, w),
@@ -198,14 +202,15 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
     "Wellspring Cave B1F - Hidden item southwest of Veteran in north": lambda s, p, w: can_use_surf(s, p, w),
 
     # Route 6
-    "Route 6 - Gift from Cheren after PWT Plasma Frigate in Season Research Lab": lambda s, p, w: s.can_reach("Plasma Frigate (PWT)", "Region", p),
+    "Route 6 - Gift from Cheren after PWT Plasma Frigate in Season Research Lab": lambda s, p, w: s.has("Clear PWT Plasma Frigate", p),
 
     # Pinwheel Forest (Spring-only Bugsy)
     "Pinwheel Forest Inside - Bugsy in Rumination Field": lambda s, p, w: can_access_spring(s, p, w),
     "Pinwheel Forest Inside - Gift after beating Bugsy in Rumination Field": lambda s, p, w: can_access_spring(s, p, w),
 
     # Route 20 (requires Virbank Gym / harbour Grunt + crossing Hiker Jerome into Route 20)
-    "Route 20 - Team Plasma Grunt near ledge below western grass patch after beating Grunt at Virbank harbour": lambda s, p, w: s.can_reach("Virbank Gym", "Region", p),
+    "Route 20 - Team Plasma Grunt near ledge below western grass patch after beating Grunt at Virbank harbour": lambda s, p, w: s.has("Defeat Virbank Harbour Grunt", p),
+    "Virbank City - Team Plasma Grunt at harbour": lambda s, p, w: s.has("Defeat Roxie", p),
 
     # Relic Passage & Relic Castle
     "Relic Passage - Item middle section west across the water": lambda s, p, w: can_use_surf(s, p, w),
@@ -224,25 +229,56 @@ LOCATION_RULES: dict[str, Callable[[CollectionState, int, PokemonB2W2World], boo
 
     # Postgame / Hall of Fame locations
     "Floccesy Town - PkMn Trainer Alder": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
-    "Driftveil City - PkMn Trainer Hugh (Post-HoF)": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
+    "Driftveil City - PkMn Trainer Hugh (Post-HoF)": lambda s, p, w: s.has("Defeat Undella Hugh (Post-Game)", p),
     "Undella Town - Trainer Cynthia": lambda s, p, w: can_access_cynthia(s, p, w),
     "Undella Town - Gift from Hugh in front of Marine Tube gate": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Driftveil City - Hidden item in the pile of dirt south of the Clay Tunnel entrance, accessible after entering the Hall of Fame": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Castelia City - Castelia Street - GAME FREAK Morimoto at Game Freak (Post-HoF)": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Castelia City - Castelia Street - GAME FREAK Nishino at Game Freak (Post-HoF)": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
-    "Celestial Tower 1F - Waitress Jan after starting quest in Humilau": lambda s, p, w: can_enter_hall_of_fame(s, p, w) and s.can_reach("Humilau City", "Region", p),
-    "Celestial Tower 2F - Nursery Aide Ilse after starting quest in Humilau": lambda s, p, w: can_enter_hall_of_fame(s, p, w) and s.can_reach("Humilau City", "Region", p),
-    "Celestial Tower 3F - Clerk (F) Lana after starting quest in Humilau": lambda s, p, w: can_enter_hall_of_fame(s, p, w) and s.can_reach("Humilau City", "Region", p),
-    "Celestial Tower 4F - Maid Tammy after starting quest in Humilau": lambda s, p, w: can_enter_hall_of_fame(s, p, w) and s.can_reach("Humilau City", "Region", p),
+    "Celestial Tower 1F - Waitress Jan after starting quest in Humilau": lambda s, p, w: s.has("Start Celestial Tower Quest", p),
+    "Celestial Tower 2F - Nursery Aide Ilse after starting quest in Humilau": lambda s, p, w: s.has("Start Celestial Tower Quest", p),
+    "Celestial Tower 3F - Clerk (F) Lana after starting quest in Humilau": lambda s, p, w: s.has("Start Celestial Tower Quest", p),
+    "Celestial Tower 4F - Maid Tammy after starting quest in Humilau": lambda s, p, w: s.has("Start Celestial Tower Quest", p),
     "Undella Town - PkMn Trainer Hugh (Post-Game)": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
-    "Humilau City - Gift from couple outside Pokémon Center after ringing Celestial Tower bell": lambda s, p, w: can_enter_hall_of_fame(s, p, w) and s.can_reach("Celestial Tower", "Region", p),
+    "Humilau City - Gift from couple in central northern house after ringing Celestial Tower bell": lambda s, p, w: s.has("Ring Celestial Tower Bell", p),
     "Humilau City - Gift from nurse in northeastern house": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Village Bridge - Gift from baker after battle (Post-Game)": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
-    "Village Bridge - Gift from fisherman in third house from the right after meeting him on Route 8 east": lambda s, p, w: s.can_reach("Route 8", "Region", p) and has_super_rod(s, p),
-    "Skyarrow Bridge - Gift from runner after bridge quest": lambda s, p, w: can_enter_hall_of_fame(s, p, w) and s.can_reach("Skyarrow Bridge", "Region", p) and s.can_reach("Route 15", "Region", p) and s.can_reach("Route 16", "Region", p) and s.can_reach("Tubeline Bridge", "Region", p) and (s.can_reach("Village Bridge - East", "Region", p) or s.can_reach("Village Bridge - West", "Region", p)) and s.can_reach("Driftveil Drawbridge", "Region", p) and s.can_reach("Marine Tube", "Region", p),
+    "Village Bridge - Gift from fisherman in third house from the right after meeting him on Route 8 east": lambda s, p, w: s.has("Meet Route 8 Fisherman", p) and has_super_rod(s, p),
+    "Skyarrow Bridge - Gift from runner after bridge quest": lambda s, p, w: s.has("Meet Runner (Marine Tube)", p),
     "Pokémon League - Rematch Elite Four Shauntal": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Pokémon League - Rematch Elite Four Grimsley": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Pokémon League - Rematch Elite Four Marshal": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Pokémon League - Rematch Elite Four Caitlin": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
     "Pokémon League - Rematch Champion Iris": lambda s, p, w: can_enter_hall_of_fame(s, p, w),
+
+    # Gym Leader level-cap gates (leader checks only; gym doors remain free)
+    # Tier 1: Roxie (Virbank Gym)
+    "Virbank Gym - Gym Leader Roxie Toxic Badge": lambda s, p, w: has_level_cap_for_tier(s, p, w, 1),
+    "Virbank Gym - Gym Leader Roxie": lambda s, p, w: has_level_cap_for_tier(s, p, w, 1),
+    "Virbank Gym - Gift from Roxie after defeating Gym": lambda s, p, w: has_level_cap_for_tier(s, p, w, 1),
+    "Virbank City - Gift from Roxie after defeating Team Plasma Grunt at harbour after Gym": lambda s, p, w: s.has("Defeat Virbank Harbour Grunt", p),
+    # Tier 2: Burgh (Castelia Gym)
+    "Castelia Gym - Gym Leader Burgh Insect Badge": lambda s, p, w: has_level_cap_for_tier(s, p, w, 2),
+    "Castelia Gym - Gym Leader Burgh": lambda s, p, w: has_level_cap_for_tier(s, p, w, 2),
+    "Castelia City - Gift from Burgh after defeating Gym": lambda s, p, w: has_level_cap_for_tier(s, p, w, 2),
+    # Tier 3: Elesa (Nimbasa Gym)
+    "Nimbasa Gym - Gym Leader Elesa Bolt Badge": lambda s, p, w: has_level_cap_for_tier(s, p, w, 3),
+    "Nimbasa Gym - Gym Leader Elesa": lambda s, p, w: has_level_cap_for_tier(s, p, w, 3),
+    "Nimbasa City - Gift from Elesa after defeating Gym": lambda s, p, w: has_level_cap_for_tier(s, p, w, 3),
+    # Tier 4: Clay (Driftveil Gym)
+    "Driftveil Gym - Gym Leader Clay Quake Badge": lambda s, p, w: has_level_cap_for_tier(s, p, w, 4),
+    "Driftveil Gym - Gym Leader Clay": lambda s, p, w: has_level_cap_for_tier(s, p, w, 4),
+    "Driftveil City - Gift from Clay after defeating Gym": lambda s, p, w: has_level_cap_for_tier(s, p, w, 4),
+    # Tier 5: Skyla (Mistralton Gym)
+    "Mistralton Gym - Gym Leader Skyla Jet Badge": lambda s, p, w: has_level_cap_for_tier(s, p, w, 5),
+    "Mistralton Gym - Gym Leader Skyla": lambda s, p, w: has_level_cap_for_tier(s, p, w, 5),
+    "Mistralton City - Gift from Skyla after defeating Gym": lambda s, p, w: has_level_cap_for_tier(s, p, w, 5),
+    # Tier 6: Drayden (Opelucid Gym)
+    "Opelucid Gym - Gym Leader Drayden Legend Badge": lambda s, p, w: has_level_cap_for_tier(s, p, w, 6),
+    "Opelucid Gym - Gym Leader Drayden": lambda s, p, w: has_level_cap_for_tier(s, p, w, 6),
+    "Opelucid City - Gift from Drayden after defeating Gym": lambda s, p, w: has_level_cap_for_tier(s, p, w, 6),
+    # Tier 7: Marlon (Humilau Gym)
+    "Humilau Gym - Gym Leader Marlon Wave Badge": lambda s, p, w: has_level_cap_for_tier(s, p, w, 7),
+    "Humilau Gym - Gym Leader Marlon": lambda s, p, w: has_level_cap_for_tier(s, p, w, 7),
+    "Humilau Gym - Gift from Marlon after defeating Gym": lambda s, p, w: has_level_cap_for_tier(s, p, w, 7),
 }

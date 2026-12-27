@@ -29,7 +29,7 @@ TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
     ("event_defeat_grimsley", lambda c: bool(c.get_flag(1560) or c.get_flag(2293) or c.get_flag(1665) or c.get_flag(2298))),
     ("event_defeat_caitlin", lambda c: bool(c.get_flag(1559) or c.get_flag(2294) or c.get_flag(1664) or c.get_flag(2299))),
     ("event_defeat_marshal", lambda c: bool(c.get_flag(1561) or c.get_flag(2295) or c.get_flag(1666) or c.get_flag(2300))),
-    ("event_defeat_iris", lambda c: bool(c.get_flag(1861) or c.get_flag(2296) or c.get_flag(2056) or c.get_flag(2301) or c.get_flag(0x1D4))),
+    ("event_defeat_iris", lambda c: bool(c.get_flag(1861) or c.get_flag(2296) or c.get_flag(2056) or c.get_flag(2301) or c.get_flag(2400))),
 
     # Story / boss events
     ("event_defeat_colress", lambda c: bool(c.get_flag(2333) or c.get_flag(1864))),
@@ -43,7 +43,7 @@ TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
     ("event_village_bridge_room_noise", lambda c: bool(c.get_flag(466))),
     ("event_anville_girl_talk", lambda c: bool(not c.get_flag(864) or not c.get_flag(866) or c.get_flag(365))),
     ("event_find_musical_theatre_pansage", lambda c: bool(not c.get_flag(866) or c.get_flag(365))),
-    ("event_castelia_clowns_found", lambda c: bool(c.get_var(16610) >= 5 or c.get_flag(2339))),
+    ("event_castelia_clowns_found", lambda c: bool((c.get_flag(312) and c.get_flag(313) and c.get_flag(314)) or c.get_var(16610) >= 5 or c.get_flag(2339))),
     ("event_humilau_celestial_quest_started", lambda c: bool(c.get_var(16622) >= 1 or c.get_flag(2347))),
     ("event_celestial_tower_bell_rung", lambda c: bool(c.get_var(16622) >= 6 or c.get_flag(2347))),
     ("event_skyarrow_bridge_quest_cleared", lambda c: bool(c.get_var(16648) >= 6 or c.get_flag(2586))),
@@ -88,7 +88,7 @@ TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
     ("event_opelucid_frozen", lambda c: bool(c.get_var(16599) >= 1 or c.get_flag(800))),                  # spawns 3 Frozen Opelucid Grunts & Shadow Triad
     ("event_opelucid_grunts_cleared", lambda c: bool(c.get_flag(2105) and c.get_flag(2106) and c.get_flag(2107))),  # unlocks Frozen Opelucid Zinzolin
     ("event_giant_chasm_frigate_cleared", lambda c: bool(c.get_flag(885) or c.get_flag(1864))),           # unlocks Giant Chasm Post-Frigate crater
-    ("event_hall_of_fame", lambda c: bool(c.get_flag(0x1D4))),                                            # unlocks Postgame & N's Castle
+    ("event_hall_of_fame", lambda c: bool(c.get_flag(2400) or c.get_flag(1861) or c.get_flag(2296) or c.get_flag(2056) or c.get_flag(2301))),                                            # unlocks Postgame & N's Castle
     ("event_n_castle_cleared", lambda c: bool(c.get_flag(1708) or c.get_var(16712) >= 1)),                # unlocks N's Dark/Light Stone gift
     ("event_dragonspiral_dragon_awakened", lambda c: bool(c.get_flag(667) or c.get_flag(234) or is_legendary_defeated("zekrom_reshiram", c))),  # unlocks Kyurem & DNA Splicers
     ("event_defeat_hugh_undella_postgame", lambda c: bool(c.get_flag(2213) or c.get_flag(2214) or c.get_flag(2215) or c.get_flag(414))),  # unlocks Driftveil Hugh rematch & Undella Zinzolin gift
@@ -161,7 +161,7 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
                     ):
                         state_name = "frozen"
                 elif current_map == 552:
-                    state_name = "postgame" if (client.get_flag(1861) or client.get_flag(0x1D4)) else "pwt"
+                    state_name = "postgame" if (client.get_flag(1861) or client.get_flag(2400)) else "pwt"
 
                 map_state = (current_map, current_warp, state_name)
                 if map_state != getattr(client, "_last_map_state", None):
@@ -212,7 +212,7 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
                     "key": f"pokemon_b2w2_seen_pokemon_{ctx.team}_{ctx.slot}",
                     "default": [],
                     "want_reply": False,
-                    "operations": [{"operation": "replace", "value": local_seen_pokemon}],
+                    "operations": [{"operation": "update", "value": local_seen_pokemon}],
                 })
                 client.local_seen_pokemon = local_seen_pokemon
 
@@ -222,7 +222,7 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
                     "key": f"pokemon_b2w2_caught_pokemon_{ctx.team}_{ctx.slot}",
                     "default": [],
                     "want_reply": False,
-                    "operations": [{"operation": "replace", "value": local_caught_pokemon}],
+                    "operations": [{"operation": "update", "value": local_caught_pokemon}],
                 })
                 client.local_caught_pokemon = local_caught_pokemon
 
@@ -241,14 +241,14 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
                 "key": f"pokemon_b2w2_tracked_events_{ctx.team}_{ctx.slot}_{chunk}",
                 "default": 0,
                 "want_reply": False,
-                "operations": [{"operation": "replace", "value": chunk_val}],
+                "operations": [{"operation": "or", "value": chunk_val}],
             })
         packages.append({
             "cmd": "Set",
             "key": f"pokemon_b2w2_tracked_events_{ctx.team}_{ctx.slot}",
             "default": 0,
             "want_reply": False,
-            "operations": [{"operation": "replace", "value": local_tracked_events & 0xFFFFFFFF}],
+            "operations": [{"operation": "or", "value": local_tracked_events & 0xFFFFFFFF}],
         })
         client.local_tracked_events = local_tracked_events
 
@@ -266,7 +266,7 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
                 "key": f"pokemon_b2w2_world_leaders_{ctx.team}_{ctx.slot}_{chunk}",
                 "default": 0,
                 "want_reply": False,
-                "operations": [{"operation": "replace", "value": chunk_val}],
+                "operations": [{"operation": "or", "value": chunk_val}],
             })
         client.local_wl_events = local_wl_events
 
@@ -281,7 +281,7 @@ async def sync_datastorage(client: PokemonB2W2Client, ctx: BizHawkClientContext)
             "key": f"pokemon_b2w2_fly_flags_{ctx.team}_{ctx.slot}",
             "default": 0,
             "want_reply": False,
-            "operations": [{"operation": "replace", "value": local_fly_flags}],
+            "operations": [{"operation": "or", "value": local_fly_flags}],
         })
         client.local_fly_flags = local_fly_flags
 

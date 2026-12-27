@@ -865,6 +865,7 @@ class PokemonB2W2World(World):
         sphere_cap_milestones: list[dict[str, Any]] = []
         cum_adv_items: dict[str, int] = {}
         prev_sphere_end = 0
+        running_max = START_LVL + 4
         for s_idx in ordered_spheres:
             # Accumulate region-gating items from all spheres strictly before s_idx
             for sp_i in range(prev_sphere_end, min(s_idx, len(spheres))):
@@ -885,12 +886,13 @@ class PokemonB2W2World(World):
                 (region_caps[r][1] for r in s_regs if r in region_caps),
                 default=START_LVL + 4,
             )
+            running_max = max(running_max, sphere_max_boss)
             req_snapshot = dict(cum_adv_items)
             if sphere_cap_milestones and sphere_cap_milestones[-1]["req"] == req_snapshot:
-                sphere_cap_milestones[-1]["cap"] = max(sphere_cap_milestones[-1]["cap"], sphere_max_boss)
+                sphere_cap_milestones[-1]["cap"] = max(sphere_cap_milestones[-1]["cap"], running_max)
             else:
                 sphere_cap_milestones.append({
-                    "cap": sphere_max_boss,
+                    "cap": running_max,
                     "req": req_snapshot,
                 })
 
@@ -930,21 +932,21 @@ class PokemonB2W2World(World):
             "starting_day": getattr(self, "starting_day", 0),
             "starting_season": getattr(self, "starting_season", 0),
             "starting_town": getattr(self, "starting_town", "Aspertia City"),
-            "goal": list(self.options.goal.value) if hasattr(self.options.goal, "value") and isinstance(self.options.goal.value, set) else [getattr(self.options.goal, "current_key", "champion")],
+            "goal": sorted(self.options.goal.value) if hasattr(self.options.goal, "value") and isinstance(self.options.goal.value, set) else [getattr(self.options.goal, "current_key", "champion")],
             "tmhm_hunt": getattr(self.options.tmhm_hunt, "value", 60),
             "top_trainers_required": getattr(self.options.top_trainers_required, "value", 5),
-            "top_trainers_allowed": list(self.options.top_trainers_allowed.value) if hasattr(self.options, "top_trainers_allowed") and hasattr(self.options.top_trainers_allowed, "value") else [],
+            "top_trainers_allowed": sorted(self.options.top_trainers_allowed.value) if hasattr(self.options, "top_trainers_allowed") and hasattr(self.options.top_trainers_allowed, "value") else [],
             "world_leaders": bool(getattr(self.options.world_leaders, "value", False)),
             "living_legend_champions_required": getattr(self.options.living_legend_champions_required, "value", 4),
             "legendary_hunt_required": getattr(self.options.legendary_hunt_required, "value", 3),
-            "legendary_hunt_allowed": list(self.options.legendary_hunt_allowed.value) if hasattr(self.options, "legendary_hunt_allowed") and hasattr(self.options.legendary_hunt_allowed, "value") else [],
+            "legendary_hunt_allowed": sorted(self.options.legendary_hunt_allowed.value) if hasattr(self.options, "legendary_hunt_allowed") and hasattr(self.options.legendary_hunt_allowed, "value") else [],
             "shuffle_overworld_items": bool(getattr(getattr(self.options, "shuffle_overworld_items", None), "value", True)),
             "shuffle_npc_gifts": bool(getattr(getattr(self.options, "shuffle_npc_gifts", None), "value", True)),
             "hidden_items": bool(self.options.hidden_items.value),
             "habitat_list_checks": bool(self.options.habitat_list_checks.value),
             "extra_logic": int(getattr(getattr(self.options, "extra_logic", None), "value", 0)),
             "randomise_starting_town": bool(getattr(getattr(self.options, "randomise_starting_town", None), "value", False)),
-            "starting_town_blacklist": list(self.options.starting_town_blacklist.value) if hasattr(self.options, "starting_town_blacklist") and isinstance(self.options.starting_town_blacklist.value, (set, list)) else [],
+            "starting_town_blacklist": sorted(self.options.starting_town_blacklist.value) if hasattr(self.options, "starting_town_blacklist") and isinstance(self.options.starting_town_blacklist.value, (set, list)) else [],
             "flash_logic": bool(self.options.flash_logic.value),
             "dowsing_machine_logic": int(self.options.dowsing_machine_logic.value),
             "trainersanity": int(self.options.trainersanity.value),
@@ -969,8 +971,8 @@ class PokemonB2W2World(World):
             "auto_dowsing": int(self.options.auto_dowsing.value),
             "all_pokemon_seen": bool(getattr(getattr(self.options, "all_pokemon_seen", None), "value", False)),
             "starting_money": int(getattr(getattr(self.options, "starting_money", None), "value", 3000)),
-            "randomise_wild_pokemon": list(self.options.randomise_wild_pokemon.value) if isinstance(self.options.randomise_wild_pokemon.value, (set, list)) else bool(self.options.randomise_wild_pokemon.value),
-            "adjust_levels": list(self.options.adjust_levels.value) if hasattr(self.options, "adjust_levels") and isinstance(self.options.adjust_levels.value, (set, list)) else [],
+            "randomise_wild_pokemon": sorted(self.options.randomise_wild_pokemon.value) if isinstance(self.options.randomise_wild_pokemon.value, (set, list)) else bool(self.options.randomise_wild_pokemon.value),
+            "adjust_levels": sorted(self.options.adjust_levels.value) if hasattr(self.options, "adjust_levels") and isinstance(self.options.adjust_levels.value, (set, list)) else [],
             "modify_levels": self.options.modify_levels.value if hasattr(self.options, "modify_levels") else {"Trainer value": 100, "Wild value": 100, "Trainer mode": 0, "Wild mode": 0},
         }
         return self._cached_slot_data
@@ -1123,16 +1125,16 @@ class PokemonB2W2World(World):
                 "skip_cinematic_movies": bool(self.options.faster_story.value),
                 "living_room_starter": bool(self.options.living_room_starter.value),
                 "randomise_wild_pokemon": slot_data["randomise_wild_pokemon"],
-                "randomise_trainer_pokemon": list(self.options.randomise_trainer_pokemon.value) if isinstance(self.options.randomise_trainer_pokemon.value, (set, list)) else bool(self.options.randomise_trainer_pokemon.value),
-                "randomise_starter_pokemon": list(self.options.randomise_starter_pokemon.value) if isinstance(self.options.randomise_starter_pokemon.value, (set, list)) else bool(self.options.randomise_starter_pokemon.value),
-                "randomise_static_pokemon": list(self.options.randomise_static_pokemon.value) if hasattr(self.options, "randomise_static_pokemon") and isinstance(self.options.randomise_static_pokemon.value, (set, list)) else bool(getattr(getattr(self.options, "randomise_static_pokemon", None), "value", False)),
-                "randomise_legendary_pokemon": list(self.options.randomise_legendary_pokemon.value) if hasattr(self.options, "randomise_legendary_pokemon") and isinstance(self.options.randomise_legendary_pokemon.value, (set, list)) else bool(getattr(getattr(self.options, "randomise_legendary_pokemon", None), "value", False)),
-                "randomise_gift_pokemon": list(self.options.randomise_gift_pokemon.value) if hasattr(self.options, "randomise_gift_pokemon") and isinstance(self.options.randomise_gift_pokemon.value, (set, list)) else bool(getattr(getattr(self.options, "randomise_gift_pokemon", None), "value", False)),
-                "randomise_trade_pokemon": list(self.options.randomise_trade_pokemon.value) if hasattr(self.options, "randomise_trade_pokemon") and isinstance(self.options.randomise_trade_pokemon.value, (set, list)) else bool(getattr(getattr(self.options, "randomise_trade_pokemon", None), "value", False)),
-                "wild_randomisation_blacklist": list(self.options.wild_randomisation_blacklist.value) if hasattr(self.options, "wild_randomisation_blacklist") and isinstance(self.options.wild_randomisation_blacklist.value, (set, list)) else [],
-                "trainer_randomisation_blacklist": list(self.options.trainer_randomisation_blacklist.value) if hasattr(self.options, "trainer_randomisation_blacklist") and isinstance(self.options.trainer_randomisation_blacklist.value, (set, list)) else [],
-                "randomise_abilities": list(self.options.randomise_abilities.value) if isinstance(self.options.randomise_abilities.value, (set, list)) else bool(self.options.randomise_abilities.value),
-                "randomise_level_up_movesets": list(self.options.randomise_level_up_movesets.value) if isinstance(self.options.randomise_level_up_movesets.value, (set, list)) else bool(self.options.randomise_level_up_movesets.value),
+                "randomise_trainer_pokemon": sorted(self.options.randomise_trainer_pokemon.value) if isinstance(self.options.randomise_trainer_pokemon.value, (set, list)) else bool(self.options.randomise_trainer_pokemon.value),
+                "randomise_starter_pokemon": sorted(self.options.randomise_starter_pokemon.value) if isinstance(self.options.randomise_starter_pokemon.value, (set, list)) else bool(self.options.randomise_starter_pokemon.value),
+                "randomise_static_pokemon": sorted(self.options.randomise_static_pokemon.value) if hasattr(self.options, "randomise_static_pokemon") and isinstance(self.options.randomise_static_pokemon.value, (set, list)) else bool(getattr(getattr(self.options, "randomise_static_pokemon", None), "value", False)),
+                "randomise_legendary_pokemon": sorted(self.options.randomise_legendary_pokemon.value) if hasattr(self.options, "randomise_legendary_pokemon") and isinstance(self.options.randomise_legendary_pokemon.value, (set, list)) else bool(getattr(getattr(self.options, "randomise_legendary_pokemon", None), "value", False)),
+                "randomise_gift_pokemon": sorted(self.options.randomise_gift_pokemon.value) if hasattr(self.options, "randomise_gift_pokemon") and isinstance(self.options.randomise_gift_pokemon.value, (set, list)) else bool(getattr(getattr(self.options, "randomise_gift_pokemon", None), "value", False)),
+                "randomise_trade_pokemon": sorted(self.options.randomise_trade_pokemon.value) if hasattr(self.options, "randomise_trade_pokemon") and isinstance(self.options.randomise_trade_pokemon.value, (set, list)) else bool(getattr(getattr(self.options, "randomise_trade_pokemon", None), "value", False)),
+                "wild_randomisation_blacklist": sorted(self.options.wild_randomisation_blacklist.value) if hasattr(self.options, "wild_randomisation_blacklist") and isinstance(self.options.wild_randomisation_blacklist.value, (set, list)) else [],
+                "trainer_randomisation_blacklist": sorted(self.options.trainer_randomisation_blacklist.value) if hasattr(self.options, "trainer_randomisation_blacklist") and isinstance(self.options.trainer_randomisation_blacklist.value, (set, list)) else [],
+                "randomise_abilities": sorted(self.options.randomise_abilities.value) if isinstance(self.options.randomise_abilities.value, (set, list)) else bool(self.options.randomise_abilities.value),
+                "randomise_level_up_movesets": sorted(self.options.randomise_level_up_movesets.value) if isinstance(self.options.randomise_level_up_movesets.value, (set, list)) else bool(self.options.randomise_level_up_movesets.value),
                 "weighted_bst": int(getattr(getattr(self.options, "weighted_bst", None), "value", 0)),
                 "all_pokemon_seen": slot_data["all_pokemon_seen"],
                 "adjust_levels": slot_data["adjust_levels"],

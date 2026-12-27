@@ -469,29 +469,11 @@ def can_enter_pokemon_league(state: CollectionState, player: int, world: "Pokemo
     return has_level_cap_for_tier(state, player, world, 8)
 
 
-# Gate vanilla-level Gyms 2..8 by progressive_level_cap[tier] when using item-based level caps
-def can_enter_gym_tier(tier: int):
-    def _rule(state: CollectionState, player: int, world: "PokemonB2W2World" | None = None) -> bool:
-        if world is None:
-            return True
-        gate_gyms = getattr(world, "_cached_gate_gyms_by_cap", None)
-        if gate_gyms is None:
-            opts = getattr(world, "options", None)
-            lc_type = int(getattr(getattr(opts, "level_cap_type", None), "value", 0))
-            rand_start = bool(getattr(getattr(opts, "randomise_starting_town", None), "value", False))
-            adj = getattr(getattr(opts, "adjust_levels", None), "value", None) or ()
-            trainer_sphere = "Trainer by sphere" in adj
-            gate_gyms = (lc_type in (2, 3)) and (not rand_start) and (not trainer_sphere)
-            world._cached_gate_gyms_by_cap = gate_gyms
-        if not gate_gyms:
-            return True
-        return has_level_cap_for_tier(state, player, world, tier)
-    return _rule
-
-
 def can_enter_hall_of_fame(state: CollectionState, player: int, world: "PokemonB2W2World" | None = None) -> bool:
     if world and getattr(world, "_evaluating_pre_goal", False):
         return False
+    if hasattr(state, "multiworld"):
+        return state.has("Hall of Fame", player)
     return (
         has_all_badges(state, player)
         and can_use_strength(state, player, world)
@@ -567,12 +549,15 @@ def can_access_legendary_location(
     if loc_key == "latios_latias":
         return state.can_reach("Dreamyard - Cut Area", "Region", player)
     if loc_key == "uxie":
-        return state.can_reach("Route 20 - Waterfall", "Region", player) and state.can_reach("Nacrene City", "Region", player)
+        cave_ok = state.has("Open Cave of Being", player) if hasattr(state, "multiworld") else state.can_reach("Route 20 - Waterfall", "Region", player)
+        return cave_ok and state.can_reach("Nacrene City", "Region", player)
     if loc_key == "mesprit":
-        return state.can_reach("Route 20 - Waterfall", "Region", player) and state.can_reach("Celestial Tower", "Region", player)
+        cave_ok = state.has("Open Cave of Being", player) if hasattr(state, "multiworld") else state.can_reach("Route 20 - Waterfall", "Region", player)
+        return cave_ok and state.can_reach("Celestial Tower", "Region", player)
     if loc_key == "azelf":
+        cave_ok = state.has("Open Cave of Being", player) if hasattr(state, "multiworld") else state.can_reach("Route 20 - Waterfall", "Region", player)
         return (
-            state.can_reach("Route 20 - Waterfall", "Region", player)
+            cave_ok
             and state.can_reach("Route 23", "Region", player)
             and can_use_cut(state, player, world)
         )
@@ -582,21 +567,35 @@ def can_access_legendary_location(
             and state.has("Lunar Wing", player)
         )
     if loc_key == "regirock":
+        if hasattr(state, "multiworld"):
+            return state.has("Catch Regirock", player)
         return (
             state.can_reach("Clay Tunnel - Surf", "Region", player)
             and can_use_strength(state, player, world)
-            and can_use_flash(state, player, world)
         )
     if loc_key == "registeel":
+        if hasattr(state, "multiworld"):
+            return state.has("Catch Registeel", player)
         return can_access_legendary_location("regirock", state, player, world, champion_ok=champion_ok) and state.has("Iron Key", player)
     if loc_key == "regice":
+        if hasattr(state, "multiworld"):
+            return state.has("Catch Regice", player)
         return can_access_legendary_location("regirock", state, player, world, champion_ok=champion_ok) and state.has("Iceberg Key", player)
     if loc_key == "registeel_regice":
+        if hasattr(state, "multiworld"):
+            return state.has("Catch Registeel", player) or state.has("Catch Regice", player)
         return (
             can_access_legendary_location("regirock", state, player, world, champion_ok=champion_ok)
             and (state.has("Iron Key", player) or state.has("Iceberg Key", player))
         )
     if loc_key == "regigigas":
+        if hasattr(state, "multiworld"):
+            return (
+                state.can_reach("Twist Mountain", "Region", player)
+                and state.has("Catch Regirock", player)
+                and state.has("Catch Registeel", player)
+                and state.has("Catch Regice", player)
+            )
         return (
             state.can_reach("Twist Mountain", "Region", player)
             and can_access_legendary_location("regirock", state, player, world, champion_ok=champion_ok)
@@ -604,6 +603,11 @@ def can_access_legendary_location(
             and state.has("Iceberg Key", player)
         )
     if loc_key == "kyurem":
+        if hasattr(state, "multiworld"):
+            return (
+                state.can_reach("Giant Chasm - Post-Frigate", "Region", player)
+                and state.has("Awaken Dragonspiral Dragon", player)
+            )
         return (
             state.can_reach("Giant Chasm - Post-Frigate", "Region", player)
             and state.can_reach("Dragonspiral Tower", "Region", player)
@@ -713,22 +717,24 @@ def _get_goal_cfg(world: "PokemonB2W2World"):
         cfg = None
     else:
         if hasattr(goal_opt, "value") and isinstance(goal_opt.value, set):
-            active_goals = tuple(goal_opt.value)
+            active_goals = tuple(sorted(goal_opt.value))
         elif hasattr(goal_opt, "current_key"):
             active_goals = (goal_opt.current_key,)
         elif isinstance(goal_opt, (list, set, tuple)):
-            active_goals = tuple(goal_opt)
+            active_goals = tuple(sorted(goal_opt))
         else:
             active_goals = ("champion",)
+        if "tmhm_hunt" in active_goals and active_goals[0] != "tmhm_hunt":
+            active_goals = ("tmhm_hunt",) + tuple(g for g in active_goals if g != "tmhm_hunt")
 
         top_req_opt = getattr(world.options, "top_trainers_required", None)
         top_allowed_opt = getattr(world.options, "top_trainers_allowed", None)
-        top_allowed = tuple(top_allowed_opt.value) if top_allowed_opt is not None else _DEFAULT_TOP_TRAINERS
+        top_allowed = tuple(sorted(top_allowed_opt.value)) if top_allowed_opt is not None else tuple(sorted(_DEFAULT_TOP_TRAINERS))
         top_needed = min(top_req_opt.value if top_req_opt is not None else 5, len(top_allowed)) if top_allowed else 0
 
         leg_req_opt = getattr(world.options, "legendary_hunt_required", None)
         leg_allowed_opt = getattr(world.options, "legendary_hunt_allowed", None)
-        leg_allowed = tuple(leg_allowed_opt.value) if leg_allowed_opt is not None else _DEFAULT_LEGENDARIES
+        leg_allowed = tuple(sorted(leg_allowed_opt.value)) if leg_allowed_opt is not None else tuple(sorted(_DEFAULT_LEGENDARIES))
         leg_needed = min(leg_req_opt.value if leg_req_opt is not None else 3, len(leg_allowed)) if leg_allowed else 0
 
         cnt_opt = getattr(world.options, "tmhm_hunt", None)
