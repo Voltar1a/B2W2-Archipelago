@@ -123,7 +123,7 @@ def disassemble(data: bytes | bytearray) -> ScriptFile:
                 down_addr -= 1
             structure[down_addr : down_addr + 4] = b"\x02\x02\x02\x02"
         structure[addr] = _BT_RAW
-        for next_addr in range(1, 4):
+        for next_addr in range(addr + 1, min(addr + 4, len(structure))):
             nst = structure[next_addr]
             if nst == _BT_CMD_HDR:
                 down_params_len = cmd_sizes.get(_u16_safe(next_addr), 0)
@@ -172,20 +172,26 @@ def disassemble(data: bytes | bytearray) -> ScriptFile:
             if st != _BT_UNKNOWN:
                 fill_raw_action(addr)
             else:
-                for param_addr in range(addr + 1, addr + 4):
+                for param_addr in range(addr + 1, min(addr + 4, data_len)):
                     if structure[param_addr] in (_BT_RAW, _BT_CMD_HDR, _BT_ACT_HDR):
                         fill_raw_action(addr)
                         break
             if structure[addr] == _BT_UNKNOWN:
                 structure[addr] = _BT_ACT_HDR
-                structure[addr + 1 : addr + 4] = b"\x06\x06\x06"
+                end_a = min(addr + 4, data_len)
+                structure[addr + 1 : end_a] = b"\x06" * (end_a - addr - 1)
             if action == 0xfe:
                 return
             addr += 4
 
+    visited_cmd_addrs: set[int] = set()
+
     def walk_command(addr: int):
         try:
             while addr < data_len:
+                if addr in visited_cmd_addrs:
+                    return
+                visited_cmd_addrs.add(addr)
                 st = structure[addr]
                 if st == _BT_CMD_HDR:
                     return

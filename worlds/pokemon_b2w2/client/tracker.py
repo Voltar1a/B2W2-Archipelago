@@ -27,12 +27,12 @@ TRACKED_EVENTS: list[tuple[str, Callable[[PokemonB2W2Client], bool]]] = [
     # Elite Four & Champion
     ("event_defeat_shauntal", lambda c: bool(c.get_flag(1558) or c.get_flag(2292) or c.get_flag(1663) or c.get_flag(2297))),
     ("event_defeat_grimsley", lambda c: bool(c.get_flag(1560) or c.get_flag(2293) or c.get_flag(1665) or c.get_flag(2298))),
-    ("event_defeat_caitlin", lambda c: bool(c.get_flag(1559) or c.get_flag(2294) or c.get_flag(1664) or c.get_flag(2299))),
-    ("event_defeat_marshal", lambda c: bool(c.get_flag(1561) or c.get_flag(2295) or c.get_flag(1666) or c.get_flag(2300))),
+    ("event_defeat_caitlin", lambda c: bool(c.get_flag(1561) or c.get_flag(2295) or c.get_flag(1666) or c.get_flag(2300))),
+    ("event_defeat_marshal", lambda c: bool(c.get_flag(1559) or c.get_flag(2294) or c.get_flag(1664) or c.get_flag(2299))),
     ("event_defeat_iris", lambda c: bool(c.get_flag(1861) or c.get_flag(2296) or c.get_flag(2056) or c.get_flag(2301) or c.get_flag(2400))),
 
     # Story / boss events
-    ("event_defeat_colress", lambda c: bool(c.get_flag(2333) or c.get_flag(1864))),
+    ("event_defeat_colress", lambda c: bool(c.get_flag(2333))),
     ("event_defeat_ghetsis", lambda c: bool(c.get_flag(1865) or c.get_flag(885))),
     ("event_defeat_kyurem_black_white", lambda c: is_legendary_defeated("kyurem", c)),
     ("event_defeat_hugh_victory_road", lambda c: bool(c.get_flag(2204) or c.get_flag(2205) or c.get_flag(2206))),

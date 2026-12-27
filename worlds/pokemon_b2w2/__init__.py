@@ -755,8 +755,9 @@ class PokemonB2W2World(World):
 
         full_state = CollectionState(self.multiworld)
         for _item_name in PROGRESSION_ITEM_TABLE:
-            full_state.collect(self.create_item(_item_name))
-        full_state.collect(self.create_item("Prop Case"))
+            full_state.collect(self.create_item(_item_name), prevent_sweep=True)
+        full_state.collect(self.create_item("Prop Case"), prevent_sweep=True)
+        full_state.sweep_for_advancements()
 
         gate_depth: dict[str, int] = {}
         dq_gate: deque[str] = deque()
@@ -1007,20 +1008,16 @@ class PokemonB2W2World(World):
                 classification = loc.item.classification
                 class_val = int(classification.value if hasattr(classification, "value") else classification)
                 f_str = str(f_id)
+                entry = [
+                    loc.item.name,
+                    recipient_name,
+                    class_val,
+                    is_local,
+                ]
                 if f_str not in loc_check_info:
-                    loc_check_info[f_str] = [
-                        loc.item.name,
-                        recipient_name,
-                        class_val,
-                        is_local,
-                    ]
+                    loc_check_info[f_str] = entry
                 elif f_str not in wl_trainer_check_info and 2600 <= f_id <= 2636:
-                    wl_trainer_check_info[f_str] = [
-                        loc.item.name,
-                        recipient_name,
-                        class_val,
-                        is_local,
-                    ]
+                    wl_trainer_check_info[f_str] = entry
 
         remote_flags.sort()
         recipient_label = (

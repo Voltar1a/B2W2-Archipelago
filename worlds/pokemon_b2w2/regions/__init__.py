@@ -303,6 +303,7 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
         get_starting_town_hugh_location,
         get_driftveil_chateau_location,
         get_castelia_street_11f_location,
+        get_humilau_couple_location,
         SANITY_LOCATION_TABLE,
     )
     from ..locations.items import HIDDEN_ITEM_LOCATIONS
@@ -509,7 +510,7 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
         ("Event: Defeat Undella Hugh (Post-Game)", "Defeat Undella Hugh (Post-Game)", "Undella Town", lambda s, p=world.player, w=world: _chof_ev(s, p, w)),
         ("Event: Talk to Anville Girl", "Talk to Anville Girl", "Anville Town", None),
         ("Event: Find Musical Theatre Pansage", "Find Musical Theatre Pansage", "Nimbasa City", lambda s, p=world.player: s.has("Talk to Anville Girl", p)),
-        ("Event: Start Celestial Tower Quest", "Start Celestial Tower Quest", "Humilau City", lambda s, p=world.player, w=world: _chof_ev(s, p, w)),
+        ("Event: Start Celestial Tower Quest", "Start Celestial Tower Quest", "Aspertia City" if starting_town == "Humilau City" else "Humilau City", lambda s, p=world.player, w=world: _chof_ev(s, p, w)),
         ("Event: Ring Celestial Tower Bell", "Ring Celestial Tower Bell", "Celestial Tower", lambda s, p=world.player: s.has("Start Celestial Tower Quest", p)),
         ("Event: Open Cave of Being", "Open Cave of Being", "Route 20 - Waterfall", None),
         ("Event: Meet Runner (Skyarrow Bridge)", "Meet Runner (Skyarrow Bridge)", "Skyarrow Bridge", None),
@@ -549,13 +550,13 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
             from ..items import PROGRESSION_ITEM_TABLE, TM_ITEM_TABLE
             test_state = CollectionState(world.multiworld)
             for item_name in PROGRESSION_ITEM_TABLE:
-                test_state.collect(world.create_item(item_name))
+                test_state.collect(world.create_item(item_name), prevent_sweep=True)
             # Collect enough Level Cap Upgrades to reach max level cap when level_cap_type is item-based
             for _ in range(100):
-                test_state.collect(world.create_item("Level Cap Upgrade"))
+                test_state.collect(world.create_item("Level Cap Upgrade"), prevent_sweep=True)
             for item_name in TM_ITEM_TABLE:
-                test_state.collect(world.create_item(item_name))
-            test_state.collect(world.create_item("Prop Case"))
+                test_state.collect(world.create_item(item_name), prevent_sweep=True)
+            test_state.collect(world.create_item("Prop Case"), prevent_sweep=True)
 
             # BFS reachability of regions starting from the player's starting town
             reachable_regions: set[str] = set()
@@ -577,7 +578,7 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
                     for _ev_loc_name, _ev_item_name, _ev_reg_name, _ev_rule in _EVENT_DEFS:
                         if _ev_reg_name in reachable_regions and not test_state.has(_ev_item_name, world.player):
                             if _ev_rule is None or _ev_rule(test_state):
-                                test_state.collect(PokemonB2W2Item(_ev_item_name, _IC.progression, None, world.player))
+                                test_state.collect(PokemonB2W2Item(_ev_item_name, _IC.progression, None, world.player), prevent_sweep=True)
                                 _ev_prog = True
                     for _r_name in list(reachable_regions):
                         _r_obj = regions.get(_r_name)
@@ -629,6 +630,8 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
                     continue
                 if living_room_reloc and loc_name in _living_room_locs:
                     reg_name = starting_town
+                elif starting_town == "Humilau City" and loc_name == "Humilau City - Gift from couple in central northern house after ringing Celestial Tower bell":
+                    reg_name = "Aspertia City"
                 else:
                     reg_name = loc_info.region or infer_region_from_name(loc_name)
                 if reg_name not in reachable_regions:
@@ -674,6 +677,9 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
         elif starting_town == "Castelia City" and loc_name == "Castelia City - Castelia Street - Gift from guitarist in building on left 11F":
             reg_name = "Aspertia City"
             place_name, place_info = get_castelia_street_11f_location(starting_town)
+        elif starting_town == "Humilau City" and loc_name == "Humilau City - Gift from couple in central northern house after ringing Celestial Tower bell":
+            reg_name = "Aspertia City"
+            place_name, place_info = get_humilau_couple_location(starting_town)
         else:
             reg_name = loc_info.region or infer_region_from_name(loc_name)
         region = regions.get(reg_name, regions["Aspertia City"])
@@ -811,29 +817,26 @@ def create_regions_and_locations(world: "PokemonB2W2World") -> dict[str, Region]
         active_goals = {"champion"}
 
     if active_goals.issubset({"champion", "iris"}):
-        try:
-            from BaseClasses import LocationProgressType
-            extra_logic_on = int(getattr(getattr(world.options, "extra_logic", None), "value", 0)) >= 2
-            if extra_logic_on:
-                post_game_regions = {"Nature Preserve", "N's Castle"}
-            else:
-                post_game_regions = {
-                    "Route 1", "Route 2", "Route 3", "Nuvema Town", "Accumula Town", "Striaton City",
-                    "Dreamyard", "Pinwheel Forest", "Pinwheel Forest Outside", "Nacrene City",
-                    "Route 17", "Route 18", "P2 Laboratory", "Nature Preserve",
-                    "N's Castle",
-                }
-            post_game_locs = {
-                "Floccesy Town - PkMn Trainer Alder",
-                "Undella Town - Trainer Cynthia",
+        from BaseClasses import LocationProgressType
+        extra_logic_on = int(getattr(getattr(world.options, "extra_logic", None), "value", 0)) >= 2
+        if extra_logic_on:
+            post_game_regions = {"Nature Preserve", "N's Castle"}
+        else:
+            post_game_regions = {
+                "Route 1", "Route 2", "Route 3", "Nuvema Town", "Accumula Town", "Striaton City",
+                "Dreamyard", "Pinwheel Forest", "Pinwheel Forest Outside", "Nacrene City",
+                "Route 17", "Route 18", "P2 Laboratory", "Nature Preserve",
+                "N's Castle",
             }
-            for region in regions.values():
-                is_post_game_reg = region.name in post_game_regions
-                for loc in region.locations:
-                    if is_post_game_reg or loc.name in post_game_locs or "Rematch" in loc.name or "Post-Game" in loc.name or "Hall of Fame" in loc.name:
-                        loc.progress_type = LocationProgressType.EXCLUDED
-        except Exception:
-            pass
+        post_game_locs = {
+            "Floccesy Town - PkMn Trainer Alder",
+            "Undella Town - Trainer Cynthia",
+        }
+        for region in regions.values():
+            is_post_game_reg = region.name in post_game_regions
+            for loc in region.locations:
+                if is_post_game_reg or loc.name in post_game_locs or "Rematch" in loc.name or "Post-Game" in loc.name or "Hall of Fame" in loc.name:
+                    loc.progress_type = LocationProgressType.EXCLUDED
 
     return regions
 

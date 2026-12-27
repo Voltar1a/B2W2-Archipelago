@@ -214,35 +214,32 @@ def _append_starter_shiny_palettes(
     rom: NintendoDSRom,
     starters: tuple[int, int, int],
 ) -> None:
-    try:
-        src_narc = NARC(rom.getFileByName("a/0/0/4"))
-        dest_narc = NARC(rom.getFileByName("a/2/0/2"))
-        if len(dest_narc.files) < 42:
-            return
+    src_narc = NARC(rom.getFileByName("a/0/0/4"))
+    dest_narc = NARC(rom.getFileByName("a/2/0/2"))
+    if len(dest_narc.files) < 42:
+        return
 
-        def _darken_rgb555(pltt_bytes: bytes) -> bytes:
-            out = bytearray(len(pltt_bytes))
-            for off in range(0, len(pltt_bytes) - 1, 2):
-                c = int.from_bytes(pltt_bytes[off : off + 2], "little")
-                r = (c & 0x1F) >> 1
-                g = ((c >> 5) & 0x1F) >> 1
-                b = ((c >> 10) & 0x1F) >> 1
-                dark_c = (c & 0x8000) | (b << 10) | (g << 5) | r
-                out[off : off + 2] = dark_c.to_bytes(2, "little")
-            return bytes(out)
+    def _darken_rgb555(pltt_bytes: bytes) -> bytes:
+        out = bytearray(len(pltt_bytes))
+        for off in range(0, len(pltt_bytes) - 1, 2):
+            c = int.from_bytes(pltt_bytes[off : off + 2], "little")
+            r = (c & 0x1F) >> 1
+            g = ((c >> 5) & 0x1F) >> 1
+            b = ((c >> 10) & 0x1F) >> 1
+            dark_c = (c & 0x8000) | (b << 10) | (g << 5) | r
+            out[off : off + 2] = dark_c.to_bytes(2, "little")
+        return bytes(out)
 
-        shiny_files: list[bytes] = []
-        for i, s in enumerate(starters):
-            shiny_colors = src_narc.files[s * 20 + 19][40:72]
-            orig_pltt = dest_narc.files[i * 2]
-            orig_dark = dest_narc.files[i * 2 + 1]
-            shiny_files.append(orig_pltt[:40] + shiny_colors + orig_pltt[72:])
-            shiny_files.append(orig_dark[:40] + _darken_rgb555(shiny_colors) + orig_dark[72:])
+    shiny_files: list[bytes] = []
+    for i, s in enumerate(starters):
+        shiny_colors = src_narc.files[s * 20 + 19][40:72]
+        orig_pltt = dest_narc.files[i * 2]
+        orig_dark = dest_narc.files[i * 2 + 1]
+        shiny_files.append(orig_pltt[:40] + shiny_colors + orig_pltt[72:])
+        shiny_files.append(orig_dark[:40] + _darken_rgb555(shiny_colors) + orig_dark[72:])
 
-        dest_narc.files = dest_narc.files[:42] + shiny_files
-        rom.setFileByName("a/2/0/2", dest_narc.save())
-    except Exception:
-        pass
+    dest_narc.files = dest_narc.files[:42] + shiny_files
+    rom.setFileByName("a/2/0/2", dest_narc.save())
 
 
 def randomise_starters(rom: NintendoDSRom, options: dict[str, Any], rng: random.Random) -> tuple[int, int, int]:
@@ -270,149 +267,140 @@ def randomise_starters(rom: NintendoDSRom, options: dict[str, Any], rng: random.
     options["starter_water"] = s_water
 
     # Also patch Aspertia lookout vanilla script (file 854 in a/0/5/6) in case living room starter is off
-    try:
-        scripts_narc = NARC(rom.getFileByName("a/0/5/6"))
-        s854 = bytearray(scripts_narc.files[854])
+    scripts_narc = NARC(rom.getFileByName("a/0/5/6"))
+    s854 = bytearray(scripts_narc.files[854])
 
-        def replace_u16(data: bytearray, old_val: int, new_val: int) -> None:
-            old_b = old_val.to_bytes(2, "little")
-            new_b = new_val.to_bytes(2, "little")
-            idx = 0
-            while True:
-                idx = data.find(old_b, idx)
-                if idx == -1:
-                    break
-                data[idx:idx + 2] = new_b
-                idx += 2
+    def replace_u16(data: bytearray, old_val: int, new_val: int) -> None:
+        old_b = old_val.to_bytes(2, "little")
+        new_b = new_val.to_bytes(2, "little")
+        idx = 0
+        while True:
+            idx = data.find(old_b, idx)
+            if idx == -1:
+                break
+            data[idx:idx + 2] = new_b
+            idx += 2
 
-        replace_u16(s854, 495, s_grass)
-        replace_u16(s854, 498, s_fire)
-        replace_u16(s854, 501, s_water)
-        scripts_narc.files[854] = bytes(s854)
-        rom.setFileByName("a/0/5/6", scripts_narc.save())
-    except Exception:
-        pass
+    replace_u16(s854, 495, s_grass)
+    replace_u16(s854, 498, s_fire)
+    replace_u16(s854, 501, s_water)
+    scripts_narc.files[854] = bytes(s854)
+    rom.setFileByName("a/0/5/6", scripts_narc.save())
 
     # Patch starter selection screen graphics (NARC a/2/0/2 = arcid_psel) and species table (overlay 316)
-    try:
-        src_narc = NARC(rom.getFileByName("a/0/0/4"))
-        dest_narc = NARC(rom.getFileByName("a/2/0/2"))
+    src_narc = NARC(rom.getFileByName("a/0/0/4"))
+    dest_narc = NARC(rom.getFileByName("a/2/0/2"))
 
-        def _darken_rgb555(pltt_bytes: bytes) -> bytes:
-            out = bytearray(len(pltt_bytes))
-            for off in range(0, len(pltt_bytes) - 1, 2):
-                c = int.from_bytes(pltt_bytes[off : off + 2], "little")
-                r = (c & 0x1F) >> 1
-                g = ((c >> 5) & 0x1F) >> 1
-                b = ((c >> 10) & 0x1F) >> 1
-                dark_c = (c & 0x8000) | (b << 10) | (g << 5) | r
-                out[off : off + 2] = dark_c.to_bytes(2, "little")
-            return bytes(out)
+    def _darken_rgb555(pltt_bytes: bytes) -> bytes:
+        out = bytearray(len(pltt_bytes))
+        for off in range(0, len(pltt_bytes) - 1, 2):
+            c = int.from_bytes(pltt_bytes[off : off + 2], "little")
+            r = (c & 0x1F) >> 1
+            g = ((c >> 5) & 0x1F) >> 1
+            b = ((c >> 10) & 0x1F) >> 1
+            dark_c = (c & 0x8000) | (b << 10) | (g << 5) | r
+            out[off : off + 2] = dark_c.to_bytes(2, "little")
+        return bytes(out)
 
-        for i, s in enumerate((s_grass, s_fire, s_water)):
-            # Preserve 40-byte RLCN header in PLTT (files 0, 2, 4) and PLTTDark (files 1, 3, 5)
-            src_pltt_colors = src_narc.files[s * 20 + 18][40:72]
-            orig_pltt = dest_narc.files[i * 2]
-            dest_narc.files[i * 2] = orig_pltt[:40] + src_pltt_colors + orig_pltt[72:]
+    for i, s in enumerate((s_grass, s_fire, s_water)):
+        # Preserve 40-byte RLCN header in PLTT (files 0, 2, 4) and PLTTDark (files 1, 3, 5)
+        src_pltt_colors = src_narc.files[s * 20 + 18][40:72]
+        orig_pltt = dest_narc.files[i * 2]
+        dest_narc.files[i * 2] = orig_pltt[:40] + src_pltt_colors + orig_pltt[72:]
 
-            orig_pltt_dark = dest_narc.files[i * 2 + 1]
-            dest_narc.files[i * 2 + 1] = orig_pltt_dark[:40] + _darken_rgb555(src_pltt_colors) + orig_pltt_dark[72:]
+        orig_pltt_dark = dest_narc.files[i * 2 + 1]
+        dest_narc.files[i * 2 + 1] = orig_pltt_dark[:40] + _darken_rgb555(src_pltt_colors) + orig_pltt_dark[72:]
 
-            # Preserve 48-byte RGCN header in NCGR (files 12, 13, 14) so 1D mapping mode stays intact
-            src_ncgr = decomp(src_narc.files[s * 20], 0)
-            orig_ncgr = dest_narc.files[12 + i]
-            dest_narc.files[12 + i] = orig_ncgr[:48] + src_ncgr[48:]
+        # Preserve 48-byte RGCN header in NCGR (files 12, 13, 14) so 1D mapping mode stays intact
+        src_ncgr = decomp(src_narc.files[s * 20], 0)
+        orig_ncgr = dest_narc.files[12 + i]
+        dest_narc.files[12 + i] = orig_ncgr[:48] + src_ncgr[48:]
 
-        # Customise starter select background colours (a/2/0/2[9, 8, 10]) and type names (a/0/0/3[169][37, 36, 35])
-        personal_narc = NARC(rom.getFileByName("a/0/1/6"))
-        _TYPE_NAMES = (
-            "Normal", "Fighting", "Flying", "Poison", "Ground", "Rock",
-            "Bug", "Ghost", "Steel", "Fire", "Water", "Grass",
-            "Electric", "Psychic", "Ice", "Dragon", "Dark",
-        )
-        # (dark_rgb5, light_rgb5) matching vanilla Grass (9), Fire (8), Water (10) ramps
-        _TYPE_RAMP = {
-            0:  ((13, 12, 10), (28, 27, 24)),  # Normal
-            1:  ((19,  4,  3), (30, 20, 16)),  # Fighting
-            2:  (( 7, 10, 21), (22, 26, 31)),  # Flying
-            3:  ((13,  2, 17), (26, 17, 30)),  # Poison
-            4:  ((16, 11,  4), (30, 25, 16)),  # Ground
-            5:  ((14, 11,  7), (27, 24, 18)),  # Rock
-            6:  (( 9, 14,  1), (22, 29, 13)),  # Bug
-            7:  (( 8,  4, 16), (20, 17, 29)),  # Ghost
-            8:  ((10, 12, 15), (24, 26, 29)),  # Steel
-            9:  ((21,  1,  0), (31, 30, 14)),  # Fire
-            10: (( 0,  3, 20), (19, 30, 31)),  # Water
-            11: (( 0, 10,  0), (12, 31, 23)),  # Grass
-            12: ((20, 14,  0), (31, 30, 15)),  # Electric
-            13: ((21,  2, 13), (31, 20, 27)),  # Psychic
-            14: (( 4, 15, 20), (22, 31, 31)),  # Ice
-            15: (( 7,  3, 21), (20, 19, 31)),  # Dragon
-            16: (( 6,  4,  8), (19, 17, 22)),  # Dark
-        }
-        _VANILLA_TYPE_PAL = {11: dest_narc.files[9], 9: dest_narc.files[8], 10: dest_narc.files[10]}
-        _NEUTRAL_PAL = dest_narc.files[7]
-        _SLOT_PAL_IDX = (9, 8, 10)
-        _SLOT_MSG_IDX = (37, 36, 35)
+    # Customise starter select background colours (a/2/0/2[9, 8, 10]) and type names (a/0/0/3[169][37, 36, 35])
+    personal_narc = NARC(rom.getFileByName("a/0/1/6"))
+    _TYPE_NAMES = (
+        "Normal", "Fighting", "Flying", "Poison", "Ground", "Rock",
+        "Bug", "Ghost", "Steel", "Fire", "Water", "Grass",
+        "Electric", "Psychic", "Ice", "Dragon", "Dark",
+    )
+    # (dark_rgb5, light_rgb5) matching vanilla Grass (9), Fire (8), Water (10) ramps
+    _TYPE_RAMP = {
+        0:  ((13, 12, 10), (28, 27, 24)),  # Normal
+        1:  ((19,  4,  3), (30, 20, 16)),  # Fighting
+        2:  (( 7, 10, 21), (22, 26, 31)),  # Flying
+        3:  ((13,  2, 17), (26, 17, 30)),  # Poison
+        4:  ((16, 11,  4), (30, 25, 16)),  # Ground
+        5:  ((14, 11,  7), (27, 24, 18)),  # Rock
+        6:  (( 9, 14,  1), (22, 29, 13)),  # Bug
+        7:  (( 8,  4, 16), (20, 17, 29)),  # Ghost
+        8:  ((10, 12, 15), (24, 26, 29)),  # Steel
+        9:  ((21,  1,  0), (31, 30, 14)),  # Fire
+        10: (( 0,  3, 20), (19, 30, 31)),  # Water
+        11: (( 0, 10,  0), (12, 31, 23)),  # Grass
+        12: ((20, 14,  0), (31, 30, 15)),  # Electric
+        13: ((21,  2, 13), (31, 20, 27)),  # Psychic
+        14: (( 4, 15, 20), (22, 31, 31)),  # Ice
+        15: (( 7,  3, 21), (20, 19, 31)),  # Dragon
+        16: (( 6,  4,  8), (19, 17, 22)),  # Dark
+    }
+    _VANILLA_TYPE_PAL = {11: dest_narc.files[9], 9: dest_narc.files[8], 10: dest_narc.files[10]}
+    _NEUTRAL_PAL = dest_narc.files[7]
+    _SLOT_PAL_IDX = (9, 8, 10)
+    _SLOT_MSG_IDX = (37, 36, 35)
 
-        def _tint_bg_palette(type_id: int) -> bytes:
-            if type_id in _VANILLA_TYPE_PAL:
-                return _VANILLA_TYPE_PAL[type_id]
-            dark_rgb, light_rgb = _TYPE_RAMP.get(type_id, ((10, 10, 10), (28, 28, 28)))
-            out = bytearray(_NEUTRAL_PAL)
-            for c_idx in range(128, 256):
-                off = 40 + c_idx * 2
-                if off + 2 > len(out):
-                    break
-                c = int.from_bytes(_NEUTRAL_PAL[off : off + 2], "little")
-                lum = ((c & 0x1F) + ((c >> 5) & 0x1F) + ((c >> 10) & 0x1F)) / (3.0 * 31.0)
-                r = max(0, min(31, int(round(dark_rgb[0] + (light_rgb[0] - dark_rgb[0]) * lum))))
-                g = max(0, min(31, int(round(dark_rgb[1] + (light_rgb[1] - dark_rgb[1]) * lum))))
-                b = max(0, min(31, int(round(dark_rgb[2] + (light_rgb[2] - dark_rgb[2]) * lum))))
-                out[off : off + 2] = ((b << 10) | (g << 5) | r).to_bytes(2, "little")
-            return bytes(out)
-
-        try:
-            from ..patch.text import decode as _txt_decode, encode as _txt_encode, insert_line as _txt_insert
-        except (ImportError, ValueError):
-            from patch.text import decode as _txt_decode, encode as _txt_encode, insert_line as _txt_insert
-
-        a003 = NARC(rom.getFileByName("a/0/0/3"))
-        t169 = _txt_decode(a003.files[169])
-        for i, s in enumerate((s_grass, s_fire, s_water)):
-            p_bytes = personal_narc.files[s]
-            t1 = p_bytes[6] if len(p_bytes) > 7 else 0
-            t2 = p_bytes[7] if len(p_bytes) > 7 else t1
-            dest_narc.files[_SLOT_PAL_IDX[i]] = _tint_bg_palette(t1)
-            n1 = _TYPE_NAMES[t1] if t1 < len(_TYPE_NAMES) else "Normal"
-            n2 = _TYPE_NAMES[t2] if t2 < len(_TYPE_NAMES) else n1
-            type_str = n1 if t1 == t2 else f"{n1}/{n2}"
-            label = f"[c_bd02_#0]The {type_str}-type Pokémon[NextLine][c_bd02_#0][c_101_#1_1]"
-            _txt_insert(t169, 0, _SLOT_MSG_IDX[i], label)
-        a003.files[169] = _txt_encode(t169)
-        rom.setFileByName("a/0/0/3", a003.save())
-
-        rom.setFileByName("a/2/0/2", dest_narc.save())
-    except Exception:
-        pass
+    def _tint_bg_palette(type_id: int) -> bytes:
+        if type_id in _VANILLA_TYPE_PAL:
+            return _VANILLA_TYPE_PAL[type_id]
+        dark_rgb, light_rgb = _TYPE_RAMP.get(type_id, ((10, 10, 10), (28, 28, 28)))
+        out = bytearray(_NEUTRAL_PAL)
+        for c_idx in range(128, 256):
+            off = 40 + c_idx * 2
+            if off + 2 > len(out):
+                break
+            c = int.from_bytes(_NEUTRAL_PAL[off : off + 2], "little")
+            lum = ((c & 0x1F) + ((c >> 5) & 0x1F) + ((c >> 10) & 0x1F)) / (3.0 * 31.0)
+            r = max(0, min(31, int(round(dark_rgb[0] + (light_rgb[0] - dark_rgb[0]) * lum))))
+            g = max(0, min(31, int(round(dark_rgb[1] + (light_rgb[1] - dark_rgb[1]) * lum))))
+            b = max(0, min(31, int(round(dark_rgb[2] + (light_rgb[2] - dark_rgb[2]) * lum))))
+            out[off : off + 2] = ((b << 10) | (g << 5) | r).to_bytes(2, "little")
+        return bytes(out)
 
     try:
-        try:
-            from ..nds_compat import saveOverlayTable
-        except (ImportError, ValueError):
-            from nds_compat import saveOverlayTable
-        overlay_table = rom.loadArm9Overlays()
-        if 316 in overlay_table:
-            ov316 = overlay_table[316]
-            ov316_data = bytearray(ov316.data)
-            ov316_data[0x2c14:0x2c16] = s_grass.to_bytes(2, "little")
-            ov316_data[0x2c16:0x2c18] = s_fire.to_bytes(2, "little")
-            ov316_data[0x2c18:0x2c1a] = s_water.to_bytes(2, "little")
-            ov316.data = bytes(ov316_data)
-            rom.files[ov316.fileID] = ov316.save(compress=ov316.compressed)
-            rom.arm9OverlayTable = saveOverlayTable(overlay_table)
-    except Exception:
-        pass
+        from ..patch.text import decode as _txt_decode, encode as _txt_encode, insert_line as _txt_insert
+    except (ImportError, ValueError):
+        from patch.text import decode as _txt_decode, encode as _txt_encode, insert_line as _txt_insert
+
+    a003 = NARC(rom.getFileByName("a/0/0/3"))
+    t169 = _txt_decode(a003.files[169])
+    for i, s in enumerate((s_grass, s_fire, s_water)):
+        p_bytes = personal_narc.files[s]
+        t1 = p_bytes[6] if len(p_bytes) > 7 else 0
+        t2 = p_bytes[7] if len(p_bytes) > 7 else t1
+        dest_narc.files[_SLOT_PAL_IDX[i]] = _tint_bg_palette(t1)
+        n1 = _TYPE_NAMES[t1] if t1 < len(_TYPE_NAMES) else "Normal"
+        n2 = _TYPE_NAMES[t2] if t2 < len(_TYPE_NAMES) else n1
+        type_str = n1 if t1 == t2 else f"{n1}/{n2}"
+        label = f"[c_bd02_#0]The {type_str}-type Pokémon[NextLine][c_bd02_#0][c_101_#1_1]"
+        _txt_insert(t169, 0, _SLOT_MSG_IDX[i], label)
+    a003.files[169] = _txt_encode(t169)
+    rom.setFileByName("a/0/0/3", a003.save())
+
+    rom.setFileByName("a/2/0/2", dest_narc.save())
+
+    try:
+        from ..nds_compat import saveOverlayTable
+    except (ImportError, ValueError):
+        from nds_compat import saveOverlayTable
+    overlay_table = rom.loadArm9Overlays()
+    if 316 in overlay_table:
+        ov316 = overlay_table[316]
+        ov316_data = bytearray(ov316.data)
+        ov316_data[0x2c14:0x2c16] = s_grass.to_bytes(2, "little")
+        ov316_data[0x2c16:0x2c18] = s_fire.to_bytes(2, "little")
+        ov316_data[0x2c18:0x2c1a] = s_water.to_bytes(2, "little")
+        ov316.data = bytes(ov316_data)
+        rom.files[ov316.fileID] = ov316.save(compress=ov316.compressed)
+        rom.arm9OverlayTable = saveOverlayTable(overlay_table)
 
     _append_starter_shiny_palettes(rom, (s_grass, s_fire, s_water))
     ensure_early_damaging_moves(rom, (s_grass, s_fire, s_water))
@@ -438,7 +426,7 @@ def _parse_weighted_bst(options: dict[str, Any]) -> float:
         return 1.0 if raw else 0.0
     try:
         return max(0.0, min(100.0, float(raw))) / 100.0
-    except Exception:
+    except (TypeError, ValueError):
         return 0.0
 
 

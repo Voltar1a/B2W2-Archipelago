@@ -322,14 +322,16 @@ class SkipEvolution(Toggle):
 
 
 class RandomiseMusic(Choice):
-    """Randomises background music tracks. Toggleable between randomised and vanilla in-game via APtransceiver.
+    """Randomises background music tracks. Toggleable between randomised, vanilla, and silent in-game via APtransceiver.
     - off: Vanilla music.
     - by_category: Shuffles towns, routes/bridges, dungeons/gyms/facilities, cutscene/event themes, trainer encounter themes, and battles within their own categories.
-    - all: Shuffles all tracks together freely and normalises volume."""
+    - all: Shuffles all tracks together freely and normalises volume.
+    - silent: Disables all background music while keeping sound effects."""
     display_name = "Randomise Music"
     option_off = 0
     option_by_category = 1
     option_all = 2
+    option_silent = 3
     default = 0
 
 

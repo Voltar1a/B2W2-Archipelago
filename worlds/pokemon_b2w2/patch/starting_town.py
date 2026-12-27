@@ -177,84 +177,81 @@ def apply_starting_town(rom: "NintendoDSRom", is_white2: bool, options: dict[str
     # If Mistralton City is the starting town, its Runway Greenhouse (z110) swaps with Player's House,
     if starting_town == "Mistralton City":
         try:
-            try:
-                from .script_editing import disassemble, assemble, Line
-                from .text import decode, encode, Entry
-            except (ImportError, ValueError):
-                from patch.script_editing import disassemble, assemble, Line
-                from patch.text import decode, encode, Entry
+            from .script_editing import disassemble, assemble, Line
+            from .text import decode, encode, Entry
+        except (ImportError, ValueError):
+            from patch.script_editing import disassemble, assemble, Line
+            from patch.text import decode, encode, Entry
 
-            a003_data = rom.getFileByName("a/0/0/3")
-            a056_data = rom.getFileByName("a/0/5/6")
-            if a003_data is not None and a056_data is not None:
-                a003 = NARC(a003_data)
-                t126 = decode(a003.files[126])
-                if t126 and t126[0]:
-                    m_no_badge = len(t126[0])
-                    t126[0].append(Entry("If you have a Gym Badge from Mistralton,[NextLine]I'll tell you something cool!", key=None))
-                    m_unlock = len(t126[0])
-                    t126[0].append(Entry("Wow! A Jet Badge! You won against Skyla![NextLine]OK, I'll tell you something cool![End][NextLine]We left our treasure at the edge of[NextLine]the runway!", key=None))
-                    m_after = len(t126[0])
-                    t126[0].append(Entry("It's TM40, Aerial Ace![End][NextLine]We'll be happy if we gave you[NextLine]the key to victory!", key=None))
-                    a003.files[126] = encode(t126)
-                    rom.setFileByName("a/0/0/3", a003.save())
+        a003_data = rom.getFileByName("a/0/0/3")
+        a056_data = rom.getFileByName("a/0/5/6")
+        if a003_data is not None and a056_data is not None:
+            a003 = NARC(a003_data)
+            t126 = decode(a003.files[126])
+            if t126 and t126[0]:
+                m_no_badge = len(t126[0])
+                t126[0].append(Entry("If you have a Gym Badge from Mistralton,[NextLine]I'll tell you something cool!", key=None))
+                m_unlock = len(t126[0])
+                t126[0].append(Entry("Wow! A Jet Badge! You won against Skyla![NextLine]OK, I'll tell you something cool![End][NextLine]We left our treasure at the edge of[NextLine]the runway!", key=None))
+                m_after = len(t126[0])
+                t126[0].append(Entry("It's TM40, Aerial Ace![End][NextLine]We'll be happy if we gave you[NextLine]the key to victory!", key=None))
+                a003.files[126] = encode(t126)
+                rom.setFileByName("a/0/0/3", a003.save())
 
-                    a056 = NARC(a056_data)
-                    s214 = disassemble(a056.files[214])
-                    y_scr_idx = (max(s214.script_links.keys()) + 1) if s214.script_links else 0
-                    y_lbl = f"scr{y_scr_idx}"
-                    s214.script_links[y_scr_idx] = y_lbl
-                    s214.lines.extend([
-                        Line("label", [y_lbl]),
-                        Line("command", ["ActorPauseAll"]),
-                        Line("command", ["PlaySound", 1351]),
-                        Line("command", ["ActorSetEyeToEye"]),
-                        Line("command", ["FlagGet", 2419, 32776]),
-                        Line("command", ["StackPush", 32776]),
-                        Line("command", ["StackPushConst", 1]),
-                        Line("command", ["StackCmp", 1]),
-                        Line("command", ["VMJumpIf", 255, "lbl_tm40_y_nobadge"]),
-                        Line("command", ["StackPushFlag", 139]),
-                        Line("command", ["StackPushConst", 0]),
-                        Line("command", ["StackCmp", 1]),
-                        Line("command", ["VMJumpIf", 255, "lbl_tm40_y_after"]),
-                        Line("command", ["MsgActor", 1024, m_unlock, 0, 0]),
-                        Line("command", ["InputWaitLast"]),
-                        Line("command", ["MsgActorClose"]),
-                        Line("command", ["FlagReset", 615]),
-                        Line("command", ["VMJump", "lbl_tm40_y_done"]),
-                        Line("label", ["lbl_tm40_y_after"]),
-                        Line("command", ["MsgActor", 1024, m_after, 0, 0]),
-                        Line("command", ["InputWaitLast"]),
-                        Line("command", ["MsgActorClose"]),
-                        Line("command", ["VMJump", "lbl_tm40_y_done"]),
-                        Line("label", ["lbl_tm40_y_nobadge"]),
-                        Line("command", ["MsgActor", 1024, m_no_badge, 0, 0]),
-                        Line("command", ["InputWaitLast"]),
-                        Line("command", ["MsgActorClose"]),
-                        Line("label", ["lbl_tm40_y_done"]),
-                        Line("command", ["RTFinishSubEvents"]),
-                        Line("command", ["ActorUnlockAll"]),
-                        Line("command", ["VMHalt"]),
-                    ])
-                    a056.files[214] = bytes(assemble(s214))
-                    rom.setFileByName("a/0/5/6", a056.save())
+                a056 = NARC(a056_data)
+                s214 = disassemble(a056.files[214])
+                y_scr_idx = (max(s214.script_links.keys()) + 1) if s214.script_links else 0
+                y_lbl = f"scr{y_scr_idx}"
+                s214.script_links[y_scr_idx] = y_lbl
+                s214.lines.extend([
+                    Line("label", [y_lbl]),
+                    Line("command", ["ActorPauseAll"]),
+                    Line("command", ["PlaySound", 1351]),
+                    Line("command", ["ActorSetEyeToEye"]),
+                    Line("command", ["FlagGet", 2419, 32776]),
+                    Line("command", ["StackPush", 32776]),
+                    Line("command", ["StackPushConst", 1]),
+                    Line("command", ["StackCmp", 1]),
+                    Line("command", ["VMJumpIf", 255, "lbl_tm40_y_nobadge"]),
+                    Line("command", ["StackPushFlag", 139]),
+                    Line("command", ["StackPushConst", 0]),
+                    Line("command", ["StackCmp", 1]),
+                    Line("command", ["VMJumpIf", 255, "lbl_tm40_y_after"]),
+                    Line("command", ["MsgActor", 1024, m_unlock, 0, 0]),
+                    Line("command", ["InputWaitLast"]),
+                    Line("command", ["MsgActorClose"]),
+                    Line("command", ["FlagReset", 615]),
+                    Line("command", ["VMJump", "lbl_tm40_y_done"]),
+                    Line("label", ["lbl_tm40_y_after"]),
+                    Line("command", ["MsgActor", 1024, m_after, 0, 0]),
+                    Line("command", ["InputWaitLast"]),
+                    Line("command", ["MsgActorClose"]),
+                    Line("command", ["VMJump", "lbl_tm40_y_done"]),
+                    Line("label", ["lbl_tm40_y_nobadge"]),
+                    Line("command", ["MsgActor", 1024, m_no_badge, 0, 0]),
+                    Line("command", ["InputWaitLast"]),
+                    Line("command", ["MsgActorClose"]),
+                    Line("label", ["lbl_tm40_y_done"]),
+                    Line("command", ["RTFinishSubEvents"]),
+                    Line("command", ["ActorUnlockAll"]),
+                    Line("command", ["VMHalt"]),
+                ])
+                a056.files[214] = bytes(assemble(s214))
+                rom.setFileByName("a/0/5/6", a056.save())
 
-                    # Append Youngster NPC (spr=77, flag=0, dir=1 south, pos=(102, 296)) to z107 (f120)
-                    f120 = bytearray(a126.files[120])
-                    n_furn, n_npc = f120[4], f120[5]
-                    ins_off = 8 + 20 * n_furn + 36 * n_npc
-                    npc_bytes = bytearray(36)
-                    struct.pack_into("<H", npc_bytes, 0, n_npc)
-                    struct.pack_into("<H", npc_bytes, 2, 77)
-                    struct.pack_into("<H", npc_bytes, 8, 0)
-                    struct.pack_into("<H", npc_bytes, 10, y_scr_idx + 1)
-                    struct.pack_into("<H", npc_bytes, 12, 1)
-                    struct.pack_into("<HH", npc_bytes, 28, 102, 296)
-                    f120[ins_off:ins_off] = npc_bytes
-                    f120[5] = n_npc + 1
-                    struct.pack_into("<I", f120, 0, len(f120) - 4)
-                    a126.files[120] = bytes(f120)
-                    rom.setFileByName("a/1/2/6", a126.save())
-        except Exception:
-            pass
+                # Append Youngster NPC (spr=77, flag=0, dir=1 south, pos=(102, 296)) to z107 (f120)
+                f120 = bytearray(a126.files[120])
+                n_furn, n_npc = f120[4], f120[5]
+                ins_off = 8 + 20 * n_furn + 36 * n_npc
+                npc_bytes = bytearray(36)
+                struct.pack_into("<H", npc_bytes, 0, n_npc)
+                struct.pack_into("<H", npc_bytes, 2, 77)
+                struct.pack_into("<H", npc_bytes, 8, 0)
+                struct.pack_into("<H", npc_bytes, 10, y_scr_idx + 1)
+                struct.pack_into("<H", npc_bytes, 12, 1)
+                struct.pack_into("<HH", npc_bytes, 28, 102, 296)
+                f120[ins_off:ins_off] = npc_bytes
+                f120[5] = n_npc + 1
+                struct.pack_into("<I", f120, 0, len(f120) - 4)
+                a126.files[120] = bytes(f120)
+                rom.setFileByName("a/1/2/6", a126.save())

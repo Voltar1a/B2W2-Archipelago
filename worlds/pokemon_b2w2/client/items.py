@@ -62,63 +62,67 @@ async def receive_items(client: "PokemonB2W2Client", ctx: "BizHawkClientContext"
     new_received = received_count
     recent_logged_ids: list[int] = []
 
-    for idx in range(received_count, len(ctx.items_received)):
-        next_item: "NetworkItem" = ctx.items_received[idx]
-        if not await write_item(client, ctx, next_item):
-            break
-        new_received += 1
+    try:
+        for idx in range(received_count, len(ctx.items_received)):
+            next_item: "NetworkItem" = ctx.items_received[idx]
+            if not await write_item(client, ctx, next_item):
+                break
+            new_received += 1
 
-        item_name = AP_ID_TO_NAME.get(next_item.item)
-        if item_name in ITEM_TABLE:
-            info = ITEM_TABLE[item_name]
-            item_flags = getattr(next_item, "flags", 0)
-            if filter_mode == 0:
-                should_log = bool(item_flags & 1)
-            elif filter_mode == 1:
-                should_log = bool(item_flags & 3)
-            else:
-                should_log = True
-            if should_log:
-                if info.pocket == "badge":
-                    recent_logged_ids.append(1000 + info.internal_id)
-                elif info.pocket == "special":
-                    if 400101 <= info.ap_id <= 400104:
-                        recent_logged_ids.append(1010 + info.internal_id)
-                    elif 400120 <= info.ap_id <= 400126:
-                        recent_logged_ids.append(1020 + info.internal_id)
-                    elif info.ap_id in (400130, 400131):
-                        recent_logged_ids.append(1027 + info.internal_id)
-                    elif info.ap_id == 400100:
-                        recent_logged_ids.append(1029)
-                elif getattr(info, "internal_id", 0):
-                    recent_logged_ids.append(info.internal_id)
-
-    if new_received > received_count:
-        writes: list[tuple[int, bytes, str]] = [
-            (
-                base + client.var_offset + (2 * RECEIVED_ITEMS_VAR),
-                new_received.to_bytes(2, "little"),
-                client.ram_Segment,
-            )
-        ]
-        if recent_logged_ids:
-            old_logs = await bizhawk.read(
-                ctx.bizhawk_ctx,
-                [(base + client.var_offset + (2 * v), 2, client.ram_Segment) for v in LOG_VARS[:4]],
-            )
-            prev_vals = [
-                int.from_bytes(b, "little") if int.from_bytes(b, "little") != 0xFFFF else 0
-                for b in old_logs
-            ]
-            combined = ( list(reversed(recent_logged_ids[-5:])) + prev_vals )[:5]
-            for slot_i, var_id in enumerate(LOG_VARS):
-                writes.append((
-                    base + client.var_offset + (2 * var_id),
-                    combined[slot_i].to_bytes(2, "little"),
+            item_name = AP_ID_TO_NAME.get(next_item.item)
+            if item_name in ITEM_TABLE:
+                info = ITEM_TABLE[item_name]
+                item_flags = getattr(next_item, "flags", 0)
+                if filter_mode == 0:
+                    should_log = bool(item_flags & 1)
+                elif filter_mode == 1:
+                    should_log = bool(item_flags & 3)
+                else:
+                    should_log = True
+                if should_log:
+                    if info.pocket == "badge":
+                        recent_logged_ids.append(1000 + info.internal_id)
+                    elif info.pocket == "special":
+                        if 400101 <= info.ap_id <= 400104:
+                            recent_logged_ids.append(1010 + info.internal_id)
+                        elif 400120 <= info.ap_id <= 400126:
+                            recent_logged_ids.append(1020 + info.internal_id)
+                        elif info.ap_id in (400130, 400131):
+                            recent_logged_ids.append(1027 + info.internal_id)
+                        elif info.ap_id == 400100:
+                            recent_logged_ids.append(1029)
+                    elif getattr(info, "internal_id", 0):
+                        recent_logged_ids.append(info.internal_id)
+    finally:
+        if new_received > received_count:
+            writes: list[tuple[int, bytes, str]] = [
+                (
+                    base + client.var_offset + (2 * RECEIVED_ITEMS_VAR),
+                    new_received.to_bytes(2, "little"),
                     client.ram_Segment,
-                ))
-        await bizhawk.write(ctx.bizhawk_ctx, writes)
-        client._cached_received_count = new_received
+                )
+            ]
+            if recent_logged_ids:
+                try:
+                    old_logs = await bizhawk.read(
+                        ctx.bizhawk_ctx,
+                        [(base + client.var_offset + (2 * v), 2, client.ram_Segment) for v in LOG_VARS[:4]],
+                    )
+                    prev_vals = [
+                        int.from_bytes(b, "little") if int.from_bytes(b, "little") != 0xFFFF else 0
+                        for b in old_logs
+                    ]
+                    combined = (list(reversed(recent_logged_ids[-5:])) + prev_vals)[:5]
+                    for slot_i, var_id in enumerate(LOG_VARS):
+                        writes.append((
+                            base + client.var_offset + (2 * var_id),
+                            combined[slot_i].to_bytes(2, "little"),
+                            client.ram_Segment,
+                        ))
+                except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
+                    pass
+            await bizhawk.write(ctx.bizhawk_ctx, writes)
+            client._cached_received_count = new_received
 
 
 async def write_item(client: "PokemonB2W2Client", ctx: "BizHawkClientContext", net_item: "NetworkItem") -> bool:
@@ -266,9 +270,12 @@ async def ensure_infinite_rare_candies(client: "PokemonB2W2Client", ctx: "BizHaw
                 qty = int.from_bytes(fast_res[0][2:], "little")
                 if item_id == RARE_CANDY_ID:
                     if qty < TARGET_QTY:
-                        await bizhawk.write(
+                        old_bytes = bytes(fast_res[0][:4])
+                        new_bytes = RARE_CANDY_ID.to_bytes(2, "little") + TARGET_QTY.to_bytes(2, "little")
+                        await bizhawk.guarded_write(
                             ctx.bizhawk_ctx,
-                            [(med_pocket_addr + cached_slot + 2, TARGET_QTY.to_bytes(2, "little"), client.ram_Segment)],
+                            [(med_pocket_addr + cached_slot, new_bytes, client.ram_Segment)],
+                            [(med_pocket_addr + cached_slot, old_bytes, client.ram_Segment)],
                         )
                     return
 
@@ -290,9 +297,12 @@ async def ensure_infinite_rare_candies(client: "PokemonB2W2Client", ctx: "BizHaw
                 found = True
                 client._candies_slot_offset = offset
                 if qty < TARGET_QTY:
-                    await bizhawk.write(
+                    old_bytes = bytes(med_bytes[offset:offset + 4])
+                    new_bytes = RARE_CANDY_ID.to_bytes(2, "little") + TARGET_QTY.to_bytes(2, "little")
+                    await bizhawk.guarded_write(
                         ctx.bizhawk_ctx,
-                        [(med_pocket_addr + offset + 2, TARGET_QTY.to_bytes(2, "little"), client.ram_Segment)],
+                        [(med_pocket_addr + offset, new_bytes, client.ram_Segment)],
+                        [(med_pocket_addr + offset, old_bytes, client.ram_Segment)],
                     )
                 break
             elif item_id == 0 and empty_slot == -1:
@@ -300,13 +310,14 @@ async def ensure_infinite_rare_candies(client: "PokemonB2W2Client", ctx: "BizHaw
 
         if not found and empty_slot != -1:
             entry = RARE_CANDY_ID.to_bytes(2, "little") + TARGET_QTY.to_bytes(2, "little")
-            await bizhawk.write(
+            if await bizhawk.guarded_write(
                 ctx.bizhawk_ctx,
                 [(med_pocket_addr + empty_slot, entry, client.ram_Segment)],
-            )
-            client._candies_slot_offset = empty_slot
-            client.bag_buffers = None
-    except Exception:
+                [(med_pocket_addr + empty_slot, b"\x00\x00\x00\x00", client.ram_Segment)],
+            ):
+                client._candies_slot_offset = empty_slot
+                client.bag_buffers = None
+    except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
         pass
 
 
@@ -330,9 +341,12 @@ async def ensure_infinite_repels(client: "PokemonB2W2Client", ctx: "BizHawkClien
                 qty = int.from_bytes(fast_res[0][2:], "little")
                 if item_id == MAX_REPEL_ID:
                     if qty < TARGET_QTY:
-                        await bizhawk.write(
+                        old_bytes = bytes(fast_res[0][:4])
+                        new_bytes = MAX_REPEL_ID.to_bytes(2, "little") + TARGET_QTY.to_bytes(2, "little")
+                        await bizhawk.guarded_write(
                             ctx.bizhawk_ctx,
-                            [(items_pocket_addr + cached_slot + 2, TARGET_QTY.to_bytes(2, "little"), client.ram_Segment)],
+                            [(items_pocket_addr + cached_slot, new_bytes, client.ram_Segment)],
+                            [(items_pocket_addr + cached_slot, old_bytes, client.ram_Segment)],
                         )
                     return
 
@@ -354,9 +368,12 @@ async def ensure_infinite_repels(client: "PokemonB2W2Client", ctx: "BizHawkClien
                 found = True
                 client._repels_slot_offset = offset
                 if qty < TARGET_QTY:
-                    await bizhawk.write(
+                    old_bytes = bytes(bag_bytes[offset:offset + 4])
+                    new_bytes = MAX_REPEL_ID.to_bytes(2, "little") + TARGET_QTY.to_bytes(2, "little")
+                    await bizhawk.guarded_write(
                         ctx.bizhawk_ctx,
-                        [(items_pocket_addr + offset + 2, TARGET_QTY.to_bytes(2, "little"), client.ram_Segment)],
+                        [(items_pocket_addr + offset, new_bytes, client.ram_Segment)],
+                        [(items_pocket_addr + offset, old_bytes, client.ram_Segment)],
                     )
                 break
             elif item_id == 0 and empty_slot == -1:
@@ -364,13 +381,14 @@ async def ensure_infinite_repels(client: "PokemonB2W2Client", ctx: "BizHawkClien
 
         if not found and empty_slot != -1:
             entry = MAX_REPEL_ID.to_bytes(2, "little") + TARGET_QTY.to_bytes(2, "little")
-            await bizhawk.write(
+            if await bizhawk.guarded_write(
                 ctx.bizhawk_ctx,
                 [(items_pocket_addr + empty_slot, entry, client.ram_Segment)],
-            )
-            client._repels_slot_offset = empty_slot
-            client.bag_buffers = None
-    except Exception:
+                [(items_pocket_addr + empty_slot, b"\x00\x00\x00\x00", client.ram_Segment)],
+            ):
+                client._repels_slot_offset = empty_slot
+                client.bag_buffers = None
+    except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
         pass
 
 

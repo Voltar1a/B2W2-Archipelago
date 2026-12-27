@@ -23,6 +23,8 @@ def early_return(client: "PokemonB2W2Client") -> bool:
     client.is_battle = False
     client._cached_received_count = -1
     client._last_sphere_level_cap = -1
+    client._all_seen_applied = False
+    client._starting_money_checked = False
     client.flags_buffer = None
     client.vars_cache = bytearray(0x35E)
     client.bag_buffers = None
@@ -47,6 +49,8 @@ def early_setup(client: "PokemonB2W2Client") -> None:
         if loc.flag_id is not None
     ]
     early_return(client)
+    client._last_cap_item_count = -1
+    client._cached_reach_cap = None
     client._scan_attempts = 0
     client.current_map = -1
     client.local_seen_pokemon = None
@@ -97,7 +101,7 @@ async def _verify_save_address(
             client.bag_valid = True
 
             return True
-    except Exception:
+    except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
         pass
     return False
 
@@ -131,7 +135,7 @@ async def check_ingame_state(client: "PokemonB2W2Client", ctx: "BizHawkClientCon
             return False
 
         return True
-    except Exception:
+    except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
         return False
 
 
@@ -152,7 +156,7 @@ async def _resolve_player_state_address(client: "PokemonB2W2Client", ctx: "BizHa
             if 0x02000000 <= gd_ptr < 0x02400000:
                 client.player_state_address = (gd_ptr & 0xFFFFFF) + 0x114
                 return
-        except Exception:
+        except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
             pass
 
 
@@ -198,7 +202,7 @@ async def check_save_address(client: "PokemonB2W2Client", ctx: "BizHawkClientCon
             if await _verify_save_address(client, ctx, data_ptr & 0xFFFFFF, sv_ptr & 0xFFFFFF):
                 await _resolve_player_state_address(client, ctx)
                 return True
-        except Exception:
+        except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
             pass
 
     cached = getattr(client, "_cached_save_addr", 0)

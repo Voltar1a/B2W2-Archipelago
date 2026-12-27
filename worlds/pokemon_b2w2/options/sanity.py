@@ -141,12 +141,12 @@ class Trainersanity(Range):
     """
     Adds location checks for defeating individual trainers throughout Unova.
     - 0 (or false): Disabled (no trainer checks).
-    - 1 to 593: Selects that exact number of trainers as location checks (capped at eligible trainers: up to 558 without World Leaders, 594 with World Leaders).
-    - 594 (or true): All eligible trainers (and all 36 spawned World Leaders if enabled) are location checks.
+    - 1 to 536: Selects that exact number of trainers as location checks (capped at eligible trainers: up to 501 in Black 2 / 499 in White 2 without World Leaders, 537 in Black 2 / 535 in White 2 with World Leaders).
+    - 537 (or true): All eligible trainers (and all 36 spawned World Leaders if enabled) are location checks.
     """
     display_name = "Trainersanity"
     range_start = 0
-    range_end = 594
+    range_end = 537
     default = 0
 
     @classmethod

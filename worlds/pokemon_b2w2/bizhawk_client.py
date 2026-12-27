@@ -103,7 +103,7 @@ class PokemonB2W2Client(BizHawkClient):
                 elif rom_info and len(rom_info) > 1 and rom_info[1][:10] in (b"POKEMON B2", b"POKEMON W2"):
                     header = rom_info[1]
                     break
-            except Exception:
+            except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
                 pass
 
             await asyncio.sleep(0.5)
@@ -158,7 +158,7 @@ class PokemonB2W2Client(BizHawkClient):
                 early_return(self)
             try:
                 await bizhawk.ping(ctx.bizhawk_ctx)
-            except Exception:
+            except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
                 pass
             return
 
@@ -335,10 +335,10 @@ class PokemonB2W2Client(BizHawkClient):
                         if writes:
                             await bizhawk.write(ctx.bizhawk_ctx, writes)
                         self._all_seen_applied = True
-                except Exception:
+                except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
                     pass
 
-            # Apply custom starting_money once on a fresh save (tracked via var 16787 bit 14)
+            # Apply custom starting_money once on a fresh save (tracked via saved flag 2358)
             if (
                 not getattr(self, "is_battle", False)
                 and self.data_address_confirmed
@@ -349,42 +349,22 @@ class PokemonB2W2Client(BizHawkClient):
                     self._starting_money_checked = True
                 else:
                     try:
-                        qol_val = await self.read_var(ctx, 16787)
-                        if qol_val is not None:
-                            if not (qol_val & 0x4000):
-                                clamped = max(0, min(999999, target_money))
-                                money_addr = self.save_data_address + 0x21100
-                                await bizhawk.write(
-                                    ctx.bizhawk_ctx,
-                                    [(money_addr, clamped.to_bytes(4, "little"), self.ram_Segment)],
-                                )
-                                # Mark bit 14 set (preserve existing QoL bits, or initialize with bit 15 if 0)
-                                new_qol = qol_val | 0x4000
-                                if not (new_qol & 0x8000):
-                                    # Build default QoL bitmask matching rom.py so bit 15 is valid
-                                    default_bits = 0
-                                    if bool(opts.get("instant_text", True)): default_bits |= 0x0001
-                                    if bool(opts.get("remove_surf_bike_music", True)): default_bits |= 0x0002
-                                    if bool(opts.get("tmhm_fully_compatible", False)): default_bits |= 0x0004
-                                    if bool(opts.get("max_friendship", True)): default_bits |= 0x0008
-                                    if bool(opts.get("fast_eggs", opts.get("fast_hatch", True))): default_bits |= 0x0010
-                                    if bool(opts.get("low_hp_music", True)): default_bits |= 0x0020
-                                    if bool(opts.get("gym_final_mon_music", True)): default_bits |= 0x0040
-                                    if bool(opts.get("skip_nicknames", False)): default_bits |= 0x0080
-                                    if bool(opts.get("skip_dex_registration", False)): default_bits |= 0x0100
-                                    if bool(opts.get("fast_hp_bars", False)): default_bits |= 0x0200
-                                    if bool(opts.get("more_uncaught_encounters", False)): default_bits |= 0x0400
-                                    if bool(opts.get("catch_exp", False)): default_bits |= 0x0800
-                                    if bool(opts.get("short_fanfares", False)): default_bits |= 0x1000
-                                    if bool(opts.get("fast_level_up", False)): default_bits |= 0x4000
-                                    new_qol = 0x8000 | default_bits
-                                await self.write_var(ctx, 16787, new_qol)
-                            self._starting_money_checked = True
-                    except Exception:
+                        if not self.flag_cached(2358):
+                            clamped = max(0, min(999999, target_money))
+                            money_addr = self.save_data_address + 0x21100
+                            await bizhawk.write(
+                                ctx.bizhawk_ctx,
+                                [(money_addr, clamped.to_bytes(4, "little"), self.ram_Segment)],
+                            )
+                            await self.write_set_flag(ctx, 2358)
+                        self._starting_money_checked = True
+                    except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
                         pass
 
-        except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, Exception):
+        except (bizhawk.RequestFailedError, bizhawk.ConnectorError, TimeoutError, OSError):
             pass
+        except Exception as exc:
+            self.logger.warning(f"game_watcher error: {exc}")
 
     async def ensure_infinite_rare_candies(self, ctx: BizHawkClientContext) -> None:
         from .client.items import ensure_infinite_rare_candies

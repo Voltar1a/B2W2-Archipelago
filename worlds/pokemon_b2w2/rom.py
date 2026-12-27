@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 import struct
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 from typing import TYPE_CHECKING, Any, Dict
 
 try:
@@ -48,7 +48,7 @@ class PokemonB2W2Patch(APAutoPatchInterface):
         if os.path.isfile(path) and not world:
             try:
                 self.read()
-            except Exception:
+            except (BadZipFile, OSError, KeyError, ValueError):
                 pass
 
     def write_contents(self, opened_zipfile: ZipFile) -> None:
@@ -86,7 +86,7 @@ class PokemonB2W2Patch(APAutoPatchInterface):
         if not manifest and "archipelago.json" in opened_zipfile.namelist():
             try:
                 manifest = orjson.loads(opened_zipfile.read("archipelago.json"))
-            except Exception:
+            except (BadZipFile, OSError, KeyError, ValueError):
                 pass
         for name in opened_zipfile.namelist():
             if name != "archipelago.json":
@@ -104,7 +104,7 @@ class PokemonB2W2Patch(APAutoPatchInterface):
                 sd = orjson.loads(self.files["slot_data.json"])
                 if sd.get("server"):
                     self.server = sd["server"]
-            except Exception:
+            except (KeyError, ValueError, TypeError):
                 pass
         return manifest
 
@@ -128,8 +128,8 @@ class PokemonB2W2Patch(APAutoPatchInterface):
                 slot_data = orjson.loads(self.files["slot_data.json"])
                 options = slot_data.get("options", {})
                 version = options.get("version", "black2")
-            except Exception:
-                pass
+            except Exception as exc:
+                raise ValueError(f"Failed to parse slot_data.json in patch file: {exc}") from exc
         options["slot_data"] = slot_data
 
         base_rom_path = get_base_rom_path(version)
@@ -568,7 +568,7 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
         arm9[diff_off : diff_off + 4] = b"\x02\x20\x70\x47"
 
     # Unova Link - Underground Ruins Chamber Key (0x020105A0, identical in B2 & W2)
-    # Reads EventWork 16812 (offset 0x358 = 0xD6 << 2): 0=Rock Peak, 1=Iron, 2=Iceberg
+    # Reads EventWork 16728 (offset 0x2B0 = 0xAC << 2): 0=Rock Peak, 1=Iron, 2=Iceberg
     chamber_addr = 0x020105A0
     chamber_off = chamber_addr - arm9_base
     chamber_code = bytearray()
@@ -578,7 +578,7 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
     chamber_code += b"\x2d\x21"
     chamber_code += make_bl(chamber_addr + 0x0C, 0x02017A5C)
     chamber_code += b"\x00\x28\x03\xd0"
-    chamber_code += b"\xd6\x21\x89\x00\x40\x5a\x00\xbd"
+    chamber_code += b"\xac\x21\x89\x00\x40\x5a\x00\xbd"
     chamber_code += b"\x00\x20\x00\xbd"
     assert len(chamber_code) == 0x20
     arm9[chamber_off : chamber_off + len(chamber_code)] = chamber_code
@@ -1180,9 +1180,9 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
         default_qol_bits |= (1 << 12)
     raw_rand_music = options.get("randomise_music", 0)
     if isinstance(raw_rand_music, str):
-        rand_music_mode = {"off": 0, "0": 0, "by_category": 1, "1": 1, "all": 2, "2": 2}.get(raw_rand_music.strip().lower(), 0)
+        rand_music_mode = {"off": 0, "0": 0, "by_category": 1, "1": 1, "all": 2, "2": 2, "silent": 3, "3": 3}.get(raw_rand_music.strip().lower(), 0)
     else:
-        rand_music_mode = int(raw_rand_music)
+        rand_music_mode = max(0, min(3, int(raw_rand_music)))
     if bool(options.get("fast_level_up", False)):
         default_qol_bits |= (1 << 14)
 
@@ -1743,25 +1743,26 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
             bgm_cat_table_addr = _place_arm9_hook(bgm_cat_bytes)
             bgm_all_table_addr = _place_arm9_hook(bgm_all_bytes)
             rm_duck_flag_addr = _place_arm9_hook(b"\x00\x00\x00\x00")
-            default_rm_stored = rand_music_mode + 1  # var 16776: 0=uninit, 1=off, 2=By Category, 3=All
-            # Shared RemapBgm(r0 -> r0) helper (remaps SEQ_BGM 1012..1267 via var 16776; sets rm_duck_flag)
+            default_rm_stored = rand_music_mode + 1  # var 16776: 0=uninit, 1=off, 2=By Category, 3=All, 4=Silent
+            # Shared RemapBgm(r0 -> r0) helper (remaps SEQ_BGM 1012..1267, or silences 1002..1299 to 1001 via var 16776; preserves MEs 1300+)
             rm_remap_addr = dwc_base + qol_cursor
             c = bytearray()
-            rm_use_def = 0x30
-            rm_chk = 0x32
-            rm_cat = 0x42
-            rm_lookup = 0x44
-            rm_done = 0x5C
-            rm_lit_base = 0x60
-            rm_lit_cat = 0x64
-            rm_lit_all = 0x68
-            rm_lit_duck = 0x6C
+            rm_use_def = 0x2A
+            rm_chk = 0x2C
+            rm_not_silent = 0x44
+            rm_cat = 0x5A
+            rm_lookup = 0x5C
+            rm_done = 0x70
+            rm_lit_base = 0x74
+            rm_lit_cat = 0x78
+            rm_lit_all = 0x7C
+            rm_lit_duck = 0x80
+            rm_lit_silent = 0x84
+            rm_lit_me = 0x88
             c += b"\x0e\xb5"
             c += _ldr_lit_qol(c, 1, rm_lit_duck)
             c += b"\x00\x22\x0a\x70"
-            c += _ldr_lit_qol(c, 1, rm_lit_base)
-            c += b"\x42\x1a"; c += _b_cond_qol(c, 0xD3, rm_done)
-            c += b"\xff\x2a"; c += _b_cond_qol(c, 0xD8, rm_done)
+            c += b"\x00\x28"; c += _b_cond_qol(c, 0xD0, rm_done)
             c += b"\x01\xb4"
             c += make_bl(rm_remap_addr + len(c), 0x020072FC)
             c += b"\x00\x28"; c += _b_cond_qol(c, 0xD0, rm_use_def)
@@ -1774,14 +1775,23 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
             c += bytes([default_rm_stored, 0x20])
             assert len(c) == rm_chk
             c += b"\x03\x1c\x01\xbc"
+            c += b"\x04\x2b"; c += _b_cond_qol(c, 0xD1, rm_not_silent)
+            c += _ldr_lit_qol(c, 1, rm_lit_silent)
+            c += b"\x88\x42"; c += _b_cond_qol(c, 0xD9, rm_done)
+            c += _ldr_lit_qol(c, 2, rm_lit_me)
+            c += b"\x90\x42"; c += _b_cond_qol(c, 0xD2, rm_done)
+            c += b"\x08\x1c"; c += _b_uncond_qol(c, rm_done)
+            assert len(c) == rm_not_silent
             c += b"\x02\x2b"; c += _b_cond_qol(c, 0xDB, rm_done)
+            c += _ldr_lit_qol(c, 1, rm_lit_base)
+            c += b"\x42\x1a"; c += _b_cond_qol(c, 0xD3, rm_done)
+            c += b"\xff\x2a"; c += _b_cond_qol(c, 0xD8, rm_done)
             c += b"\x02\x2b"; c += _b_cond_qol(c, 0xD0, rm_cat)
             c += _ldr_lit_qol(c, 1, rm_lit_all); c += _b_uncond_qol(c, rm_lookup)
             assert len(c) == rm_cat
             c += _ldr_lit_qol(c, 1, rm_lit_cat)
             assert len(c) == rm_lookup
-            c += _ldr_lit_qol(c, 2, rm_lit_base)
-            c += b"\x82\x1a\x52\x00"
+            c += b"\x52\x00"
             c += b"\x89\x5a\x00\x29"; c += _b_cond_qol(c, 0xD0, rm_done)
             c += b"\xca\x0b"
             c += _ldr_lit_qol(c, 3, rm_lit_duck)
@@ -1798,6 +1808,10 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
             c += bgm_all_table_addr.to_bytes(4, "little")
             assert len(c) == rm_lit_duck
             c += rm_duck_flag_addr.to_bytes(4, "little")
+            assert len(c) == rm_lit_silent
+            c += (1001).to_bytes(4, "little")
+            assert len(c) == rm_lit_me
+            c += (1300).to_bytes(4, "little")
             _place_arm9_hook(c)
 
             # Wrapper 6: StartSeqEx volume balancer (0x02005DD0 & 0x02005E3E)
@@ -3590,36 +3604,33 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
                 rom.setFileByName("a/1/2/6", a126.save())
             if not bool(options.get("randomise_static_pokemon", False)):
                 try:
-                    try:
-                        from .patch.script_editing import disassemble as _fng_dis, assemble as _fng_asm, Line as _FngLine
-                    except (ImportError, ValueError):
-                        from patch.script_editing import disassemble as _fng_dis, assemble as _fng_asm, Line as _FngLine
-                    a056_fng = NARC(rom.getFileByName("a/0/5/6"))
-                    if len(a056_fng.files) > 1273 and a056_fng.files[1273]:
-                        sf_1273 = _fng_dis(a056_fng.files[1273])
-                        mod_1273 = False
-                        for sp_id, lvl_var in ((590, 32800), (591, 32801)):
-                            for k in range(len(sf_1273.lines)):
-                                if sf_1273.lines[k].type == "command" and sf_1273.lines[k].parts == ["StartWildBattle", sp_id, lvl_var, 1024]:
-                                    sf_1273.lines[k : k + 1] = [
-                                        _FngLine("command", ["ActorGetUserParam", 32785, 1, 32784]),
-                                        _FngLine("command", ["StackPush", 32784]),
-                                        _FngLine("command", ["StackPushConst", 1]),
-                                        _FngLine("command", ["StackCmp", 1]),
-                                        _FngLine("command", ["VMJumpIf", 255, f"lbl_fng_{sp_id}_norm"]),
-                                        _FngLine("command", ["StartWildBattle", sp_id, lvl_var, 1056]),  # 1024 | 0x20 = shiny
-                                        _FngLine("command", ["VMJump", f"lbl_fng_{sp_id}_done"]),
-                                        _FngLine("label", [f"lbl_fng_{sp_id}_norm"]),
-                                        _FngLine("command", ["StartWildBattle", sp_id, lvl_var, 1024]),
-                                        _FngLine("label", [f"lbl_fng_{sp_id}_done"]),
-                                    ]
-                                    mod_1273 = True
-                                    break
-                        if mod_1273:
-                            a056_fng.files[1273] = bytes(_fng_asm(sf_1273))
-                            rom.setFileByName("a/0/5/6", a056_fng.save())
-                except Exception:
-                    pass
+                    from .patch.script_editing import disassemble as _fng_dis, assemble as _fng_asm, Line as _FngLine
+                except (ImportError, ValueError):
+                    from patch.script_editing import disassemble as _fng_dis, assemble as _fng_asm, Line as _FngLine
+                a056_fng = NARC(rom.getFileByName("a/0/5/6"))
+                if len(a056_fng.files) > 1273 and a056_fng.files[1273]:
+                    sf_1273 = _fng_dis(a056_fng.files[1273])
+                    mod_1273 = False
+                    for sp_id, lvl_var in ((590, 32800), (591, 32801)):
+                        for k in range(len(sf_1273.lines)):
+                            if sf_1273.lines[k].type == "command" and sf_1273.lines[k].parts == ["StartWildBattle", sp_id, lvl_var, 1024]:
+                                sf_1273.lines[k : k + 1] = [
+                                    _FngLine("command", ["ActorGetUserParam", 32785, 1, 32784]),
+                                    _FngLine("command", ["StackPush", 32784]),
+                                    _FngLine("command", ["StackPushConst", 1]),
+                                    _FngLine("command", ["StackCmp", 1]),
+                                    _FngLine("command", ["VMJumpIf", 255, f"lbl_fng_{sp_id}_norm"]),
+                                    _FngLine("command", ["StartWildBattle", sp_id, lvl_var, 1056]),  # 1024 | 0x20 = shiny
+                                    _FngLine("command", ["VMJump", f"lbl_fng_{sp_id}_done"]),
+                                    _FngLine("label", [f"lbl_fng_{sp_id}_norm"]),
+                                    _FngLine("command", ["StartWildBattle", sp_id, lvl_var, 1024]),
+                                    _FngLine("label", [f"lbl_fng_{sp_id}_done"]),
+                                ]
+                                mod_1273 = True
+                                break
+                    if mod_1273:
+                        a056_fng.files[1273] = bytes(_fng_asm(sf_1273))
+                        rom.setFileByName("a/0/5/6", a056_fng.save())
 
     if bool(options.get("better_marts", False)):
         a282_data = rom.getFileByName("a/2/8/2")
@@ -3740,7 +3751,7 @@ def get_base_rom_path(version: str = "black2", file_name: str = "") -> str:
         if get_settings is not None:
             try:
                 file_name = get_settings()["pokemon_b2w2_settings"][f"{key}_rom"]
-            except Exception:
+            except (KeyError, AttributeError, TypeError):
                 pass
         if not file_name:
             file_name = default_name

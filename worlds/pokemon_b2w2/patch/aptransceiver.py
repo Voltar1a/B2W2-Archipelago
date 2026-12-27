@@ -754,6 +754,8 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
         insert_line(text_479, 0, 427, "By Category: ON")
         insert_line(text_479, 0, 428, "All: OFF")
         insert_line(text_479, 0, 429, "All: ON")
+        insert_line(text_479, 0, 458, "Silent: OFF")
+        insert_line(text_479, 0, 459, "Silent: ON")
         bs_toggle_texts = [
             (434, "Random: OFF", "Random: ON"),
             (436, "Default: OFF", "Default: ON"),
@@ -1478,7 +1480,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             Line("command", ["VMReturn"]),
         ])
 
-        # Unova Link Regi Chambers menu: Rock Peak (always), Iron (flag 581), Iceberg (flag 582) -> Work 16812
+        # Unova Link Regi Chambers menu: Rock Peak (always), Iron (flag 581), Iceberg (flag 582) -> Work 16728
         sub_chambers_menu: list[Line] = [
             Line("label", ["sub_chambers_menu"]),
             Line("command", ["StackPush", 32800]),
@@ -1506,9 +1508,9 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             Line("command", ["VMJumpIf", 1, "lbl_chambers_back"]),
             Line("command", ["WorkCmpConst", 32808, 3]),
             Line("command", ["VMJumpIf", 2, "lbl_chambers_back"]),
-            Line("command", ["WorkSet", 16812, 32808]),
+            Line("command", ["WorkSet", 16728, 32808]),
             Line("command", ["WorkSetConst", 32800, 285]),
-            Line("command", ["WorkAdd", 32800, 16812]),
+            Line("command", ["WorkAdd", 32800, 16728]),
             Line("command", ["MsgSystem", 32800, 0]),
             Line("command", ["InputWaitLast"]),
             Line("command", ["MsgSystemClose"]),
@@ -1530,7 +1532,12 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
         has_any_cap = int(options.get("level_cap_type", 0)) != 0
         from .player_sprite import resolve_back_sprite_default_mask
         back_sprite_default = resolve_back_sprite_default_mask(options.get("randomise_back_sprite", False))
-        rand_music_default = max(0, min(2, int(options.get("randomise_music", 0)))) + 1
+        _raw_rm = options.get("randomise_music", 0)
+        if isinstance(_raw_rm, str):
+            _rm_mode = {"off": 0, "0": 0, "by_category": 1, "1": 1, "all": 2, "2": 2, "silent": 3, "3": 3}.get(_raw_rm.strip().lower(), 0)
+        else:
+            _rm_mode = max(0, min(3, int(_raw_rm)))
+        rand_music_default = _rm_mode + 1
         can_back_sprite = not (
             bool(options.get("skip_intro", True))
             and str(options.get("skip_intro_gender", "nate")).casefold() in ("hilbert", "hilda", "2", "3")
@@ -2051,12 +2058,13 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
             *_rm_row_add(1, 424, 425, "van"),   # Vanilla: off / on
             *_rm_row_add(2, 426, 427, "cat"),   # By Category: off / on
             *_rm_row_add(3, 428, 429, "all"),   # All: off / on
+            *_rm_row_add(4, 458, 459, "sil"),   # Silent: off / on
             Line("command", ["ListMenuAdd", 313, 65535, 0]),  # Back
             Line("command", ["ListMenuShow2"]),
             Line("command", ["MsgSystemClose"]),
             Line("command", ["WorkCmpConst", 32800, 0]),
             Line("command", ["VMJumpIf", 1, "lbl_mod_audio_menu"]),
-            Line("command", ["WorkCmpConst", 32800, 3]),
+            Line("command", ["WorkCmpConst", 32800, 4]),
             Line("command", ["VMJumpIf", 2, "lbl_mod_audio_menu"]),
             Line("command", ["WorkSet", 16776, 32800]),
             Line("command", ["WorkSetConst", 32813, 1]),
@@ -2116,7 +2124,7 @@ def apply_aptransceiver(rom: NintendoDSRom, options: dict[str, Any]) -> None:
                     v = max(0.0, min(100.0, float(str(raw_val).strip())))
                     milli = int(round(v * 1000))
                     return (milli // 1000, milli % 1000)
-                except Exception:
+                except (TypeError, ValueError):
                     return (default_int, 0)
 
             if bool(options.get("guaranteed_catch", False)):

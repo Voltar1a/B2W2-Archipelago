@@ -137,6 +137,14 @@ CASTELIA_STREET_11F_ASPERTIA_LOCATIONS: dict[str, LocationInfo] = {
     ),
 }
 
+HUMILAU_COUPLE_ASPERTIA_LOCATIONS: dict[str, LocationInfo] = {
+    "Aspertia City - Gift from couple in southeast house after ringing Celestial Tower bell": LocationInfo(
+        id=300600,
+        flag_id=2347,
+        region="Aspertia City",
+    ),
+}
+
 
 def get_driftveil_chateau_location(town: str) -> tuple[str, LocationInfo]:
     if town == "Driftveil City":
@@ -151,6 +159,14 @@ def get_castelia_street_11f_location(town: str) -> tuple[str, LocationInfo]:
         name = "Aspertia City - Gift from guitarist in Castelia Street building 11F"
         return name, CASTELIA_STREET_11F_ASPERTIA_LOCATIONS[name]
     name = "Castelia City - Castelia Street - Gift from guitarist in building on left 11F"
+    return name, BASE_LOCATION_TABLE[name]
+
+
+def get_humilau_couple_location(town: str) -> tuple[str, LocationInfo]:
+    if town == "Humilau City":
+        name = "Aspertia City - Gift from couple in southeast house after ringing Celestial Tower bell"
+        return name, HUMILAU_COUPLE_ASPERTIA_LOCATIONS[name]
+    name = "Humilau City - Gift from couple in central northern house after ringing Celestial Tower bell"
     return name, BASE_LOCATION_TABLE[name]
 
 
@@ -181,6 +197,7 @@ ALL_LOCATION_TABLE: dict[str, LocationInfo] = {
     **STARTING_TOWN_HUGH_LOCATIONS,
     **DRIFTVEIL_CHATEAU_ASPERTIA_LOCATIONS,
     **CASTELIA_STREET_11F_ASPERTIA_LOCATIONS,
+    **HUMILAU_COUPLE_ASPERTIA_LOCATIONS,
     **SANITY_LOCATION_TABLE,
 }
 
@@ -211,10 +228,12 @@ __all__ = [
     "STARTING_TOWN_HUGH_LOCATIONS",
     "DRIFTVEIL_CHATEAU_ASPERTIA_LOCATIONS",
     "CASTELIA_STREET_11F_ASPERTIA_LOCATIONS",
+    "HUMILAU_COUPLE_ASPERTIA_LOCATIONS",
     "get_starting_town_bianca_location",
     "get_starting_town_hugh_location",
     "get_driftveil_chateau_location",
     "get_castelia_street_11f_location",
+    "get_humilau_couple_location",
     "SANITY_LOCATION_TABLE",
     "ALL_LOCATION_TABLE",
     "LOCATION_NAME_TO_ID",

@@ -3516,79 +3516,76 @@ def apply_extra_logic(rom: "NintendoDSRom", is_white2: bool, options: dict[str, 
         _patch_bidirectional_strength_boulders(zd, n126, n56, n08, n09)
 
     # Update key item descriptions in a/0/0/2[63] for extra_logic roadblock items
-    try:
-        from .text import decode as _dec_txt, encode as _enc_txt
-        n02 = NARC(rom.getFileByName("a/0/0/2"))
-        t63 = _dec_txt(n02.files[63])
-        extra_key_descs: dict[int, str] = {}
-        if has_main:
-            extra_key_descs.update({
-                ITEM_MEMBER_CARD: (
-                    "A card needed for entering exclusive[NextLine]"
-                    "VIP locations. The gate to the Pokémon[NextLine]"
-                    "World Tournament seems to accept it."
-                ),
-                ITEM_VS_RECORDER: (
-                    "An amazing device that can record a[NextLine]"
-                    "battle. A Gentleman on Village Bridge is[NextLine]"
-                    "insistent to see one before fighting you."
-                ),
-            })
-            extra_key_descs[ITEM_SS_TICKET] = (
-                "The ticket required for sailing on[NextLine]"
-                "steam ships. The Unity Pier sailor[NextLine]"
-                "in Castelia accepts it during Summer."
-            )
-        if has_postgame:
-            extra_key_descs.update({
-                ITEM_EXPLORER_KIT: (
-                    "A bag filled with convenient tools for[NextLine]"
-                    "exploring. Workers at Driftveil's Clay[NextLine]"
-                    "Tunnel entrance would find it useful."
-                ),
-                ITEM_RULE_BOOK: (
-                    "It lists the rules for bridge testing.[NextLine]"
-                    "The inspectors at Tubeline Bridge[NextLine]"
-                    "might step aside if you show it."
-                ),
-                ITEM_JOURNAL: (
-                    "A notebook for keeping a record of[NextLine]"
-                    "inspection findings. The Skyarrow[NextLine]"
-                    "Bridge inspectors are looking for it."
-                ),
-                ITEM_PARCEL: (
-                    "A parcel entrusted in your care.[NextLine]"
-                    "Someone between Striaton City and[NextLine]"
-                    "Route 3 seems to be waiting for it."
-                ),
-                ITEM_STORAGE_KEY: (
-                    "The key to Twist Mountain's lower[NextLine]"
-                    "exit. It opens the locked gate[NextLine]"
-                    "linking it to Clay Tunnel."
-                ),
-                ITEM_ENIGMA_STONE: (
-                    "A crystal ball excavated from the[NextLine]"
-                    "ground. Marshal won't open Route 7's[NextLine]"
-                    "Twist Mountain path until it's found."
-                ),
-                ITEM_MACHINE_PART: (
-                    "An important machine part for an[NextLine]"
-                    "elevator that went missing. It could[NextLine]"
-                    "help get Marvelous Bridge moving."
-                ),
-                ITEM_GB_SOUNDS: (
-                    "A music player that allows you to listen[NextLine]"
-                    "to nostalgic songs. The dancing men in[NextLine]"
-                    "Black City's east gate would love to hear it."
-                ),
-            })
-        for iid, desc in extra_key_descs.items():
-            if len(t63[0]) > iid:
-                t63[0][iid].line = desc
-        n02.files[63] = _enc_txt(t63)
-        rom.setFileByName("a/0/0/2", n02.save())
-    except Exception:
-        pass
+    from .text import decode as _dec_txt, encode as _enc_txt
+    n02 = NARC(rom.getFileByName("a/0/0/2"))
+    t63 = _dec_txt(n02.files[63])
+    extra_key_descs: dict[int, str] = {}
+    if has_main:
+        extra_key_descs.update({
+            ITEM_MEMBER_CARD: (
+                "A card needed for entering exclusive[NextLine]"
+                "VIP locations. The gate to the Pokémon[NextLine]"
+                "World Tournament seems to accept it."
+            ),
+            ITEM_VS_RECORDER: (
+                "An amazing device that can record a[NextLine]"
+                "battle. A Gentleman on Village Bridge is[NextLine]"
+                "insistent to see one before fighting you."
+            ),
+        })
+        extra_key_descs[ITEM_SS_TICKET] = (
+            "The ticket required for sailing on[NextLine]"
+            "steam ships. The Unity Pier sailor[NextLine]"
+            "in Castelia accepts it during Summer."
+        )
+    if has_postgame:
+        extra_key_descs.update({
+            ITEM_EXPLORER_KIT: (
+                "A bag filled with convenient tools for[NextLine]"
+                "exploring. Workers at Driftveil's Clay[NextLine]"
+                "Tunnel entrance would find it useful."
+            ),
+            ITEM_RULE_BOOK: (
+                "It lists the rules for bridge testing.[NextLine]"
+                "The inspectors at Tubeline Bridge[NextLine]"
+                "might step aside if you show it."
+            ),
+            ITEM_JOURNAL: (
+                "A notebook for keeping a record of[NextLine]"
+                "inspection findings. The Skyarrow[NextLine]"
+                "Bridge inspectors are looking for it."
+            ),
+            ITEM_PARCEL: (
+                "A parcel entrusted in your care.[NextLine]"
+                "Someone between Striaton City and[NextLine]"
+                "Route 3 seems to be waiting for it."
+            ),
+            ITEM_STORAGE_KEY: (
+                "The key to Twist Mountain's lower[NextLine]"
+                "exit. It opens the locked gate[NextLine]"
+                "linking it to Clay Tunnel."
+            ),
+            ITEM_ENIGMA_STONE: (
+                "A crystal ball excavated from the[NextLine]"
+                "ground. Marshal won't open Route 7's[NextLine]"
+                "Twist Mountain path until it's found."
+            ),
+            ITEM_MACHINE_PART: (
+                "An important machine part for an[NextLine]"
+                "elevator that went missing. It could[NextLine]"
+                "help get Marvelous Bridge moving."
+            ),
+            ITEM_GB_SOUNDS: (
+                "A music player that allows you to listen[NextLine]"
+                "to nostalgic songs. The dancing men in[NextLine]"
+                "Black City's north gate would love to hear it."
+            ),
+        })
+    for iid, desc in extra_key_descs.items():
+        if len(t63[0]) > iid:
+            t63[0][iid].line = desc
+    n02.files[63] = _enc_txt(t63)
+    rom.setFileByName("a/0/0/2", n02.save())
 
     register_rock_smash_sprite(rom)
 

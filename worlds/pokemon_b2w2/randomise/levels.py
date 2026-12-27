@@ -29,12 +29,12 @@ def _load_trainer_locations() -> dict[str, tuple[Any, ...]]:
     try:
         from ..locations.trainers import TRAINER_LOCATIONS
         return TRAINER_LOCATIONS
-    except Exception:
+    except (ImportError, ValueError):
         pass
     try:
         from locations.trainers import TRAINER_LOCATIONS
         return TRAINER_LOCATIONS
-    except Exception:
+    except (ImportError, ValueError):
         pass
     tr_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "locations", "trainers.py")
     spec = importlib.util.spec_from_file_location("_b2w2_trainers_data", tr_path)
@@ -553,43 +553,40 @@ def scale_wild_levels(rom: NintendoDSRom, options: dict[str, Any], rng: random.R
     a056_raw = rom.getFileByName("a/0/5/6")
     if a056_raw is not None:
         try:
+            from ..patch.script_editing import disassemble, assemble
+        except (ImportError, ValueError):
+            from patch.script_editing import disassemble, assemble
+        a056 = NARC(a056_raw)
+        mod_056 = False
+        for sidx, reg in _script_regions.items():
+            if sidx >= len(a056.files) or len(a056.files[sidx]) < 8:
+                continue
             try:
-                from ..patch.script_editing import disassemble, assemble
-            except (ImportError, ValueError):
-                from patch.script_editing import disassemble, assemble
-            a056 = NARC(a056_raw)
-            mod_056 = False
-            for sidx, reg in _script_regions.items():
-                if sidx >= len(a056.files) or len(a056.files[sidx]) < 8:
+                sf = disassemble(a056.files[sidx])
+            except Exception:
+                continue
+            scr_mod = False
+            for line in sf.lines:
+                if line.type != "command" or not line.parts:
                     continue
-                try:
-                    sf = disassemble(a056.files[sidx])
-                except Exception:
-                    continue
-                scr_mod = False
-                for line in sf.lines:
-                    if line.type != "command" or not line.parts:
-                        continue
-                    cmd = line.parts[0]
-                    if cmd in ("StartWildBattle", "CallWildBattleEx") and len(line.parts) >= 3:
-                        if isinstance(line.parts[2], int) and 1 <= line.parts[2] <= 100:
-                            line.parts[2] = _scale_single_level(line.parts[2], reg)
-                            scr_mod = True
-                    elif cmd in ("GivePokèmon", "GivePKM (0x10E)") and len(line.parts) >= 5:
-                        if isinstance(line.parts[4], int) and 1 <= line.parts[4] <= 100:
-                            line.parts[4] = _scale_single_level(line.parts[4], reg)
-                            scr_mod = True
-                    elif cmd == "PokePartyAddNPoke" and len(line.parts) >= 4:
-                        if isinstance(line.parts[3], int) and 1 <= line.parts[3] <= 100:
-                            line.parts[3] = _scale_single_level(line.parts[3], reg)
-                            scr_mod = True
-                if scr_mod:
-                    a056.files[sidx] = bytes(assemble(sf))
-                    mod_056 = True
-            if mod_056:
-                rom.setFileByName("a/0/5/6", a056.save())
-        except Exception:
-            pass
+                cmd = line.parts[0]
+                if cmd in ("StartWildBattle", "CallWildBattleEx") and len(line.parts) >= 3:
+                    if isinstance(line.parts[2], int) and 1 <= line.parts[2] <= 100:
+                        line.parts[2] = _scale_single_level(line.parts[2], reg)
+                        scr_mod = True
+                elif cmd in ("GivePokèmon", "GivePKM (0x10E)") and len(line.parts) >= 5:
+                    if isinstance(line.parts[4], int) and 1 <= line.parts[4] <= 100:
+                        line.parts[4] = _scale_single_level(line.parts[4], reg)
+                        scr_mod = True
+                elif cmd == "PokePartyAddNPoke" and len(line.parts) >= 4:
+                    if isinstance(line.parts[3], int) and 1 <= line.parts[3] <= 100:
+                        line.parts[3] = _scale_single_level(line.parts[3], reg)
+                        scr_mod = True
+            if scr_mod:
+                a056.files[sidx] = bytes(assemble(sf))
+                mod_056 = True
+        if mod_056:
+            rom.setFileByName("a/0/5/6", a056.save())
 
     # Scale Foongus/Amoonguss overworld trap ball levels (param0 in a/1/2/6)
     a012_raw = rom.getFileByName("a/0/1/2")

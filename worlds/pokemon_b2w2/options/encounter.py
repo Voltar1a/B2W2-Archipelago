@@ -338,7 +338,7 @@ class ModifyLevels(OptionCounter):
         elif isinstance(data, list):
             self.value = deepcopy(data)
         else:
-            return cls(dict(cls.default))
+            super().__init__(dict(self.default))
 
     def get_option_name(self, value: typing.Any) -> str:
         if isinstance(value, dict):

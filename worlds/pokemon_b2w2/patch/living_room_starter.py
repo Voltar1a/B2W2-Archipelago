@@ -206,7 +206,7 @@ def apply_living_room_starter(rom: "NintendoDSRom", options: dict) -> None:
                 v = max(0.0, min(100.0, float(str(raw_val).strip())))
                 milli = int(round(v * 1000))
                 return (milli // 1000, milli % 1000)
-            except Exception:
+            except (TypeError, ValueError):
                 return (default_int, 0)
 
         if bool(options.get("guaranteed_catch", False)):

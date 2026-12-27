@@ -327,28 +327,28 @@ NPC_GIFT_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int]
 BADGE_LOCATIONS: dict[str, tuple[int, int | None, str | None, tuple[int, int] | None]] = {
 
     # Aspertia Gym
-    'Aspertia Gym - Gym Leader Cheren Basic Badge': (400001, 1676, 'Aspertia Gym', None, (2284,)),
+    'Aspertia Gym - Gym Leader Cheren Basic Badge': (400001, 2414, 'Aspertia Gym', None),
 
     # Castelia City
-    'Castelia Gym - Gym Leader Burgh Insect Badge': (400003, 1674, 'Castelia City', None, (2286,)),
+    'Castelia Gym - Gym Leader Burgh Insect Badge': (400003, 2416, 'Castelia Gym', None),
 
     # Driftveil City
-    'Driftveil Gym - Gym Leader Clay Quake Badge': (400005, 1678, 'Driftveil City', None, (2288,)),
+    'Driftveil Gym - Gym Leader Clay Quake Badge': (400005, 2418, 'Driftveil Gym', None),
 
     # Humilau City
-    'Humilau Gym - Gym Leader Marlon Wave Badge': (400008, 1680, 'Humilau City', None, (2291,)),
+    'Humilau Gym - Gym Leader Marlon Wave Badge': (400008, 2421, 'Humilau Gym', None),
 
     # Mistralton City
-    'Mistralton Gym - Gym Leader Skyla Jet Badge': (400006, 1675, 'Mistralton City', None, (2289,)),
+    'Mistralton Gym - Gym Leader Skyla Jet Badge': (400006, 2419, 'Mistralton Gym', None),
 
     # Nimbasa City
-    'Nimbasa Gym - Gym Leader Elesa Bolt Badge': (400004, 1673, 'Nimbasa City', None, (2287,)),
+    'Nimbasa Gym - Gym Leader Elesa Bolt Badge': (400004, 2417, 'Nimbasa Gym', None),
 
     # Opelucid City
-    'Opelucid Gym - Gym Leader Drayden Legend Badge': (400007, 1679, 'Opelucid City', None, (2290,)),
+    'Opelucid Gym - Gym Leader Drayden Legend Badge': (400007, 2420, 'Opelucid Gym', None),
 
     # Virbank Gym
-    'Virbank Gym - Gym Leader Roxie Toxic Badge': (400002, 1677, 'Virbank Gym', None, (2285,)),
+    'Virbank Gym - Gym Leader Roxie Toxic Badge': (400002, 2415, 'Virbank Gym', None),
 }
 
 # Story / gym TM & HM rewards (domain: 500000 + TM/HM num)

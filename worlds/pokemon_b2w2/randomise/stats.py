@@ -34,7 +34,7 @@ def randomise_abilities(rom: NintendoDSRom, options: dict[str, Any], rng: random
             pdata[0x18] = ab1
             pdata[0x19] = ab2
             if is_include_hidden:
-                pdata[0x1A] = rng.choice(all_abilities)
+                pdata[0x1A] = ab1 if is_one_per_pokemon else rng.choice(all_abilities)
             a016.files[i] = bytes(pdata)
 
     rom.setFileByName("a/0/1/6", a016.save())
