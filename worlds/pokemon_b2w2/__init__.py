@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import os
+import pkgutil
 from collections.abc import Mapping
 from typing import Any, ClassVar
 
@@ -18,7 +20,26 @@ from .options.groups import option_groups
 from .regions import create_regions_and_locations, check_goal_completion
 from .rom import PokemonB2W2Patch, PokemonB2Patch, PokemonW2Patch
 
-APWORLD_VERSION = "0.2.0"
+def _load_world_version() -> str:
+    data = None
+    try:
+        raw = pkgutil.get_data(__name__, "archipelago.json")
+        if raw:
+            data = json.loads(raw.decode("utf-8"))
+    except Exception:
+        pass
+    if data is None:
+        try:
+            with open(os.path.join(os.path.dirname(__file__), "archipelago.json"), "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            return "0.2.0"
+    base = str(data["world_version"])
+    pre = str(data.get("prerelease") or "").strip()
+    return f"{base}-{pre}" if pre else base
+
+
+APWORLD_VERSION = _load_world_version()
 _CACHED_MAP_ID_TO_NAME: dict[str, str] | None = None
 
 bizhawk_client.register_client()

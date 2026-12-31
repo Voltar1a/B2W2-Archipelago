@@ -5,6 +5,7 @@
         "Voltar1a"
     ],
     "world_version": "0.2.0",
+    "prerelease": "pre.9",
     "version": 7,
     "compatible_version": 7
 }

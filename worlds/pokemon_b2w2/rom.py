@@ -309,6 +309,18 @@ class PokemonB2W2Patch(APAutoPatchInterface):
             from patch.aptransceiver import apply_aptransceiver
         apply_aptransceiver(rom, options)
 
+        try:
+            from .patch.version_overlay import apply_version_overlay
+        except (ImportError, ValueError):
+            from patch.version_overlay import apply_version_overlay
+        _apw_ver = str(slot_data.get("apworld_version") or options.get("apworld_version") or "")
+        if not _apw_ver:
+            try:
+                from . import APWORLD_VERSION as _apw_ver
+            except (ImportError, ValueError):
+                _apw_ver = ""
+        apply_version_overlay(rom, _apw_ver)
+
         if getattr(rom, "_decompressed_arm9", None) is not None:
             try:
                 from .nds_compat import codeCompression
@@ -3056,6 +3068,33 @@ def apply_qol_patches(rom: "NintendoDSRom", options: dict[str, Any]) -> None:
         if modified_ov302:
             ov302.data = bytes(ov302_data)
             dirty_ovs.add(302)
+
+    # ov132 (Dragonspiral Tower Top stone release cutscene) version check;
+    # Replace BL GetGameVersion (0x02015878) at ov132+0x22 with a self-contained hook
+    # reading EventWork var 16789 (0x4195 -> EventWork+0x32A): returns 22 (Light Stone /
+    # a/3/0/6[4]) or 23 (Dark Stone / a/3/0/6[5]) if set, else falls back to GetGameVersion().
+    if 132 in ov_table:
+        ov132 = ov_table[132]
+        ov132_data = bytearray(ov132.data)
+        if len(ov132_data) >= 0x28 and ov132_data[0x22:0x26] == make_bl(ov132.ramAddress + 0x22, 0x02015878):
+            dt9_ver_addr = dwc_base + qol_cursor
+            dt9 = bytearray()
+            dt9 += b"\x00\xb5"
+            dt9 += make_bl(dt9_ver_addr + len(dt9), 0x020072FC)
+            dt9 += b"\x00\x28\x0c\xd0"
+            dt9 += b"\x2d\x21"
+            dt9 += make_bl(dt9_ver_addr + len(dt9), 0x02017A5C)
+            dt9 += b"\x00\x28\x07\xd0"
+            dt9 += b"\xca\x21\x89\x00\x02\x31\x40\x5a"
+            dt9 += b"\x16\x28\x03\xd0"
+            dt9 += b"\x17\x28\x01\xd0"
+            dt9 += make_bl(dt9_ver_addr + len(dt9), 0x02015878)
+            dt9 += b"\x00\xbd\xc0\x46"
+            assert len(dt9) == 0x2C
+            assert _place_arm9_hook(dt9) == dt9_ver_addr
+            ov132_data[0x22:0x26] = make_bl(ov132.ramAddress + 0x22, dt9_ver_addr)
+            ov132.data = bytes(ov132_data)
+            dirty_ovs.add(132)
 
     if dirty_ovs:
         for _oid in sorted(dirty_ovs):

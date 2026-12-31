@@ -68,7 +68,7 @@ def patch_scripts_from_rom(
         extra_logic_full = str(_el_raw).strip().lower() in (
             "post_game_included", "post_game", "postgame", "full", "all", "true", "on", "2", "3",
         )
-    patch_roadblock_scripts(script_narc, rom, extra_logic=extra_logic_full)
+    patch_roadblock_scripts(script_narc, rom, extra_logic=extra_logic_full, flag_to_text_id=flag_to_text_id)
 
     rom.setFileByName("a/0/5/6", script_narc.save())
 
@@ -404,7 +404,12 @@ def patch_special_gift_requirements(
             script_narc.files[214] = bytes(assemble(s214))
 
 
-def patch_roadblock_scripts(script_narc: NARC, rom: Any | None = None, extra_logic: bool = False) -> None:
+def patch_roadblock_scripts(
+    script_narc: NARC,
+    rom: Any | None = None,
+    extra_logic: bool = False,
+    flag_to_text_id: dict[int, int] | None = None,
+) -> None:
     # Patches roadblock scripts so that in-game passage rules align with archi logic items
     from .script_editing import disassemble, assemble, Line
 
@@ -649,8 +654,18 @@ def patch_roadblock_scripts(script_narc: NARC, rom: Any | None = None, extra_log
                     Line("command", ["MsgWinCloseAll"]),
                     Line("command", ["StackPush", 32768]),
                     Line("command", ["StackPush", 32769]),
-                    Line("command", ["WorkSet", 32768, 54]),
-                    Line("command", ["WorkSet", 32769, 1]),
+                    *(
+                        [
+                            Line("command", ["WorkSetConst", 16798, flag_to_text_id[2341]]),
+                            Line("command", ["WorkSetConst", 32768, 639]),
+                            Line("command", ["WorkSetConst", 32769, 1]),
+                        ]
+                        if flag_to_text_id and 2341 in flag_to_text_id
+                        else [
+                            Line("command", ["WorkSet", 32768, 54]),
+                            Line("command", ["WorkSet", 32769, 1]),
+                        ]
+                    ),
                     Line("command", ["RTCallGlobal", 2805]),
                     Line("command", ["StackPop", 32769]),
                     Line("command", ["StackPop", 32768]),
